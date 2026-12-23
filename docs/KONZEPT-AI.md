@@ -1,0 +1,248 @@
+# Konzept: EduKSX-AI – Interne KI
+
+Stand: 2026-12-24 · Modulschlüssel `ai` (noch im Modulregister einzutragen) · Status: **ENTWURF** · Verantwortlich: Markus Keller
+
+**Verbindlichkeit** (nach [KONZEPT-VORLAGE](https://github.com/MarkusKeller8200/EduKSX-Architektur/blob/main/docs/KONZEPT-VORLAGE.md)): **BESCHLOSSEN** = Vorgabe von Markus Keller mit Datum,
+**EMPFOHLEN** = Vorschlag, **OFFEN** = vor der Umsetzung zu entscheiden, **ZU PRÜFEN** = Recht, Technik, Lizenz oder Kosten klären.
+Der **Status** nennt den Stand der Arbeit: Offen, In Arbeit, Im Test, Erledigt. Ein Konzept ist keine Freigabe: Umgesetzt wird
+erst, was als Issue mit `_1 bereit` freigegeben ist.
+
+## 1. Ziel
+
+EduKSX-AI ist die interne KI-Plattform der Schule: Chat, Assistenten und Wissenssammlungen in einer Oberfläche, wie man sie von
+bekannten KI-Assistenten kennt. Die Modelle sind offen und laufen auf einem eigenen KI-Server oder bei einem geprüften Schweizer
+Anbieter. Jede Unterhaltung, jeder Assistent und jede Sammlung hat eine Schutzstufe; Anfragen gehen nur an Betriebsorte, die dafür
+freigegeben sind.
+
+**Nichtziele:** kein Training und keine Feinabstimmung eigener Modelle, kein Betrieb der GPU-Hardware, keine Bild- und
+Videoerzeugung, keine Nutzung durch Lernende ohne eigenes Konzept (Rolle vorbereitet, aber ausgeschaltet).
+
+## 2. Ablauf
+
+1. **Chat öffnen** und Modell wählen. Gesperrte Modelle nennen den Grund.
+2. **Schutzstufe prüfen.** Erkennt die Plattform mögliche Personendaten, schlägt sie vor dem Senden eine höhere Stufe vor.
+3. **Anfrage senden.** Das Gateway wählt den ersten freigegebenen Betriebsort, der diese Stufe bearbeiten darf, den internen Server
+   zuerst. Gibt es keinen, wird die Anfrage abgewiesen.
+4. **Antwort lesen.** Sie erscheint laufend, nennt den Betriebsort und bei Wissenssammlungen die Quellen (Datei und Stelle).
+
+Dazu kommen Assistenten (Anweisungen, Modell, Wissen, Freigabe), Wissenssammlungen, Werkzeuge über MCP und eine Verwaltung für
+Modelle, Betriebsorte, Rollen, Datenschutz und Systemzustand.
+
+### Schutzstufen (AI4)
+
+| Stufe | Beispiele | Datenklasse (DB B2) | Stufe Kanton Zürich |
+| --- | --- | --- | --- |
+| öffentlich | Texte der Website, Gesetze | öffentlich | öffentlich |
+| intern | interne Abläufe ohne Personen | intern | intern |
+| vertraulich | Personendaten, vertrauliche Geschäfte | personenbezogen | intern |
+| besonders schützenswert | Gesundheit, Sonderpädagogik, Massnahmen | besonders schützenswert | vertraulich |
+
+EduKSX-AI stuft Personendaten damit strenger ein als der Kanton. «Besonders schützenswert» läuft nur auf dem internen Server.
+Websuche gibt es nur bei «öffentlich». Welche Stufe ein externer Anbieter bearbeiten darf, legt die Datenschutzprüfung fest.
+Zugangsdaten und Schlüssel gehören in keine Stufe und nie in den Chat.
+
+## 3. Entscheide
+
+| Nr. | Frage | Entscheid | Verbindlichkeit | Status |
+| --- | --- | --- | --- | --- |
+| AI1 | Name | EduKSX-AI, Untertitel «Interne KI» | BESCHLOSSEN 23.11.2026 | Erledigt 🟢 |
+| AI2 | Modelle und Orte | offene Modelle (Apertus, Qwen, DeepSeek, GLM, Kimi …) auf eigenem Server oder in geschützter Schweizer Cloud; Schweizer Anbieter nur nach Datenschutzprüfung | BESCHLOSSEN 23.11.2026 | Erledigt 🟢 |
+| AI3 | Namen im Produkt | Modelle und öffentlich angebotene Schweizer Anbieter dürfen genannt und verlinkt werden | BESCHLOSSEN 23.11.2026 | Erledigt 🟢 |
+| AI4 | Schutzstufen | vier Stufen wie im Prototyp, Zuordnung nach Abschnitt 2 | BESCHLOSSEN 24.12.2026 (Kachel); Zuordnung EMPFOHLEN | Erledigt 🟢 |
+| AI5 | Anbindung externer KI-Anbieter | eigenes Gateway in EduKSX-AI als Ausnahme zur Regel «Fremdsysteme mit Personendaten nur über Connectors» (#134), weil Antworten laufend übertragen und die Schutzstufe je Anfrage geprüft wird; in EduKSX-Architektur nachzuführen | BESCHLOSSEN 24.12.2026 (Kachel) | Offen |
+| AI6 | Betriebsmodell | eigener Server, gemietete GPU in der Schweiz oder Inferenz-API | OFFEN (Kosten, Aufwand) | Offen |
+| AI7 | Technik | Gateway z. B. LiteLLM oder eigener Dienst, vLLM auf dem Server, pgvector für die Suche | ZU PRÜFEN | Offen |
+| AI8 | Zugang für Lernende | Alter, Aufsicht, Bezug zum Lehrmittel klären | OFFEN | Offen |
+| AI9 | Icon | eigenes Icon «ai» fehlt in EduKSX-UI; Auswahl: vorhandenes Icon «aiconverter» oder neues mit Sprechblase und Funken | OFFEN | Offen |
+
+## 4. Abgleich mit EduKSX-Architektur
+
+| Stand im Prototyp | Gilt für dieses Konzept | Grundlage | Status |
+| --- | --- | --- | --- |
+| Modulschlüssel `ai` verwendet | Schlüssel ist im Modulregister noch nicht vergeben; Eintrag beantragt | [REGISTER-MODULE](https://github.com/MarkusKeller8200/EduKSX-Architektur/blob/main/docs/REGISTER-MODULE.md) | Offen |
+| Vier Stufen Schutzbedarf | bleiben, mit Zuordnung zu Datenklassen und Kanton | Kachel 24.12.2026, DZ1 | Erledigt 🟢 |
+| Eigenes Gateway zu externen Anbietern | bleibt als Ausnahme nach AI5 | Kachel 24.12.2026 | Erledigt 🟢 |
+| Anmeldung nur über EduKSX-Ident, keine lokalen Konten | Lokales Login ist Standard in jedem Modul, Erwachsene mit Passkey (AN1, AN13); vor dem Echtbetrieb OIDC mit dem Mandanten der Schule (AN12); Ident ist ein weiterer Anbieter | [KONZEPT-ANMELDUNG](https://github.com/MarkusKeller8200/EduKSX-Architektur/blob/main/docs/KONZEPT-ANMELDUNG.md) | Erledigt 🟢 |
+| Personen, Organisation und Schuljahre aus EduKSX-Core | `core` ist nur eine Bibliothek ohne Daten. Personen, Klassen und Schuljahr führt `connect`, Konten und Rollen `ident`. Bis `connect` produktiv ist, darf ein eigenständiges Modul Stammdaten befristet selbst führen, mit `platform_id` | [MODULE-UEBERSICHT](https://github.com/MarkusKeller8200/EduKSX-Architektur/blob/main/docs/MODULE-UEBERSICHT.md), #135 | Erledigt 🟢 |
+| PostgreSQL 16, DB-Standard 1.3, API-Standard 1.2 | PHP 8.5, Laravel 13, Inertia/React/TypeScript, Node 26, PostgreSQL 18; DB-Standard 1.6 und API-Standard 1.4 (Stand 20.12.2026). SQL und OpenAPI des Prototyps sind vor der Übernahme daran anzugleichen | [KONZEPT-STACK](https://github.com/MarkusKeller8200/EduKSX-Architektur/blob/main/docs/KONZEPT-STACK.md) | Erledigt 🟢 |
+| Eigene Oberflächen-Bausteine des Prototyps | Bausteine und Farben aus `@eduksx/ui` (DS32, DS34) | [KONZEPT-DESIGN](https://github.com/MarkusKeller8200/EduKSX-Architektur/blob/main/docs/KONZEPT-DESIGN.md) | Erledigt 🟢 |
+
+**Verhältnis zu «Fragen (KI)» in EduKSX-Codex:** Codex beantwortet Fragen zu öffentlichen Rechtstexten, jede Person mit eigenem
+Schlüssel, auch bei Anbietern ausserhalb der Schweiz. Für EduKSX-AI gilt das nicht: Hier werden interne Daten bearbeitet. Codex
+und Glossary werden in EduKSX-AI als Werkzeuge über MCP genutzt.
+
+## 5. Anforderungen
+
+### 5.1 Fachlich
+
+| ID | Anforderung | Priorität | Herkunft im Prototyp | Status |
+| --- | --- | --- | --- | --- |
+| AI-F-01 | Chat mit fortlaufender Antwort (Ereignisstrom), Abbrechen, Neu erzeugen, Kopieren; Antworten mit Markdown. | MUSS | Chat | Offen |
+| AI-F-02 | Unterhaltungen: Liste nach Zeit gruppiert, Suche im Titel und Inhalt, Anheften, Umbenennen, Löschen. | MUSS | Chat › Liste | Offen |
+| AI-F-03 | Modellwahl je Unterhaltung; nur Modelle mit zulässigem Betriebsort wählbar, gesperrte mit Grund. | MUSS | Chat › Modell | Offen |
+| AI-F-04 | Schutzstufe je Unterhaltung (öffentlich, intern, vertraulich, besonders schützenswert); Wechsel prüft Modell und Wissen. | MUSS (BESCHLOSSEN, AI4) | Chat › Schutzbedarf | Offen |
+| AI-F-05 | Anzeige des Betriebsorts bei jeder Unterhaltung und Antwort (intern bzw. Anbieter und Standort). | MUSS | Chat › Betriebsort | Offen |
+| AI-F-06 | Prüfung auf mögliche Personendaten vor dem Senden mit Vorschlag, den Schutzbedarf zu erhöhen. | MUSS | Dialog «Mögliche Personendaten» | Offen |
+| AI-F-07 | Dateien anhängen (PDF, Word, Excel, Text, Bild bei Modellen mit Bildverständnis). | MUSS | Anhang | Offen |
+| AI-F-08 | Wissenssammlungen: Dateien hochladen, Indexierung im Hintergrund, Status je Datei, Schutzbedarf, Freigabe. | MUSS | Wissen | Offen |
+| AI-F-09 | Antworten mit Wissen nennen ihre Quellen (Datei und Stelle). | MUSS | Quellen | Offen |
+| AI-F-10 | Assistenten mit Anweisungen, Modell, Wissen, Schutzbedarf, Gesprächsanfängen und Freigabe (nur ich, Gruppen, Organisation). | MUSS | Assistenten | Offen |
+| AI-F-11 | Assistenten exportieren und importieren (JSON «eduksx-ai-assistant/1», ohne Wissen und Freigabe). | SOLL | Exportieren/Importieren | Offen |
+| AI-F-12 | Rückmeldung je Antwort (hilfreich/nicht hilfreich mit Grund und freiwilliger Bemerkung). | SOLL | Daumen | Offen |
+| AI-F-13 | Websuche nur bei Schutzbedarf «öffentlich» und wenn eingeschaltet. | MUSS | Websuche | Offen |
+| AI-F-14 | Werkzeuge über das Model Context Protocol, u. a. EduKSX-Codex (Rechtssammlung) und EduKSX-Glossary; je Werkzeug «zulässig bis». | SOLL | Werkzeuge | Offen |
+| AI-F-15 | Modellkatalog: Kennung, Herkunft, Lizenz, Grösse, Kontext, Fähigkeiten, Betriebsorte; neue Modelle ausgeschaltet. | MUSS | Verwaltung › Modelle | Offen |
+| AI-F-16 | Standardmodell je Schutzbedarf. | MUSS | Verwaltung › Modelle | Offen |
+| AI-F-17 | Betriebsorte mit Art, Standort, Schnittstelle, Nachweisen, CLOUD Act, Vertrag (ADV), Freigabe und «zulässig bis»; Verbindung testen. | MUSS | Verwaltung › Betriebsorte | Offen |
+| AI-F-18 | Rollen mit Rechtematrix; Administration fest. | MUSS | Verwaltung › Rollen & Rechte | Offen |
+| AI-F-19 | Personen (aus EduKSX-Ident) mit Rolle, Gruppen und Sperre; Gruppen für Freigaben. | MUSS | Verwaltung › Benutzer & Gruppen | Offen |
+| AI-F-20 | Organisationsangaben und Hinweis an das Modell (Ton, Schreibweise), jeder Unterhaltung vorangestellt. | SOLL | Verwaltung › Organisation | Offen |
+| AI-F-21 | Datenschutzregeln: Aufbewahrung 1–365 Tage, Schutzbedarf neuer Unterhaltungen, Protokollierung nur Metadaten, Personendaten-Prüfung. | MUSS | Verwaltung › Datenschutz | Offen |
+| AI-F-22 | Systemzustand: Erreichbarkeit und Antwortzeit je Betriebsort, GPU-Auslastung eigener Hardware, Suchindex, Nutzung je Modell, Rückmeldungen. | SOLL | Verwaltung › Systemzustand | Offen |
+| AI-F-23 | Transkription (Sprache zu Text) für Sitzungen und Diktate. | KANN | Modell vorbereitet, aus | Offen |
+
+### 5.2 Nicht fachlich
+
+| ID | Anforderung | Priorität | Status |
+| --- | --- | --- | --- |
+| AI-NF-01 | Anfragen an Modelle nur über ein internes Gateway mit OpenAI-kompatibler Schnittstelle; Anbieter austauschbar. | MUSS | Offen |
+| AI-NF-02 | Weiterleitung erzwingt den Schutzbedarf serverseitig (nicht nur in der Oberfläche): kein zulässiger Ort → Anfrage abgewiesen. | MUSS | Offen |
+| AI-NF-03 | Eingaben werden bei keinem Anbieter gespeichert oder zum Training verwendet (vertraglich, ADV). | MUSS | Offen |
+| AI-NF-04 | Suchindex, Dateien und Unterhaltungen in der Schweiz (Objektspeicher verschlüsselt). | MUSS | Offen |
+| AI-NF-05 | Protokoll nur mit Metadaten, nie mit Inhalten; Löschung nach Aufbewahrungsfrist. | MUSS | Offen |
+| AI-NF-06 | Erste Zeichen einer Antwort auf dem internen Server < 2 s (Modell bis 70 Mrd. Parameter). | SOLL | Offen |
+| AI-NF-07 | Zugangsschlüssel der Anbieter nur im Tresor; in der Datenbank nur Verweise. | MUSS | Offen |
+| AI-NF-08 | Barrierefreiheit nach WCAG 2.1 AA, Bedienung per Tastatur (Enter senden, Umschalt+Enter Zeile). | MUSS | Offen |
+
+«Schutzbedarf» in den Tabellen meint die Schutzstufe aus Abschnitt 2.
+
+## 6. Umsetzung
+
+- **Weiterleitung:** erster aktiver, freigegebener Betriebsort des Modells mit `max_protection_level ≥ Schutzstufe`, interner
+  Server zuerst. Der Server erzwingt die Regel, nicht nur die Oberfläche. Für Werkzeuge gilt dieselbe Regel.
+- **Interner Server:** Inferenz mit vLLM, Schnittstelle wie bei OpenAI.
+- **Wissen:** Dateien in Abschnitte zerlegen, Einbettung auf dem internen Server, Suche in PostgreSQL.
+- **Antworten** als Ereignisstrom (`delta`, `sources`, `done`).
+- **Tabellen** (Schema `ai`): `ai_settings`, `roles`, `role_permissions`, `user_accounts`, `user_groups`, `user_group_members`,
+  `inference_endpoints`, `endpoint_checks`, `models`, `model_capabilities`, `model_deployments`, `default_models`, `tools`,
+  `knowledge_collections`, `knowledge_files`, `knowledge_chunks`, `assistants`, `assistant_collections`, `group_shares`,
+  `favorites`, `conversations`, `conversation_collections`, `messages`, `message_attachments`, `message_sources`, `usage_events`.
+  Unterhaltungen sind persönlich; Dateien liegen im Objektspeicher.
+- **API:** `/api/v1/me/conversations`, `/api/v1/org/assistants`, `/api/v1/org/knowledge-collections` und die Verwaltung.
+
+### Rechte
+
+| Recht (Scopes) | Administration | Wissensredaktion | Mitarbeitende | Lernende (optional) |
+|---|---|---|---|---|
+| Chat – `ai:conversations.*`, `ai:messages.write` | ✓ | ✓ | ✓ | ✓ (nur freigegebene Assistenten) |
+| Assistenten/Wissen erstellen – `ai:assistants.write`, `ai:knowledge.write` | ✓ | ✓ | ✓ (eigene) | – |
+| Für Gruppen/Organisation freigeben | ✓ | ✓ | – | – |
+| Vertrauliche Daten verarbeiten | ✓ | ✓ | ✓ | – |
+| Verwaltung – `ai:{models,endpoints,tools,roles,groups,settings,status}.admin` | ✓ | – | – | – |
+
+### Schnittstellen
+
+| Partner | Richtung | Inhalt |
+|---|---|---|
+| Interner KI-Server (vLLM) | ↔ | Chat, Einbettung, Transkription (OpenAI-kompatibel) |
+| Schweizer Anbieter (Inferenz-API bzw. GPU) | ↔ | Chat für freigegebene Schutzbedarfsstufen |
+| EduKSX-Ident | ← | Personen, Gruppen, Anmeldung (OIDC) |
+| EduKSX-Codex, EduKSX-Glossary, EduKSX-Flow | ↔ | Werkzeuge über MCP |
+| EduKSX-Sign | → | Entwurf aus dem Chat in die persönliche Ablage übernehmen (später) |
+
+### Modelle (Stand 23.11.2026, vor dem Einsatz neu prüfen)
+
+| Modell | Herkunft | Quelle |
+|---|---|---|
+| Apertus 1.5 (8B, 70B) | Swiss AI Initiative (ETH Zürich, EPFL, CSCS) | <https://huggingface.co/swiss-ai> |
+| Qwen3.5 / Qwen3 Embedding | Qwen (Alibaba) | <https://huggingface.co/Qwen> |
+| DeepSeek V4.1 Flash | DeepSeek | <https://huggingface.co/deepseek-ai> |
+| GLM-5.2 | Z.ai (Zhipu) | <https://huggingface.co/zai-org> |
+| Kimi K3 | Moonshot AI | <https://huggingface.co/moonshotai> |
+| gpt-oss 120B, Whisper large-v3 | OpenAI (offene Gewichte) | <https://huggingface.co/openai> |
+
+### Schweizer Anbieter (Stand 23.11.2026, Datenschutzprüfung der Schule steht aus)
+
+Übersicht: [Vergleich KI-Anbieter Schweiz (openstream)](https://www.openstream.ch/vergleich-ki-anbieter-schweiz/).
+Angaben laut Anbieter bzw. Vergleich; die Datenschutzprüfung der Schule steht aus.
+
+| Anbieter | Art | Standort laut Anbieter | Im Prototyp |
+|---|---|---|---|
+| [Infomaniak](https://www.infomaniak.com) | Inferenz-API, OpenAI-kompatibel | Genf | freigegeben bis «vertraulich» (Beispiel) |
+| [PHOENIQS](https://www.phoeniqs.com) | Inferenz-API (u. a. Apertus 70B) | Arlesheim BL | in Prüfung |
+| [Swisscom Swiss AI Platform](https://www.swisscom.ch) | Inferenz-API | Schweiz | in Prüfung |
+| [Safe Swiss Cloud](https://www.safeswisscloud.ch) | Inferenz-API | Zürich | in Prüfung |
+| [Exoscale](https://www.exoscale.com) | dedizierte Inferenz (Zone CH) | Genf, Zürich | in Prüfung |
+| [cloudscale.ch](https://www.cloudscale.ch) | GPU-Server, Modell selbst betrieben | Rümlang ZH, Lupfig AG | freigegeben bis «vertraulich» (Beispiel) |
+| [MAIA](https://www.getmaia.ai/de/) | KI-Plattform (SaaS) | EU | abgelehnt als Betriebsort: Hosting EU, Komplettplattform |
+
+Hyperscaler mit Rechenzentren in Zürich und Genf unterstehen laut Vergleich dem US CLOUD Act und sind deshalb
+nicht aufgeführt.
+
+«Freigegeben» in dieser Tabelle ist nur ein Beispiel aus dem Prototyp, keine Freigabe durch die Schule.
+
+## 7. Prüfpunkte vor dem Echtbetrieb
+
+| Nr. | Prüfpunkt | Bereich | Status |
+| --- | --- | --- | --- |
+| AI-P-01 | Datenschutz-Folgenabschätzung bzw. Vorabkontrolle mit der zuständigen Datenschutzstelle; Einordnung der Schutzbedarfsstufen nach ISMS der Schule. | Datenschutz | Offen |
+| AI-P-02 | Je Anbieter: Vertrag zur Auftragsdatenbearbeitung, Datenstandort Schweiz, keine Speicherung/kein Training, Unterauftragnehmer, CLOUD-Act-Frage schriftlich geklärt. | Recht | Offen |
+| AI-P-03 | Lizenz jedes Modells geprüft (kommerzielle bzw. öffentliche Nutzung, Einschränkungen eigener Lizenzen). | Recht | Offen |
+| AI-P-04 | Weiterleitung nach Schutzbedarf serverseitig getestet (auch direkte API-Aufrufe, Assistent mit tieferem Schutzbedarf, Wechsel mitten in der Unterhaltung). | Sicherheit | Offen |
+| AI-P-05 | Personendaten-Prüfung mit Testsätzen (AHV-Nummer, Geburtsdatum, Gesundheitsangaben) und Fehlalarm-Quote gemessen. | Tests | Offen |
+| AI-P-06 | Hardware des internen Servers für die gewählten Modelle dimensioniert (GPU-Speicher, gleichzeitige Nutzende, Antwortzeit). | Betrieb | Offen |
+| AI-P-07 | Protokoll enthält keine Inhalte (Stichprobe Gateway-, Server- und Anbieterprotokolle). | Datenschutz | Offen |
+| AI-P-08 | Löschung nach Aufbewahrungsfrist inkl. Anhängen und Suchindex nachgewiesen. | Datenschutz | Offen |
+| AI-P-09 | Werkzeuge (MCP) nur mit Rechten der angemeldeten Person; Anweisungen aus Dokumenten und Websuche können keine Werkzeuge auslösen (Prompt-Injection-Test). | Sicherheit | Offen |
+| AI-P-10 | Gateway, vLLM, pgvector und Oberflächen-Komponenten in `third-party.json` mit Lizenz und Pflege eingetragen. | Betrieb | Offen |
+
+Gemeinsame Prüfpunkte aller Module:
+
+| Nr. | Prüfpunkt | Bereich | Status |
+| --- | --- | --- | --- |
+| G-01 | Datenschutz-Folgenabschätzung bzw. Vorabkontrolle nach IDG Kanton Zürich geprüft; Verzeichnis der Bearbeitungstätigkeiten nachgeführt. | Datenschutz | Offen |
+| G-02 | ISDS-Konzept (Schutzbedarf, Massnahmen) erstellt; Personendaten nur so viele wie nötig (Datenminimierung). | Datenschutz | Offen |
+| G-03 | Datenhaltung und Sicherungen in der Schweiz; Auftragsbearbeitungsvertrag mit dem Betreiber. | Datenschutz | Offen |
+| G-04 | Aufbewahrungs- und Löschfristen je Tabelle festgelegt (Archivgesetz, Personalrecht), Löschung bzw. Anonymisierung automatisiert. | Datenschutz | Offen |
+| G-05 | Anmeldung nach KONZEPT-ANMELDUNG umgesetzt: Passkey für Erwachsene (AN13), vor dem Echtbetrieb OIDC mit dem Mandanten der Schule (AN12), Ident als weiterer Anbieter; zwei Notfallkonten. | Sicherheit | Offen |
+| G-06 | Mandantentrennung technisch durchgesetzt (Row-Level-Security o. ä.) und mit Tests über zwei Mandanten belegt. | Sicherheit | Offen |
+| G-07 | Rechte-Matrix umgesetzt und je Rolle automatisiert getestet (positiv und negativ). | Sicherheit | Offen |
+| G-08 | Änderungsprotokoll (wer, wann, alt/neu) für alle fachlichen Tabellen; Protokolle manipulationssicher und mit Frist. | Sicherheit | Offen |
+| G-09 | Sicherheitsprüfung (OWASP ASVS Stufe 2, Penetrationstest) ohne offene hohe Befunde; CodeQL und Abhängigkeitsprüfung grün. | Sicherheit | Offen |
+| G-10 | OpenAPI-Beschreibung vollständig, Konformitätstests gegen die laufende API grün (Fehlerformat, ETag/If-Match, Seiten). | Schnittstellen | Offen |
+| G-11 | Ereignisse an andere Module beschrieben, mit Wiederholung bei Ausfall und Idempotenz. | Schnittstellen | Offen |
+| G-12 | Barrierefreiheit WCAG 2.1 AA geprüft (Tastatur, Screenreader, Kontrast, Status nicht nur über Farbe). | Bedienung | Offen |
+| G-13 | Auftritt nach CI MarKusSXCH; keine Fremd-/Herstellernamen; Begriffe über EduKSX-Glossary. | Bedienung | Offen |
+| G-14 | Sicherung und Wiederherstellung getestet; RTO/RPO dokumentiert und eingehalten. | Betrieb | Offen |
+| G-15 | Überwachung (Verfügbarkeit, Fehler, Laufzeiten) ohne Personendaten in Protokollen; Betriebshandbuch vorhanden. | Betrieb | Offen |
+| G-16 | Datenübernahme aus Prototyp bzw. Altsystem getestet; Testdaten des Prototyps nicht in der Produktion. | Betrieb | Offen |
+| G-17 | Abnahme durch Projektverantwortliche:r mit Pilotschule; Schulung und Hilfetexte bereit. | Abnahme | Offen |
+
+## 8. Offene Punkte
+
+| Punkt | Verbindlichkeit | Status |
+| --- | --- | --- |
+| Modulschlüssel `ai` ins Register, Betriebsart festlegen (Vorschlag: isoliert) | OFFEN | Offen |
+| Betriebsmodell und Kosten (AI6), Zugang für Lernende (AI8), Icon (AI9) | OFFEN | Offen |
+| Gateway, vLLM und pgvector (AI7) | ZU PRÜFEN | Offen |
+| Anbieterprüfung: Vertrag, Standort, kein Training, Unterauftragnehmer, CLOUD Act | ZU PRÜFEN | Offen |
+| Folgenabschätzung bzw. Vorabkontrolle nach IDG vor dem Echtbetrieb (DZ8) | BESCHLOSSEN (Architektur) | Offen |
+
+## 9. Quellen
+
+| Was | Wo |
+| --- | --- |
+| Klickbarer Prototyp | <https://markuskeller8200.github.io/EduKSX-Prototyp/interne-ki/> |
+| Code und README des Prototyps | [`prototypen/interne-ki`](https://github.com/MarkusKeller8200/EduKSX-Prototyp/tree/68d93d22215ca56be4c53d2a5ce634650fb8dbab/prototypen/interne-ki) |
+| Pflichtenheft (Ausgangslage dieses Konzepts) | [`docs/umsetzung/ai/PFLICHTENHEFT.md`](https://github.com/MarkusKeller8200/EduKSX-Prototyp/blob/68d93d22215ca56be4c53d2a5ce634650fb8dbab/docs/umsetzung/ai/PFLICHTENHEFT.md) |
+| Datenbankstruktur (SQL) | [`docs/umsetzung/ai/datenbank.sql`](https://github.com/MarkusKeller8200/EduKSX-Prototyp/blob/68d93d22215ca56be4c53d2a5ce634650fb8dbab/docs/umsetzung/ai/datenbank.sql) |
+| API-Beschreibung (OpenAPI) | [`docs/umsetzung/ai/openapi.yaml`](https://github.com/MarkusKeller8200/EduKSX-Prototyp/blob/68d93d22215ca56be4c53d2a5ce634650fb8dbab/docs/umsetzung/ai/openapi.yaml) |
+| Konventionen Datenbank und API | [`docs/umsetzung/README.md`](https://github.com/MarkusKeller8200/EduKSX-Prototyp/blob/68d93d22215ca56be4c53d2a5ce634650fb8dbab/docs/umsetzung/README.md) |
+
+Die Links zeigen auf den Stand 68d93d2 vom 17.12.2026. SQL und OpenAPI sind bewusst nur verlinkt, damit es keine zweite Fassung
+gibt; sie kommen erst mit dem Grundgerüst als Migrationen und `openapi/ai-v1.json` in dieses Repository. Dazu ausgewertet:
+die Chats des Projekts «EduKSX-Prototyp» bis 15.12.2026.
+
+## 10. Verlauf
+
+- 2026-12-24: Konzeptentwurf aus Prototyp 0.1.2, Pflichtenheft und Chats zusammengeführt; AI4 und AI5 per Kachel entschieden.
