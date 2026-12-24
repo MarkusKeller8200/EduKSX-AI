@@ -37,6 +37,9 @@ export type ModelChoice = {
     description: string | null;
     origin: string | null;
     capabilities: string[];
+    is_permitted: boolean;
+    is_favorite: boolean;
+    is_default: boolean;
     levels: Record<
         Level,
         {

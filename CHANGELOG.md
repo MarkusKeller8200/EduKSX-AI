@@ -14,6 +14,10 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
   Personendaten werden vor dem Senden gemeldet.
 - **Assistenten** mit Anweisungen, Modell, Wissen, Gesprächsanfängen, Freigabe, Export und Import.
 - **Wissenssammlungen** mit Indexierung im Hintergrund und Quellenangaben in der Antwort.
+- **Modellwahl:** «Auto», nach Zweck (Text, Denken, Programmieren, Schnell) oder ein bestimmtes Modell. Eigene Favoriten
+  mit Reihenfolge und ein eigenes Standardmodell unter «Meine Modelle» (#24, #25).
+- **Modelle pro Gruppe:** Die Verwaltung kann ein Modell auf ausgewählte Gruppen beschränken. Alle anderen sehen es
+  gesperrt, mit dem Grund (#23).
 - **Werkzeuge** über das Model Context Protocol und Websuche (nur bei Stufe «öffentlich»).
 - **Verwaltung** für Modelle, Betriebsorte, Werkzeuge, Rollen, Benutzer und Gruppen, Organisation, Datenschutz und
   Systemzustand.

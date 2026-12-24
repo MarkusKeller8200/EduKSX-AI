@@ -1692,6 +1692,20 @@
             ],
             "format": "uuid"
           },
+          "model_purpose": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "text",
+              "reasoning",
+              "code",
+              "fast",
+              null
+            ],
+            "description": "Wahl nach Zweck statt nach Modell, nie zusammen mit model_id; beide leer = «Auto»"
+          },
           "assistant": {
             "type": [
               "object",
@@ -1740,6 +1754,7 @@
           "is_pinned",
           "last_activity_at",
           "model_id",
+          "model_purpose",
           "assistant",
           "collection_ids",
           "web_search",
@@ -1766,6 +1781,20 @@
               "null"
             ],
             "format": "uuid"
+          },
+          "model_purpose": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "text",
+              "reasoning",
+              "code",
+              "fast",
+              null
+            ],
+            "description": "Wahl nach Zweck statt nach Modell, nie zusammen mit model_id; beide leer = «Auto»"
           },
           "assistant_id": {
             "type": [
@@ -1808,6 +1837,20 @@
               "null"
             ],
             "format": "uuid"
+          },
+          "model_purpose": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "text",
+              "reasoning",
+              "code",
+              "fast",
+              null
+            ],
+            "description": "Wahl nach Zweck statt nach Modell, nie zusammen mit model_id; beide leer = «Auto»"
           },
           "collection_ids": {
             "type": "array",
@@ -2125,6 +2168,18 @@
               "confidential",
               "sensitive"
             ]
+          },
+          "is_favorite": {
+            "type": "boolean",
+            "description": "eigener Favorit; Favoriten stehen zuerst"
+          },
+          "is_default": {
+            "type": "boolean",
+            "description": "eigenes Standardmodell"
+          },
+          "is_permitted": {
+            "type": "boolean",
+            "description": "für die eigene Gruppe freigegeben; false = bei jeder Stufe gesperrt"
           }
         },
         "required": [
@@ -2133,7 +2188,10 @@
           "description",
           "origin",
           "capabilities",
-          "levels"
+          "levels",
+          "is_favorite",
+          "is_default",
+          "is_permitted"
         ]
       },
       "Assistant": {

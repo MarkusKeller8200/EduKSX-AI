@@ -26,6 +26,7 @@ final class ConversationData
 
         return self::summary($conversation) + [
             'model_id' => $conversation->model_id,
+            'model_purpose' => $conversation->model_purpose?->value,
             'assistant' => $assistant !== null ? ['id' => $assistant->id, 'name' => $assistant->name, 'symbol' => $assistant->symbol, 'protection_level' => $assistant->protection_level->value] : null,
             'collection_ids' => $conversation->collections()->allRelatedIds()->values()->all(),
             'web_search' => $conversation->web_search,

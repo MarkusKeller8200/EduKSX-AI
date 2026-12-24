@@ -39,6 +39,27 @@ export default function Help() {
                     Unterhaltung lässt sich nachträglich nur höher einstufen.
                 </p>
 
+                <h2>Welches Modell passt?</h2>
+                <ul>
+                    <li>
+                        <strong>Auto:</strong> EduKSX-AI wählt ein Modell, das
+                        für die Schutzstufe zulässig ist, zuerst Ihr eigenes
+                        Standardmodell. Hängen Sie ein Bild an, kommt ein Modell
+                        mit Bildverständnis zum Zug. Der Inhalt Ihrer Frage wird
+                        dafür nicht ausgewertet.
+                    </li>
+                    <li>
+                        <strong>Nach Zweck:</strong> zum Beispiel «Denken» für
+                        schwierige Aufgaben oder «Schnell» für kurze Fragen.
+                    </li>
+                    <li>
+                        <strong>Bestimmtes Modell:</strong> bleibt für diese
+                        Unterhaltung gewählt. Favoriten und Ihr Standardmodell
+                        legen Sie unter{' '}
+                        <Link href="/konto/modelle">Meine Modelle</Link> fest.
+                    </li>
+                </ul>
+
                 <h2>Dateien, Assistenten und Wissen</h2>
                 <ul>
                     <li>
@@ -68,8 +89,8 @@ export default function Help() {
                 <ul>
                     <li>
                         <strong>Das Modell ist nicht wählbar:</strong> Es ist
-                        für diese Schutzstufe nicht freigegeben. Der Grund steht
-                        beim Modell.
+                        für diese Schutzstufe oder für Ihre Gruppe nicht
+                        freigegeben. Der Grund steht beim Modell.
                     </li>
                     <li>
                         <strong>Die Antwort bricht ab:</strong> Erzeugen Sie sie

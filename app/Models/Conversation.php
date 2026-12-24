@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\ModelPurpose;
 use App\Enums\ProtectionLevel;
 use App\Models\Concerns\IsMainTable;
 use App\Support\EncryptedFiles;
@@ -21,6 +22,7 @@ use Illuminate\Support\Carbon;
  * @property string $user_id
  * @property string $title
  * @property string|null $model_id
+ * @property ModelPurpose|null $model_purpose
  * @property string|null $assistant_id
  * @property ProtectionLevel $protection_level
  * @property bool $web_search
@@ -39,7 +41,7 @@ class Conversation extends Model
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['title' => 'encrypted', 'protection_level' => ProtectionLevel::class, 'web_search' => 'boolean', 'is_pinned' => 'boolean', 'last_activity_at' => 'datetime'];
+        return ['title' => 'encrypted', 'protection_level' => ProtectionLevel::class, 'model_purpose' => ModelPurpose::class, 'web_search' => 'boolean', 'is_pinned' => 'boolean', 'last_activity_at' => 'datetime'];
     }
 
     /** @return BelongsTo<User, $this> */

@@ -44,7 +44,7 @@ class GroupController extends Controller
     {
         UserGroup::query()->findOrFail($group)->delete();
 
-        return back()->with('status', 'Die Gruppe ist gelöscht. Freigaben an diese Gruppe gelten nicht mehr.');
+        return back()->with('status', 'Die Gruppe ist gelöscht. Freigaben an diese Gruppe gelten nicht mehr. Modelle, die nur für sie freigegeben waren, kann niemand mehr wählen.');
     }
 
     private function save(Request $request, UserGroup $group, string $message): RedirectResponse

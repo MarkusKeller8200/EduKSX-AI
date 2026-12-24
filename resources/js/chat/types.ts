@@ -1,5 +1,7 @@
 import type { CollectionOption, Level, ModelChoice } from '@/types/shared';
 
+export type ModelPurpose = 'text' | 'reasoning' | 'code' | 'fast';
+
 export type ConversationSummary = {
     id: string;
     title: string;
@@ -10,6 +12,7 @@ export type ConversationSummary = {
 
 export type Conversation = ConversationSummary & {
     model_id: string | null;
+    model_purpose: ModelPurpose | null;
     assistant: {
         id: string;
         name: string;
@@ -69,7 +72,12 @@ export type ChatProps = {
         web_search: boolean;
     } | null;
     models: ModelChoice[];
-    defaultModels: Record<Level, string | null>;
+    /** Was «Auto» und die Zwecke je Stufe wählen, ohne und mit Bildern */
+    picks: Record<
+        'auto' | ModelPurpose,
+        Record<Level, { text: string | null; images: string | null }>
+    >;
+    purposes: Record<ModelPurpose, string>;
     collections: CollectionOption[];
     defaultLevel: Level;
     showErrorNotice: boolean;

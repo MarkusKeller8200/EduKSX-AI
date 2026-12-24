@@ -16,8 +16,9 @@ import {
 } from '@eduksx/ui';
 import { MessagesSquare, ShieldAlert } from '@eduksx/ui/lucide';
 import { useEffect, useRef, useState } from 'react';
-import ChatSettings, { activeModel } from '@/chat/chat-settings';
+import ChatSettings from '@/chat/chat-settings';
 import ConversationList from '@/chat/conversation-list';
+import { activeModel, modelFor, usesImages } from '@/chat/model-choice';
 import type { ChatEntry, ChatProps } from '@/chat/types';
 import { useChat } from '@/chat/use-chat';
 import type { Chat } from '@/chat/use-chat';
@@ -34,12 +35,23 @@ const SUGGESTIONS = [
 
 export default function ChatPage(props: ChatProps) {
     const { auth } = usePage<SharedProps>().props;
-    const chat = useChat(props);
+    const chat = useChat(props, auth?.can['models.choose'] ?? false);
     const [list, setList] = useState(false);
     const end = useRef<HTMLDivElement>(null);
     const seen = useRef(0);
-    const { level, modelId } = chat.settings;
-    const model = activeModel(props, level, modelId);
+    const { level } = chat.settings;
+    const images = usesImages(chat, props);
+    const chosen = modelFor(props, level, chat.settings, images);
+    const model = activeModel(props, level, chat.settings, images);
+    // Ein Assistent, dessen Modell für die eigene Gruppe gesperrt ist, lässt sich nicht beginnen
+    const locked =
+        !chat.conversation && props.assistant?.model_id
+            ? props.models.find(
+                  (entry) =>
+                      entry.id === props.assistant?.model_id &&
+                      !entry.is_permitted,
+              )
+            : undefined;
     const title = chat.conversation?.title ?? 'Neue Unterhaltung';
     const count = chat.messages.length;
     const length = chat.messages.at(-1)?.content.length ?? 0;
@@ -124,16 +136,29 @@ export default function ChatPage(props: ChatProps) {
                                 {chat.error}
                             </Alert>
                         ) : null}
-                        {!model ? (
+                        {locked ? (
+                            <Alert variant="warning" title="Assistent gesperrt">
+                                Er verwendet das Modell «{locked.name}». Es ist
+                                nur für bestimmte Gruppen freigegeben. Fragen
+                                Sie die Administration oder beginnen Sie eine
+                                Unterhaltung ohne Assistenten.
+                            </Alert>
+                        ) : !model ? (
                             <Alert
                                 variant="warning"
-                                title="Kein Modell verfügbar"
+                                title={
+                                    chosen
+                                        ? `«${chosen.name}» ist gesperrt`
+                                        : 'Kein Modell verfügbar'
+                                }
                             >
-                                Für «{LEVEL_LABEL[level]}» ist kein Betriebsort
-                                freigegeben.{' '}
-                                {auth.can['administration.access']
-                                    ? 'Geben Sie unter Verwaltung › Betriebsorte einen Ort frei und schalten Sie unter Modelle ein Modell ein.'
-                                    : 'Wählen Sie eine andere Schutzstufe oder fragen Sie die Administration.'}
+                                {chosen
+                                    ? `${chosen.levels[level].reason} ${auth.can['models.choose'] ? 'Wählen Sie ein anderes Modell oder fragen Sie die Administration.' : 'Fragen Sie die Administration.'}`
+                                    : `Für «${LEVEL_LABEL[level]}» steht Ihnen kein Modell zur Verfügung. ${
+                                          auth.can['administration.access']
+                                              ? 'Prüfen Sie unter Verwaltung › Modelle und › Betriebsorte, was eingeschaltet und freigegeben ist.'
+                                              : 'Wählen Sie eine andere Schutzstufe oder fragen Sie die Administration.'
+                                      }`}
                             </Alert>
                         ) : null}
                         {hasImage && !model?.capabilities.includes('vision') ? (
@@ -379,9 +404,12 @@ function Suspicion({ chat, props }: { chat: Chat; props: ChatProps }) {
     const { suspicion } = chat;
     const available =
         suspicion !== null &&
-        activeModel(props, suspicion.level, chat.settings.modelId)?.levels[
-            suspicion.level
-        ].allowed;
+        activeModel(
+            props,
+            suspicion.level,
+            chat.settings,
+            usesImages(chat, props),
+        ) !== undefined;
 
     return (
         <Dialog

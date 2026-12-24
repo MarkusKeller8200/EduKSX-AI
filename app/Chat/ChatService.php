@@ -7,9 +7,11 @@ use App\Gateway\ChatClient;
 use App\Gateway\Gateway;
 use App\Gateway\GatewayException;
 use App\Knowledge\KnowledgeSearch;
+use App\Knowledge\TextExtractor;
 use App\Models\AiSetting;
 use App\Models\Conversation;
 use App\Models\KnowledgeCollection;
+use App\Models\LanguageModel;
 use App\Models\Message;
 use App\Models\MessageAttachment;
 use App\Models\MessageSource;
@@ -178,7 +180,12 @@ class ChatService
     private function resolve(User $user, Conversation $conversation, Collection $attachments, bool $hint): ModelDeployment
     {
         $level = $conversation->protection_level;
-        $model = $this->gateway->modelFor($user->can('models.choose') ? ($conversation->model_id ?? $conversation->assistant?->model_id) : $conversation->assistant?->model_id, $level);
+        $model = $this->model($user, $conversation, $attachments);
+        if ($model !== null && ! $this->gateway->permits($user, $model)) {
+            $this->log($level, $hint, 'blocked', $model->id);
+
+            throw new ProblemException(422, 'model_not_permitted', "Das Modell «{$model->name}» ist nur für bestimmte Gruppen freigegeben. Wählen Sie ein anderes Modell oder fragen Sie die Administration.");
+        }
         $route = $model !== null ? $this->gateway->route($model, $level) : null;
         if ($model === null || $route === null) {
             $this->log($level, $hint, 'blocked', $model?->id);
@@ -190,6 +197,27 @@ class ChatService
         }
 
         return $route;
+    }
+
+    /**
+     * Gewähltes Modell, gewählter Zweck, Modell des Assistenten, sonst «Auto». Ohne das Recht «Modell wählen» zählt eine
+     * frühere Wahl nicht mehr.
+     *
+     * @param  Collection<int, MessageAttachment>  $attachments
+     */
+    private function model(User $user, Conversation $conversation, Collection $attachments): ?LanguageModel
+    {
+        $choose = $user->can('models.choose');
+        $purpose = $choose ? $conversation->model_purpose : null;
+        $id = ($choose ? $conversation->model_id : null) ?? ($purpose === null ? $conversation->assistant?->model_id : null);
+        if ($id !== null) {
+            return $this->gateway->chatModel($id);
+        }
+        // auch frühere Bilder zählen, sonst wechselt «Auto» bei der nächsten Frage auf ein Modell, das sie nicht sieht
+        $images = $attachments->contains(fn (MessageAttachment $a): bool => $a->isImage()) || MessageAttachment::query()
+            ->whereIn('message_id', $conversation->messages()->reorder()->select('id'))->whereIn('mime_type', TextExtractor::IMAGES)->exists();
+
+        return $this->gateway->pick($user, $conversation->protection_level, $purpose, $images);
     }
 
     /**

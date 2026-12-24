@@ -99,6 +99,9 @@ und Glossary werden in EduKSX-AI als Werkzeuge über MCP genutzt.
 | AI-F-20 | Organisationsangaben und Hinweis an das Modell (Ton, Schreibweise), jeder Unterhaltung vorangestellt. | SOLL | Verwaltung › Organisation | Im Test |
 | AI-F-21 | Datenschutzregeln: Aufbewahrung 1–365 Tage, Schutzbedarf neuer Unterhaltungen, Protokollierung nur Metadaten, Personendaten-Prüfung. | MUSS | Verwaltung › Datenschutz | Im Test |
 | AI-F-22 | Systemzustand: Erreichbarkeit und Antwortzeit je Betriebsort, GPU-Auslastung eigener Hardware, Suchindex, Nutzung je Modell, Rückmeldungen. | SOLL | Verwaltung › Systemzustand | Im Test |
+| AI-F-24 | Modelle auf Gruppen beschränken, zusätzlich zur Schutzstufe (#23). | SOLL (EMPFOHLEN) | neu, Vergleich Mammouth AI | Im Test |
+| AI-F-25 | Wahl nach Zweck oder «Auto» nach festen Regeln (#24). | SOLL (EMPFOHLEN) | neu, Vergleich Mammouth AI | Im Test |
+| AI-F-26 | Eigene Favoriten und eigenes Standardmodell (#25). | SOLL (EMPFOHLEN) | neu, Vergleich Mammouth AI | Im Test |
 | AI-F-23 | Transkription (Sprache zu Text) für Sitzungen und Diktate. | KANN | Modell vorbereitet, aus | Offen |
 
 ### 5.2 Nicht fachlich
@@ -124,7 +127,7 @@ und Glossary werden in EduKSX-AI als Werkzeuge über MCP genutzt.
 - **Wissen:** Dateien in Abschnitte zerlegen, Einbettung auf dem internen Server, Suche in PostgreSQL.
 - **Antworten** als Ereignisstrom (`delta`, `sources`, `done`).
 - **Tabellen** (Schema `ai`): `ai_settings`, `roles`, `role_permissions`, `user_accounts`, `user_groups`, `user_group_members`,
-  `inference_endpoints`, `endpoint_checks`, `models`, `model_capabilities`, `model_deployments`, `default_models`, `tools`,
+  `inference_endpoints`, `endpoint_checks`, `models`, `model_groups`, `model_preferences`, `model_capabilities`, `model_deployments`, `default_models`, `tools`,
   `knowledge_collections`, `knowledge_files`, `knowledge_chunks`, `assistants`, `assistant_collections`, `group_shares`,
   `favorites`, `conversations`, `conversation_collections`, `messages`, `message_attachments`, `message_sources`, `usage_events`.
   Unterhaltungen sind persönlich; Dateien liegen im Objektspeicher.
@@ -193,6 +196,8 @@ Der Auftrag vom 24.12.2026 im Chat gilt als Freigabe für die Umsetzung. Diese P
 | Aufbewahrung | angeheftete Unterhaltungen sind von der Löschfrist ausgenommen; vor dem Echtbetrieb datenschutzrechtlich zu bestätigen | ZU PRÜFEN | Offen |
 | Werkzeuge (MCP) | nur lesende Werkzeuge, eine Runde je Antwort und nie zusammen mit Dokumenten, Wissen oder Websuche | EMPFOHLEN | Im Test |
 | Einstufung | sobald eine Unterhaltung Nachrichten hat, lässt sich die Stufe nur noch erhöhen | EMPFOHLEN | Im Test |
+| Modelle pro Gruppe (#23) | eine Gruppe genügt; ohne Beschränkung für alle offen; wird die letzte Gruppe gelöscht, bleibt das Modell gesperrt; Assistenten mit einem gesperrten Modell sind sichtbar, aber gesperrt mit Grund | EMPFOHLEN | Im Test |
+| «Auto» und Zwecke (#24) | feste Regeln, keine Auswertung des Inhalts: Schutzstufe und Gruppe, Fähigkeit, bei Bildern Bildverständnis, dann eigenes Standardmodell, Standardmodell der Verwaltung, erstes nach Namen. Bei Assistenten mit festem Modell gilt dieses | EMPFOHLEN | Im Test |
 | Transkription (AI-F-23) | nicht umgesetzt | KANN | Offen |
 | Rolle Lernende (AI8) | vorbereitet, nicht zuweisbar | OFFEN | Offen |
 
@@ -248,9 +253,9 @@ Gemeinsame Prüfpunkte aller Module:
 | pgvector für grosse Bestände (AI7) | [#17](https://github.com/MarkusKeller8200/EduKSX-AI/issues/17) | ZU PRÜFEN | Offen |
 | Transkription (AI-F-23) | [#18](https://github.com/MarkusKeller8200/EduKSX-AI/issues/18) | KANN | Offen |
 | Zugang für Lernende (AI8) | [#19](https://github.com/MarkusKeller8200/EduKSX-AI/issues/19) | OFFEN | Offen |
-| Modelle pro Gruppe freigeben | [#23](https://github.com/MarkusKeller8200/EduKSX-AI/issues/23) | ZU PRÜFEN | Offen |
-| Modell nach Zweck wählen, mit «Auto» als Vorgabe | [#24](https://github.com/MarkusKeller8200/EduKSX-AI/issues/24) | ZU PRÜFEN | Offen |
-| Eigene Favoriten und Standardmodell im Chat | [#25](https://github.com/MarkusKeller8200/EduKSX-AI/issues/25) | ZU PRÜFEN | Offen |
+| Modelle pro Gruppe freigeben | [#23](https://github.com/MarkusKeller8200/EduKSX-AI/issues/23) | EMPFOHLEN | Im Test |
+| Modell nach Zweck wählen, mit «Auto» als Vorgabe | [#24](https://github.com/MarkusKeller8200/EduKSX-AI/issues/24) | EMPFOHLEN | Im Test |
+| Eigene Favoriten und Standardmodell im Chat | [#25](https://github.com/MarkusKeller8200/EduKSX-AI/issues/25) | EMPFOHLEN | Im Test |
 | Nutzungslimit pro Person oder Gruppe | [#26](https://github.com/MarkusKeller8200/EduKSX-AI/issues/26) | ZU PRÜFEN | Offen |
 | Modulschlüssel `ai` ins Register, Betriebsart (Vorschlag: isoliert) und Gateway-Ausnahme (AI5) nachführen | in EduKSX-Architektur | OFFEN | Offen |
 
@@ -271,6 +276,7 @@ die Chats des Projekts «EduKSX-Prototyp» bis 15.12.2026.
 
 ## 10. Verlauf
 
+- 2026-12-24: Modelle pro Gruppe, «Auto» und Zwecke, eigene Favoriten umgesetzt (AI-F-24 bis 26); Vorschläge aus den Issues übernommen, Bestätigung durch Projektverantwortliche:r steht aus.
 - 2026-12-24: Offene Punkte mit Issues verknüpft, Icon (AI9) nachgeführt.
 - 2026-12-24: Erste Fassung umgesetzt, Stand je Anforderung nachgeführt, Abweichungen in Abschnitt 6.
 - 2026-12-24: Konzeptentwurf aus Prototyp 0.1.2, Pflichtenheft und Chats zusammengeführt; AI4 und AI5 per Kachel entschieden.

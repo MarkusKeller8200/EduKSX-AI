@@ -83,7 +83,13 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                         <SideNavUser
                             name={auth?.user.name ?? 'Nicht angemeldet'}
                             detail={auth?.user.role}
-                            items={auth ? accountItems : guestItems}
+                            items={
+                                auth
+                                    ? auth.can['models.choose']
+                                        ? [myModels, ...accountItems]
+                                        : accountItems
+                                    : guestItems
+                            }
                         />
                     </>
                 }
@@ -151,6 +157,7 @@ const guestItems = [
     visit('anmelden', 'Anmelden', '/anmelden'),
     visit('sitemap', 'Sitemap', '/sitemap'),
 ];
+const myModels = visit('modelle', 'Meine Modelle', '/konto/modelle');
 const accountItems = [
     visit('sicherheit', 'Konto und Sicherheit', '/konto/sicherheit'),
     visit('hilfe', 'Hilfe', '/hilfe'),

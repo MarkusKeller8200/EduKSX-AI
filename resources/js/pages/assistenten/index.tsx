@@ -13,6 +13,7 @@ import {
 import {
     Bot,
     Download,
+    Lock,
     MessageSquareText,
     Pencil,
     Plus,
@@ -36,6 +37,7 @@ type Assistant = {
     mine: boolean;
     favorite: boolean;
     editable: boolean;
+    locked: string | null;
 };
 
 export default function Assistants({
@@ -201,21 +203,36 @@ export default function Assistants({
                                             ? 'Sie'
                                             : assistant.owner}
                                     </p>
+                                    {assistant.locked ? (
+                                        <p className="flex items-start gap-2 text-sm">
+                                            <Lock
+                                                aria-hidden
+                                                className="mt-0.5 size-4 shrink-0"
+                                            />
+                                            {assistant.locked}
+                                        </p>
+                                    ) : null}
                                 </CardContent>
                                 <CardFooter className="flex items-center justify-between gap-2">
-                                    <LinkButton
-                                        href={`/?assistent=${assistant.id}`}
-                                        size="sm"
-                                        variant="secondary"
-                                        icon={
-                                            <MessageSquareText
-                                                aria-hidden
-                                                className="size-4"
-                                            />
-                                        }
-                                    >
-                                        Chat beginnen
-                                    </LinkButton>
+                                    {assistant.locked ? (
+                                        <span className="text-sm text-muted-foreground">
+                                            Für Sie gesperrt
+                                        </span>
+                                    ) : (
+                                        <LinkButton
+                                            href={`/?assistent=${assistant.id}`}
+                                            size="sm"
+                                            variant="secondary"
+                                            icon={
+                                                <MessageSquareText
+                                                    aria-hidden
+                                                    className="size-4"
+                                                />
+                                            }
+                                        >
+                                            Chat beginnen
+                                        </LinkButton>
+                                    )}
                                     <MoreMenu
                                         label={`Aktionen für «${assistant.name}»`}
                                         items={[
