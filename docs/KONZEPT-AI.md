@@ -248,6 +248,10 @@ Gemeinsame Prüfpunkte aller Module:
 | pgvector für grosse Bestände (AI7) | [#17](https://github.com/MarkusKeller8200/EduKSX-AI/issues/17) | ZU PRÜFEN | Offen |
 | Transkription (AI-F-23) | [#18](https://github.com/MarkusKeller8200/EduKSX-AI/issues/18) | KANN | Offen |
 | Zugang für Lernende (AI8) | [#19](https://github.com/MarkusKeller8200/EduKSX-AI/issues/19) | OFFEN | Offen |
+| Modelle pro Gruppe freigeben | [#23](https://github.com/MarkusKeller8200/EduKSX-AI/issues/23) | ZU PRÜFEN | Offen |
+| Modell nach Zweck wählen, mit «Auto» als Vorgabe | [#24](https://github.com/MarkusKeller8200/EduKSX-AI/issues/24) | ZU PRÜFEN | Offen |
+| Eigene Favoriten und Standardmodell im Chat | [#25](https://github.com/MarkusKeller8200/EduKSX-AI/issues/25) | ZU PRÜFEN | Offen |
+| Nutzungslimit pro Person oder Gruppe | [#26](https://github.com/MarkusKeller8200/EduKSX-AI/issues/26) | ZU PRÜFEN | Offen |
 | Modulschlüssel `ai` ins Register, Betriebsart (Vorschlag: isoliert) und Gateway-Ausnahme (AI5) nachführen | in EduKSX-Architektur | OFFEN | Offen |
 
 ## 9. Quellen
