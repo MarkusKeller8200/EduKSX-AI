@@ -1,0 +1,200 @@
+import { router, usePage } from '@inertiajs/react';
+import {
+    Alert,
+    BrandWordmark,
+    Breadcrumbs,
+    cn,
+    EduksxIcon,
+    SidebarLayout,
+    SideNav,
+    SideNavHeader,
+    SideNavUser,
+    SideNavVersion,
+    useSidebar,
+    useViewAlign,
+    useViewWidth,
+    viewAlignClass,
+} from '@eduksx/ui';
+import { useMemo } from 'react';
+import type { ReactNode } from 'react';
+import Footer from '@/components/footer';
+import HeaderTools from '@/components/header-tools';
+import InertiaLinks from '@/components/inertia-links';
+import { usePageTitle } from '@/hooks/use-page-title';
+import { stageLabel } from '@/lib/app-stage';
+import { FOCUS_RING } from '@/lib/focus';
+import { currentLink, navigation } from '@/lib/nav';
+import { pageWidthClass } from '@/lib/page-width';
+import type { SharedProps } from '@/types/shared';
+
+/** Rahmen aller Seiten mit Seitenleiste; ohne Anmeldung nur mit den öffentlichen Seiten. */
+export default function AppLayout({ children }: { children: ReactNode }) {
+    const page = usePage<SharedProps>();
+    const { auth, demo, flash, footer, organization } = page.props;
+    const [view, setView] = useViewWidth();
+    const [align] = useViewAlign();
+    const groups = useMemo(() => navigation(auth?.can), [auth?.can]);
+    const path = page.url.split(/[?#]/)[0];
+    const current = currentLink(groups, path);
+
+    return (
+        <>
+            <a
+                href="#inhalt"
+                className={cn(
+                    'sr-only bg-background text-sm focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-(--layer-dialog) focus:px-3 focus:py-2 focus:shadow-md',
+                    FOCUS_RING,
+                )}
+            >
+                Zum Inhalt springen
+            </a>
+            <SidebarLayout
+                sheetTitle="Menü"
+                header={
+                    <InertiaLinks>
+                        <SideNavHeader
+                            brand={
+                                <BrandWordmark brand="education" suffix="AI" />
+                            }
+                            mark={<EduksxIcon name="ai" size={28} />}
+                            organization={organization ?? undefined}
+                            homeHref={auth ? '/' : '/hilfe'}
+                        />
+                    </InertiaLinks>
+                }
+                nav={
+                    <InertiaLinks>
+                        <SideNav
+                            groups={groups}
+                            current={current?.link.id}
+                            variant="flaeche"
+                            storageKey="ai"
+                        />
+                    </InertiaLinks>
+                }
+                footer={
+                    <>
+                        <SideNavVersion
+                            version={footer.version}
+                            build={footer.build}
+                            stage={stageLabel(footer.stage)}
+                            href="/versionen"
+                        />
+                        <SideNavUser
+                            name={auth?.user.name ?? 'Nicht angemeldet'}
+                            detail={auth?.user.role}
+                            items={auth ? accountItems : guestItems}
+                        />
+                    </>
+                }
+                topbar={
+                    <div className="flex min-h-9 items-center justify-between gap-2">
+                        <InertiaLinks className="min-w-0">
+                            <Trail
+                                group={current?.group.label ?? 'EduKSX-AI'}
+                                link={current?.link}
+                                exact={current?.link.href === path}
+                            />
+                        </InertiaLinks>
+                        <div className="flex shrink-0 items-center gap-2">
+                            <HeaderTools
+                                groups={groups}
+                                view={view}
+                                onViewChange={setView}
+                            />
+                        </div>
+                    </div>
+                }
+            >
+                <div className="flex min-h-[calc(100dvh-3.25rem)] flex-col">
+                    <main
+                        id="inhalt"
+                        tabIndex={-1}
+                        className={cn(
+                            'flex w-full flex-1 flex-col gap-6 p-4 outline-none sm:p-6',
+                            viewAlignClass(align, true),
+                            pageWidthClass(view, page.component),
+                        )}
+                    >
+                        {demo && page.component === 'chat' ? (
+                            <Alert variant="info" title="Vorführung">
+                                Alle Personen und Dokumente sind erfunden, die
+                                Antworten sind simuliert. Bitte keine echten
+                                Daten eingeben.
+                            </Alert>
+                        ) : null}
+                        {flash.status ? (
+                            <Alert variant="success" announce>
+                                {flash.status}
+                            </Alert>
+                        ) : null}
+                        {flash.error ? (
+                            <Alert variant="destructive" announce>
+                                {flash.error}
+                            </Alert>
+                        ) : null}
+                        {children}
+                    </main>
+                    <Footer />
+                </div>
+            </SidebarLayout>
+        </>
+    );
+}
+
+const visit = (id: string, label: string, href: string) => ({
+    id,
+    label,
+    onSelect: () => router.visit(href),
+});
+const guestItems = [
+    visit('anmelden', 'Anmelden', '/anmelden'),
+    visit('sitemap', 'Sitemap', '/sitemap'),
+];
+const accountItems = [
+    visit('sicherheit', 'Konto und Sicherheit', '/konto/sicherheit'),
+    visit('hilfe', 'Hilfe', '/hilfe'),
+    visit('sitemap', 'Sitemap', '/sitemap'),
+    {
+        id: 'abmelden',
+        label: 'Abmelden',
+        separatorBefore: true,
+        onSelect: () => router.post('/abmelden'),
+    },
+];
+
+function Trail({
+    group,
+    link,
+    exact,
+}: {
+    group: string;
+    link?: { label: string; href?: string };
+    exact: boolean;
+}) {
+    const sidebar = useSidebar();
+    const title = usePageTitle();
+    const items: { label: string; href?: string }[] = [
+        { label: group },
+        ...(link ? [{ label: link.label, href: link.href }] : []),
+    ];
+    if (!exact && title && title !== link?.label) {
+        items.push({ label: title });
+    }
+    const openMenu = (): void => {
+        if (sidebar?.sheet) {
+            sidebar.setOpenSheet(true);
+        } else {
+            sidebar?.setCollapsed(false);
+        }
+    };
+
+    return (
+        <Breadcrumbs
+            items={
+                sidebar?.mobile && items.length > 1 ? items.slice(-1) : items
+            }
+            onMenu={openMenu}
+        />
+    );
+}

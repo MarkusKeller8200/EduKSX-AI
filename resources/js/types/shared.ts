@@ -1,0 +1,49 @@
+import type { AppFooterProps } from '@eduksx/ui';
+
+export type Ability =
+    | 'conversations.write'
+    | 'attachments.write'
+    | 'web_search.use'
+    | 'models.choose'
+    | 'assistants.write'
+    | 'assistants.share'
+    | 'knowledge.write'
+    | 'knowledge.share'
+    | 'confidential_data.process'
+    | 'administration.access';
+
+export type Can = Record<Ability, boolean>;
+
+export type SharedProps = {
+    auth: {
+        user: { id: string; name: string; role: string };
+        can: Can;
+    } | null;
+    organization: string | null;
+    demo: boolean;
+    flash: { status: string | null; error: string | null };
+    footer: Omit<AppFooterProps, 'widthClassName' | 'className'>;
+    errors: Record<string, string>;
+};
+
+export type Level = 'public' | 'internal' | 'confidential' | 'sensitive';
+export type Scope = 'private' | 'groups' | 'organization';
+export type Option = { id: string; name: string };
+export type CollectionOption = Option & { protection_level: Level };
+
+export type ModelChoice = {
+    id: string;
+    name: string;
+    description: string | null;
+    origin: string | null;
+    capabilities: string[];
+    levels: Record<
+        Level,
+        {
+            allowed: boolean;
+            reason?: string;
+            endpoint?: string;
+            place?: 'lokal' | 'schweiz' | 'ausland';
+        }
+    >;
+};

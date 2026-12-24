@@ -34,8 +34,8 @@ Route::middleware('guest')->group(function (): void {
     Route::post('/anmelden', [LoginController::class, 'store']);
     Route::get('/anmelden/code', [LoginController::class, 'code']);
     Route::post('/anmelden/code', [LoginController::class, 'verifyCode']);
-    Route::post('/anmelden/passkey/optionen', [LoginController::class, 'passkeyOptions'])->middleware('throttle:30,1');
-    Route::post('/anmelden/passkey', [LoginController::class, 'passkey'])->middleware('throttle:30,1');
+    Route::post('/anmelden/passkey/optionen', [LoginController::class, 'passkeyOptions'])->middleware('throttle:30,1')->block();
+    Route::post('/anmelden/passkey', [LoginController::class, 'passkey'])->middleware('throttle:30,1')->block();
     Route::post('/anmelden/demo/{user}', [LoginController::class, 'demo']);
 });
 Route::get('/passwort/{user}', [PasswordSetupController::class, 'create'])->name('password.setup')->middleware('throttle:30,1');
@@ -69,8 +69,8 @@ Route::middleware('auth')->group(function (): void {
     Route::delete('/wissen/{collection}/dateien/{file}', [KnowledgeController::class, 'destroyFile']);
 
     Route::get('/konto/sicherheit', [SecurityController::class, 'show']);
-    Route::post('/konto/passkeys/optionen', [SecurityController::class, 'passkeyOptions']);
-    Route::post('/konto/passkeys', [SecurityController::class, 'storePasskey']);
+    Route::post('/konto/passkeys/optionen', [SecurityController::class, 'passkeyOptions'])->block();
+    Route::post('/konto/passkeys', [SecurityController::class, 'storePasskey'])->block();
     Route::delete('/konto/passkeys/{passkey}', [SecurityController::class, 'destroyPasskey']);
     Route::post('/konto/zweiter-faktor', [SecurityController::class, 'startTwoFactor']);
     Route::put('/konto/zweiter-faktor', [SecurityController::class, 'confirmTwoFactor']);

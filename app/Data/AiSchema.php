@@ -224,7 +224,7 @@ final class AiSchema
                 'duration_ms' => [self::I, 'Dauer (ms)'],
                 'finish_reason' => [self::I, 'Ende', 'wie die Antwort endete', ['complete' => 'vollständig', 'length' => 'Länge erreicht', 'stopped' => 'abgebrochen', 'error' => 'Fehler']],
                 'feedback' => [self::I, 'Rückmeldung', 'Daumen', ['helpful' => 'hilfreich', 'not_helpful' => 'nicht hilfreich']],
-                'feedback_reason' => [self::I, 'Grund', 'bei «nicht hilfreich»', ['wrong' => 'inhaltlich falsch', 'incomplete' => 'unvollständig', 'tone' => 'Ton oder Stil', 'sources' => 'Quellen', 'other' => 'anderes']],
+                'feedback_reason' => [self::I, 'Grund', 'bei «nicht hilfreich»', ['wrong' => 'inhaltlich falsch', 'incomplete' => 'unvollständig', 'not_useful' => 'nicht hilfreich', 'tone' => 'unpassend für die Schule', 'other' => 'anderes']],
                 'feedback_comment' => [self::S, 'Bemerkung', 'freiwillig, verschlüsselt'],
             ]],
             'message_attachments' => ['kind' => TableKind::Helper, 'table' => ['Anhang', 'persönlich', 'Datei zu einer Nachricht; gelöscht mit der Unterhaltung'], 'columns' => [

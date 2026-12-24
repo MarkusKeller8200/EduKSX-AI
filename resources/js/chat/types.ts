@@ -1,0 +1,84 @@
+import type { CollectionOption, Level, ModelChoice } from '@/types/shared';
+
+export type ConversationSummary = {
+    id: string;
+    title: string;
+    protection_level: Level;
+    is_pinned: boolean;
+    last_activity_at: string;
+};
+
+export type Conversation = ConversationSummary & {
+    model_id: string | null;
+    assistant: {
+        id: string;
+        name: string;
+        symbol: string | null;
+        protection_level: Level;
+    } | null;
+    collection_ids: string[];
+    web_search: boolean;
+    has_messages: boolean;
+};
+
+export type UploadedFile = {
+    id: string;
+    file_name: string;
+    mime_type: string;
+    size_bytes: number;
+    has_text: boolean;
+};
+
+export type Source = {
+    number: number;
+    title: string;
+    location: string | null;
+    url: string | null;
+};
+
+export type ChatEntry = {
+    id: string;
+    role: 'user' | 'assistant';
+    content: string;
+    created_at: string;
+    model: string | null;
+    endpoint: { label: string; place: 'lokal' | 'schweiz' | 'ausland' } | null;
+    tools_used: string[];
+    finish_reason: 'complete' | 'length' | 'stopped' | 'error' | null;
+    feedback: {
+        value: 'helpful' | 'not_helpful';
+        reason: string | null;
+        comment: string | null;
+    } | null;
+    attachments: UploadedFile[];
+    sources: Source[];
+};
+
+export type ChatProps = {
+    conversations: ConversationSummary[];
+    conversation: Conversation | null;
+    messages: ChatEntry[];
+    assistant: {
+        id: string;
+        name: string;
+        symbol: string | null;
+        description: string | null;
+        starters: string[];
+        protection_level: Level;
+        model_id: string | null;
+        web_search: boolean;
+    } | null;
+    models: ModelChoice[];
+    defaultModels: Record<Level, string | null>;
+    collections: CollectionOption[];
+    defaultLevel: Level;
+    showErrorNotice: boolean;
+    retentionDays: number;
+    webSearch: boolean;
+    limits: {
+        characters: number;
+        attachments: number;
+        bytes: number;
+        images: string[];
+    };
+};

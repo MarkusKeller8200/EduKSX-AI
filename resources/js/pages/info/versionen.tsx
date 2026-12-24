@@ -1,0 +1,25 @@
+import Answer from '@/components/answer';
+import Page from '@/components/page';
+
+export default function Versions({
+    version,
+    build,
+    changelog,
+}: {
+    version: string;
+    build: string | null;
+    changelog: string;
+}) {
+    return (
+        <Page
+            title="Versionen"
+            description={`Version ${version}${build ? `, Build ${build}` : ''}`}
+        >
+            {changelog ? (
+                <Answer text={changelog} />
+            ) : (
+                <p>Noch keine Einträge.</p>
+            )}
+        </Page>
+    );
+}

@@ -358,7 +358,7 @@ return new class extends Migration
             'messages' => [
                 'role' => "author_role in ('user', 'assistant')", 'kind' => 'endpoint_kind '.self::KINDS,
                 'finish' => "finish_reason in ('complete', 'length', 'stopped', 'error')", 'feedback' => "feedback in ('helpful', 'not_helpful')",
-                'reason' => "feedback_reason in ('wrong', 'incomplete', 'tone', 'sources', 'other')",
+                'reason' => "feedback_reason in ('wrong', 'incomplete', 'tone', 'not_useful', 'other')",
             ],
             'usage_events' => ['level' => 'protection_level '.self::LEVELS, 'outcome' => "outcome in ('ok', 'stopped', 'error', 'blocked')"],
         ];

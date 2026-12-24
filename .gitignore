@@ -2,8 +2,8 @@
 /vendor
 /public/build
 /public/hot
-/public/icons
-/public/favicon.ico
+/public/favicon.*
+/public/icon-*.png
 /public/apple-touch-icon.png
 /storage/*.key
 /storage/pail

@@ -66,7 +66,7 @@ class MessageController extends Controller
         $user = $this->user($request);
         $data = $request->validate([
             'value' => ['present', 'nullable', 'in:helpful,not_helpful'],
-            'reason' => ['nullable', 'in:wrong,incomplete,tone,sources,other'],
+            'reason' => ['nullable', 'in:wrong,incomplete,not_useful,tone,other'],
             'comment' => ['nullable', 'string', 'max:1000'],
         ]);
         $message = Message::query()->with(['attachments', 'sources'])->where('author_role', 'assistant')
