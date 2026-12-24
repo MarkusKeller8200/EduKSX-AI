@@ -14,7 +14,7 @@ import { Ban, CircleCheck, Clock, Plus } from '@eduksx/ui/lucide';
 import { useState } from 'react';
 import { StatusBadge } from '@/components/badges';
 import Page, { LinkButton } from '@/components/page';
-import { formatDate } from '@/lib/labels';
+import { count, formatDate } from '@/lib/labels';
 
 type User = {
     id: string;
@@ -50,7 +50,7 @@ export default function Users({
     return (
         <Page
             title="Benutzer"
-            description={`${users.total} Konten`}
+            description={count(users.total, 'Konto', 'Konten')}
             actions={
                 <LinkButton
                     href="/admin/benutzer/neu"

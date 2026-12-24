@@ -4,7 +4,6 @@ import {
     DeleteButton,
     Dialog,
     EmptyState,
-    MultiSelect,
     Table,
     TableBody,
     TableCell,
@@ -14,7 +13,7 @@ import {
 } from '@eduksx/ui';
 import { Pencil, Plus, Users } from '@eduksx/ui/lucide';
 import { useState } from 'react';
-import { TextField, toOptions } from '@/components/form';
+import { TextField, toOptions, PickMany } from '@/components/form';
 import Page from '@/components/page';
 import type { Option } from '@/types/shared';
 
@@ -172,7 +171,7 @@ function GroupDialog({
                     onChange={(v) => form.setData('description', v)}
                     error={form.errors.description}
                 />
-                <MultiSelect
+                <PickMany
                     label="Mitglieder"
                     placeholder="Person suchen"
                     options={toOptions(users)}

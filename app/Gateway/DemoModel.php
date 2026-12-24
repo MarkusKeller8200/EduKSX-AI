@@ -46,7 +46,7 @@ class DemoModel
         $note = "\n\n*Simulierte Antwort der Vorführung. Für echte Antworten verbindet die Administration unter «Betriebsorte» einen KI-Server.*";
 
         if (preg_match_all('/<quelle nr="(\d+)"[^>]*>\n(.*?)\n<\/quelle/su', $question, $found, PREG_SET_ORDER) > 0) {
-            $points = array_map(fn (array $m): string => '- '.mb_strimwidth(preg_replace('/\s+/u', ' ', trim($m[2])) ?? '', 0, 220, ' …').' ['.$m[1].']', array_slice($found, 0, 3));
+            $points = array_map(fn (array $m): string => '- '.mb_strimwidth(preg_replace('/\s+/u', ' ', trim(preg_replace('/^#+\s*/m', '', $m[2]) ?? '')) ?? '', 0, 220, ' …').' ['.$m[1].']', array_slice($found, 0, 3));
 
             return "Dazu steht in den Dokumenten:\n\n".implode("\n", $points)."\n\nPrüfen Sie die Stellen in den Quellen, bevor Sie die Angaben weiterverwenden.".$note;
         }

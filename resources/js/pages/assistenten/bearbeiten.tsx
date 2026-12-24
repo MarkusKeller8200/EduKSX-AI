@@ -4,7 +4,6 @@ import {
     CardContent,
     DeleteButton,
     FieldGroup,
-    MultiSelect,
     Switch,
 } from '@eduksx/ui';
 import {
@@ -14,6 +13,7 @@ import {
     SharingFields,
     TextAreaField,
     TextField,
+    PickMany,
 } from '@/components/form';
 import Page from '@/components/page';
 import { LEVEL_LABEL, levelAllows } from '@/lib/labels';
@@ -204,7 +204,7 @@ export default function EditAssistant({
                                     id="collection_ids"
                                     className="flex flex-col gap-2"
                                 >
-                                    <MultiSelect
+                                    <PickMany
                                         label="Wissen"
                                         placeholder="Sammlung suchen"
                                         options={collections.map((item) => ({

@@ -107,9 +107,10 @@ export default function ApiDocs({ spec }: { spec: Spec }) {
                     <a href="/openapi/ai-v1.json">OpenAPI-Datei</a>.
                 </p>
             </Prose>
+            <h2 className="sr-only">Aufrufe</h2>
             {[...groups].map(([tag, operations]) => (
                 <section key={tag} className="flex flex-col gap-3">
-                    <h2 className="text-lg font-semibold">{tag}</h2>
+                    <h3 className="text-lg font-semibold">{tag}</h3>
                     {operations.map(({ method, path, operation }) => (
                         <ApiEndpoint
                             key={method + path}

@@ -8,13 +8,13 @@ import {
     CardHeader,
     CopyField,
     DeleteButton,
-    MultiSelect,
     RadioGroup,
 } from '@eduksx/ui';
 import { useState } from 'react';
 import { OnOffBadge } from '@/components/badges';
-import { EditForm, TextField, toOptions } from '@/components/form';
+import { EditForm, TextField, toOptions, PickMany } from '@/components/form';
 import Page from '@/components/page';
+import { count } from '@/lib/labels';
 import type { Option } from '@/types/shared';
 
 type Account = {
@@ -139,7 +139,7 @@ export default function EditUser({
                             />
                         </div>
                         {groups.length > 0 ? (
-                            <MultiSelect
+                            <PickMany
                                 label="Gruppen"
                                 placeholder="Gruppe suchen"
                                 options={toOptions(groups)}
@@ -165,7 +165,7 @@ export default function EditUser({
                         <p className="text-sm text-muted-foreground">
                             {account.demo
                                 ? 'Demo-Konto ohne Passwort.'
-                                : `${account.has_password ? 'Passwort gesetzt' : 'Kein Passwort gesetzt'}, ${account.passkeys} Passkeys, Authenticator-App ${account.two_factor ? 'eingerichtet' : 'nicht eingerichtet'}.`}
+                                : `${account.has_password ? 'Passwort gesetzt' : 'Kein Passwort gesetzt'}, ${count(account.passkeys, 'Passkey', 'Passkeys')}, Authenticator-App ${account.two_factor ? 'eingerichtet' : 'nicht eingerichtet'}.`}
                         </p>
                         <div className="flex flex-wrap gap-2">
                             {!account.demo ? (

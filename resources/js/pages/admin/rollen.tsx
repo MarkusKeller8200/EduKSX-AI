@@ -11,6 +11,7 @@ import {
 } from '@eduksx/ui';
 import { useState } from 'react';
 import Page from '@/components/page';
+import { count } from '@/lib/labels';
 
 type Role = {
     id: string;
@@ -66,7 +67,7 @@ export default function Roles({
                                 {role.name}
                                 <span className="block text-xs font-normal text-muted-foreground">
                                     {role.assignable
-                                        ? `${role.users} Konten`
+                                        ? count(role.users, 'Konto', 'Konten')
                                         : 'nicht zuweisbar'}
                                 </span>
                             </TableHead>

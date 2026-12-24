@@ -37,6 +37,7 @@ export default function ChatPage(props: ChatProps) {
     const chat = useChat(props);
     const [list, setList] = useState(false);
     const end = useRef<HTMLDivElement>(null);
+    const seen = useRef(0);
     const { level, modelId } = chat.settings;
     const model = activeModel(props, level, modelId);
     const title = chat.conversation?.title ?? 'Neue Unterhaltung';
@@ -46,12 +47,14 @@ export default function ChatPage(props: ChatProps) {
         props.limits.images.includes(file.mime_type),
     );
 
-    // mitlaufen, solange die Person unten ist; wer nach oben scrollt, liest ungestört
+    // zur neuen Nachricht springen, danach mitlaufen, solange die Person unten ist; wer nach oben scrollt, liest ungestört
     useEffect(() => {
         const page = document.documentElement;
+        const added = count > seen.current;
+        seen.current = count;
         if (
-            count > 0 &&
-            page.scrollHeight - window.scrollY - window.innerHeight < 260
+            added ||
+            page.scrollHeight - window.scrollY - window.innerHeight < 200
         ) {
             end.current?.scrollIntoView({ block: 'end' });
         }
@@ -111,7 +114,7 @@ export default function ChatPage(props: ChatProps) {
                             ))}
                         </ChatThread>
                     )}
-                    <div className="sticky bottom-10 z-10 mt-auto flex flex-col gap-3 rounded-xl border border-border bg-card p-3 shadow-sm">
+                    <div className="z-10 mt-auto flex flex-col gap-3 rounded-xl border border-border bg-card p-3 shadow-sm sm:sticky sm:bottom-16">
                         {chat.error ? (
                             <Alert
                                 variant="destructive"
@@ -388,7 +391,19 @@ function Suspicion({ chat, props }: { chat: Chat; props: ChatProps }) {
             description={`Ihre Eingabe ist als «${LEVEL_LABEL[chat.settings.level]}» eingestuft, enthält aber möglicherweise Personendaten.`}
             footer={
                 suspicion ? (
-                    <>
+                    <div className="flex w-full flex-col gap-2">
+                        {available ? (
+                            <Button
+                                icon={<ShieldAlert />}
+                                onClick={() =>
+                                    void chat.ask(suspicion.text, {
+                                        level: suspicion.level,
+                                    })
+                                }
+                            >
+                                Stufe erhöhen und senden
+                            </Button>
+                        ) : null}
                         <Button
                             variant="outline"
                             onClick={() =>
@@ -399,19 +414,7 @@ function Suspicion({ chat, props }: { chat: Chat; props: ChatProps }) {
                         >
                             Es sind keine, senden
                         </Button>
-                        {available ? (
-                            <Button
-                                icon={<ShieldAlert />}
-                                onClick={() =>
-                                    void chat.ask(suspicion.text, {
-                                        level: suspicion.level,
-                                    })
-                                }
-                            >
-                                Als «{LEVEL_LABEL[suspicion.level]}» senden
-                            </Button>
-                        ) : null}
-                    </>
+                    </div>
                 ) : null
             }
         >
@@ -423,7 +426,7 @@ function Suspicion({ chat, props }: { chat: Chat; props: ChatProps }) {
             </ul>
             <p className="mt-3 text-sm text-muted-foreground">
                 {available
-                    ? 'Mit der höheren Stufe geht die Eingabe nur an Orte, die dafür freigegeben sind.'
+                    ? `Passend ist «${LEVEL_LABEL[suspicion.level]}». Damit geht die Eingabe nur an Orte, die dafür freigegeben sind.`
                     : 'Für die passende Schutzstufe steht Ihnen kein Modell zur Verfügung. Entfernen Sie die Angaben aus dem Text.'}
             </p>
         </Dialog>

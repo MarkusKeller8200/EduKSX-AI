@@ -88,8 +88,8 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                     </>
                 }
                 topbar={
-                    <div className="flex min-h-9 items-center justify-between gap-2">
-                        <InertiaLinks className="min-w-0">
+                    <header className="flex min-h-9 items-center justify-between gap-2">
+                        <InertiaLinks className="min-w-0 max-sm:overflow-hidden">
                             <Trail
                                 group={current?.group.label ?? 'EduKSX-AI'}
                                 link={current?.link}
@@ -103,7 +103,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                                 onViewChange={setView}
                             />
                         </div>
-                    </div>
+                    </header>
                 }
             >
                 <div className="flex min-h-[calc(100dvh-3.25rem)] flex-col">

@@ -98,3 +98,6 @@ export const formatDate = (iso: string): string => date.format(new Date(iso));
 export const formatDateTime = (iso: string): string =>
     `${formatDate(iso)}, ${time.format(new Date(iso))}`;
 export const formatNumber = (value: number): string => number.format(value);
+
+export const count = (value: number, one: string, many: string): string =>
+    `${formatNumber(value)} ${value === 1 ? one : many}`;

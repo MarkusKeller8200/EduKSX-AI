@@ -82,10 +82,12 @@ export default memo(function Answer({
     source,
     idPrefix,
     titles,
+    headingOffset = 3,
 }: {
     source: string;
     idPrefix: string;
     titles: string[];
+    headingOffset?: number;
 }) {
     const cite = (text: string): ReactNode =>
         titles.length === 0
@@ -112,7 +114,7 @@ export default memo(function Answer({
                     <Markdown
                         key={index}
                         source={block.text}
-                        headingOffset={3}
+                        headingOffset={headingOffset}
                         renderText={cite}
                     />
                 ) : block.kind === 'code' ? (

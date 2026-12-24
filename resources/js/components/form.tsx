@@ -10,7 +10,7 @@ import {
     useUnsavedChanges,
 } from '@eduksx/ui';
 import { useState } from 'react';
-import type { ReactNode } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import { LEVEL_HINT, LEVEL_OPTIONS, SCOPE_LABEL } from '@/lib/labels';
 import type { Level, Option, Scope } from '@/types/shared';
 
@@ -259,7 +259,7 @@ export function SharingFields({
             />
             {scope === 'groups' && mayShare ? (
                 <div id="group_ids" className="flex flex-col gap-2">
-                    <MultiSelect
+                    <PickMany
                         label="Gruppen"
                         options={toOptions(groups)}
                         value={groupIds}
@@ -279,3 +279,15 @@ export function SharingFields({
 
 export const toOptions = (items: Option[]) =>
     items.map((item) => ({ value: item.id, label: item.name }));
+
+/** `MultiSelect` mit sichtbarer Beschriftung; der Baustein selbst nennt den Namen nur Bildschirmlesern. */
+export function PickMany(props: ComponentProps<typeof MultiSelect>) {
+    return (
+        <div className="flex flex-col gap-2">
+            <span aria-hidden className="text-sm font-medium">
+                {props.label}
+            </span>
+            <MultiSelect {...props} />
+        </div>
+    );
+}
