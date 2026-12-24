@@ -28,4 +28,4 @@ Die offenen Punkte mit Issue und Status stehen in [KONZEPT-AI](KONZEPT-AI.md), A
 - `app/Chat`: Ablauf einer Nachricht, Aufbau der Eingabe, Erkennung möglicher Personendaten.
 - `app/Knowledge`: Text lesen, zerlegen, suchen. `app/Tools`: MCP und Websuche.
 - `app/Data/AiSchema.php`: Beschreibung und Datenklasse jeder Spalte; Tests prüfen, dass nichts fehlt.
-- Prüfen: `composer ci:check` (103 Tests, rund 20 Sekunden, braucht PostgreSQL mit der Datenbank `ai_test`).
+- Prüfen: `composer ci:check` (105 Tests, rund 20 Sekunden, braucht PostgreSQL mit der Datenbank `ai_test`).

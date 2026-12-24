@@ -13,6 +13,7 @@ use App\Models\ModelDeployment;
 use App\Models\UserGroup;
 use App\Support\Links;
 use App\Support\Organization;
+use EduKSX\Core\Data\DataChanges;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -138,7 +139,7 @@ class ModelController extends Controller
         }
         DB::transaction(function () use ($model, $data): void {
             $model->fill(collect($data)->except(['capabilities', 'deployments', 'group_ids'])->all())->save();
-            Links::sync($model->groups(), $data['access_scope'] === 'groups' ? array_values($data['group_ids'] ?? []) : []);
+            $this->saveGroups($model, $data['access_scope'] === 'groups' ? array_values($data['group_ids'] ?? []) : []);
             $model->capabilities()->delete();
             foreach ($data['capabilities'] ?? [] as $capability) {
                 ModelCapability::query()->create(['model_id' => $model->id, 'capability' => $capability]);
@@ -150,5 +151,25 @@ class ModelController extends Controller
         });
 
         return $model;
+    }
+
+    /**
+     * Gruppen setzen. Die Verknüpfung liegt neben dem Modell, darum hier von Hand: Eintrag in der Historie und neuer
+     * Bearbeitungsstand, damit ein älteres offenes Formular entzogene Gruppen nicht wieder freigibt.
+     *
+     * @param  list<string>  $ids
+     */
+    private function saveGroups(LanguageModel $model, array $ids): void
+    {
+        $before = $model->groups()->pluck('user_groups.id')->sort()->values()->all();
+        $after = collect($ids)->sort()->values()->all();
+        if ($before === $after) {
+            return;
+        }
+        Links::sync($model->groups(), $ids);
+        if (! $model->wasChanged('lock_version') && ! $model->wasRecentlyCreated) {
+            LanguageModel::query()->whereKey($model->id)->increment('lock_version');
+        }
+        DataChanges::write('models', $model->id, 'updated', ['group_ids' => ['old' => $before, 'new' => $after]], $model->organization_id);
     }
 }

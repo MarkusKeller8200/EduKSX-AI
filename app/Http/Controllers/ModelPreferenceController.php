@@ -42,8 +42,16 @@ class ModelPreferenceController extends Controller
                 }
             }
         }
-        DB::transaction(function () use ($user, $favorites, $default): void {
+        DB::transaction(function () use ($user, $gateway, $favorites, $default): void {
             User::query()->whereKey($user->id)->lockForUpdate()->first();   // zwei Fenster speichern nacheinander
+            // was gerade ausgeschaltet oder gesperrt ist, steht nicht im Formular und bleibt für später erhalten
+            $hidden = ModelPreference::query()->where('user_id', $user->id)->orderBy('favorite_position')->get()->filter(function (ModelPreference $p) use ($user, $gateway): bool {
+                $model = $gateway->chatModel($p->model_id);
+
+                return $model === null || ! $model->is_enabled || ! $gateway->permits($user, $model);
+            });
+            $favorites = array_values([...$favorites, ...$hidden->whereNotNull('favorite_position')->pluck('model_id')->all()]);
+            $default ??= $hidden->firstWhere('is_default', true)?->model_id;
             ModelPreference::query()->where('user_id', $user->id)->delete();
             foreach (array_unique(array_filter([...$favorites, $default])) as $id) {
                 $position = array_search($id, $favorites, true);

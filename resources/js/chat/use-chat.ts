@@ -48,7 +48,7 @@ const pending = (
 });
 
 /** Zustand einer Unterhaltung: Einstellungen, Nachrichten und Ereignisstrom der Antwort. */
-export function useChat(props: ChatProps) {
+export function useChat(props: ChatProps, mayChoose: boolean) {
     const [conversation, setConversation] = useState(props.conversation);
     const [conversations, setConversations] = useState(props.conversations);
     const [messages, setMessages] = useState(props.messages);
@@ -57,8 +57,9 @@ export function useChat(props: ChatProps) {
             props.conversation?.protection_level ??
             props.assistant?.protection_level ??
             props.defaultLevel,
-        modelId: props.conversation?.model_id ?? null,
-        purpose: props.conversation?.model_purpose ?? null,
+        // ohne das Recht «Modell wählen» zählt eine frühere Wahl auch auf dem Server nicht mehr
+        modelId: mayChoose ? (props.conversation?.model_id ?? null) : null,
+        purpose: mayChoose ? (props.conversation?.model_purpose ?? null) : null,
         collectionIds: props.conversation?.collection_ids ?? [],
         webSearch:
             props.conversation?.web_search ??

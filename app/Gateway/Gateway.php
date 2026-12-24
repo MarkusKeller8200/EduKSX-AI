@@ -140,7 +140,7 @@ class Gateway
 
             return [
                 'id' => $model->id, 'name' => $model->name, 'description' => $model->description, 'origin' => $model->origin,
-                'capabilities' => $model->capabilities->pluck('capability')->values()->all(), 'levels' => $levels,
+                'capabilities' => $model->capabilities->pluck('capability')->values()->all(), 'levels' => $levels, 'is_permitted' => $permitted,
                 'is_favorite' => $preference?->favorite_position !== null, 'is_default' => $preference !== null && $preference->is_default,
             ];
         })->all());

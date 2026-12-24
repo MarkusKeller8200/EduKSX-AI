@@ -35,7 +35,7 @@ const SUGGESTIONS = [
 
 export default function ChatPage(props: ChatProps) {
     const { auth } = usePage<SharedProps>().props;
-    const chat = useChat(props);
+    const chat = useChat(props, auth?.can['models.choose'] ?? false);
     const [list, setList] = useState(false);
     const end = useRef<HTMLDivElement>(null);
     const seen = useRef(0);
@@ -43,6 +43,15 @@ export default function ChatPage(props: ChatProps) {
     const images = usesImages(chat, props);
     const chosen = modelFor(props, level, chat.settings, images);
     const model = activeModel(props, level, chat.settings, images);
+    // Ein Assistent, dessen Modell für die eigene Gruppe gesperrt ist, lässt sich nicht beginnen
+    const locked =
+        !chat.conversation && props.assistant?.model_id
+            ? props.models.find(
+                  (entry) =>
+                      entry.id === props.assistant?.model_id &&
+                      !entry.is_permitted,
+              )
+            : undefined;
     const title = chat.conversation?.title ?? 'Neue Unterhaltung';
     const count = chat.messages.length;
     const length = chat.messages.at(-1)?.content.length ?? 0;
@@ -127,7 +136,14 @@ export default function ChatPage(props: ChatProps) {
                                 {chat.error}
                             </Alert>
                         ) : null}
-                        {!model ? (
+                        {locked ? (
+                            <Alert variant="warning" title="Assistent gesperrt">
+                                Er verwendet das Modell «{locked.name}». Es ist
+                                nur für bestimmte Gruppen freigegeben. Fragen
+                                Sie die Administration oder beginnen Sie eine
+                                Unterhaltung ohne Assistenten.
+                            </Alert>
+                        ) : !model ? (
                             <Alert
                                 variant="warning"
                                 title={

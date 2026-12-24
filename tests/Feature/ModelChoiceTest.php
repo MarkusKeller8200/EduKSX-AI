@@ -117,6 +117,19 @@ class ModelChoiceTest extends TestCase
         $this->assertSame(['organization', 0], [$model->refresh()->access_scope, $model->groups()->count()]);
     }
 
+    public function test_changed_groups_are_recorded_and_outdate_open_forms(): void
+    {
+        $model = $this->model($this->endpoint());
+        $first = $this->restrict($model);
+        $second = UserGroup::query()->create(['name' => 'Zweite']);
+        $this->signInAdmin();
+        $open = self::input($model->refresh(), ['access_scope' => 'groups', 'group_ids' => [$first->id]]);
+        $this->put("/admin/modelle/{$model->id}", ['group_ids' => [$second->id]] + $open)->assertSessionHasNoErrors();
+        $this->put("/admin/modelle/{$model->id}", $open);
+        $this->assertSame([$second->id], $model->refresh()->groups->modelKeys());
+        $this->assertStringContainsString($second->id, json_encode(DB::table('data_changes')->where('subject_id', $model->id)->get(), JSON_THROW_ON_ERROR));
+    }
+
     public function test_assistant_with_a_restricted_model_is_locked_with_a_reason(): void
     {
         $model = $this->model($this->endpoint(), 'Kursmodell');
@@ -203,6 +216,19 @@ class ModelChoiceTest extends TestCase
         $this->assertSame(['A', 'B', 'C'], $names());
         $this->restrict($a);
         $this->put('/konto/modelle', ['favorite_ids' => [$a->id], 'default_id' => null])->assertSessionHasErrors('favorite_ids');
+    }
+
+    public function test_switched_off_favorites_survive_saving_and_go_with_the_account(): void
+    {
+        $user = $this->signIn();
+        [$a, $b] = [$this->model($this->endpoint(), 'A'), $this->model($this->endpoint(), 'B')];
+        $this->put('/konto/modelle', ['favorite_ids' => [$a->id, $b->id], 'default_id' => $a->id])->assertSessionHasNoErrors();
+        $a->forceFill(['is_enabled' => false])->save();
+        $this->put('/konto/modelle', ['favorite_ids' => [$b->id], 'default_id' => null])->assertSessionHasNoErrors();
+        $this->assertSame([$b->id, $a->id], ModelPreference::query()->orderBy('favorite_position')->pluck('model_id')->all());
+        $this->assertSame($a->id, ModelPreference::query()->where('is_default', true)->sole()->model_id);
+        $user->delete();
+        $this->assertSame(0, ModelPreference::query()->count());
     }
 
     public function test_choice_needs_the_right(): void

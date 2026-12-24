@@ -13,7 +13,7 @@ danach wird er geschlossen.
 
 - `main` enthält die erste Fassung (Pull Request #3, gemergt 2026-12-24).
 - Kein Release. Das erste nur auf ausdrückliche Freigabe.
-- Prüfen: `composer ci:check` (103 Tests). Die Pflichtprüfung heisst `ci`; `abbild` baut und startet das Docker-Image.
+- Prüfen: `composer ci:check` (105 Tests). Die Pflichtprüfung heisst `ci`; `abbild` baut und startet das Docker-Image.
 
 **Offene Punkte**
 

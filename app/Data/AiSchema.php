@@ -313,7 +313,7 @@ final class AiSchema
                 'recipients' => 'nur die Person selbst; Inhalte zur Berechnung an den freigegebenen Betriebsort',
                 'retention' => 'einstellbar 1 bis 365 Tage ohne Änderung (Vorgabe 90), angeheftete bis zum Löschen durch die Person',
                 'tables' => ['conversations', 'conversation_collections', 'messages', 'message_attachments', 'message_sources', 'favorites', 'model_preferences'],
-                'operations' => ['listConversations', 'createConversation', 'getConversation', 'updateConversation', 'deleteConversation', 'listMessages', 'createMessage', 'regenerateMessage', 'rateMessage', 'createAttachment', 'deleteAttachment', 'downloadAttachment', 'addFavorite', 'removeFavorite'],
+                'operations' => ['listConversations', 'createConversation', 'getConversation', 'updateConversation', 'deleteConversation', 'listMessages', 'createMessage', 'regenerateMessage', 'rateMessage', 'createAttachment', 'deleteAttachment', 'downloadAttachment', 'addFavorite', 'removeFavorite', 'listModels'],
             ],
             'knowledge' => [
                 'purpose' => 'Assistenten und Wissenssammlungen für wiederkehrende Aufgaben', 'basis' => $basis, 'scope' => 'organization',

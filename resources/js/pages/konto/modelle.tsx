@@ -23,10 +23,11 @@ const lock = (model: ModelChoice): string | undefined =>
 export default function MyModels({ models }: { models: ModelChoice[] }) {
     const form = useForm({
         favorite_ids: models
-            .filter((model) => model.is_favorite && !lock(model))
+            .filter((model) => model.is_favorite && model.is_permitted)
             .map((model) => model.id),
         default_id:
-            models.find((model) => model.is_default && !lock(model))?.id ?? '',
+            models.find((model) => model.is_default && model.is_permitted)
+                ?.id ?? '',
     });
     const { data, setData, errors } = form;
     const favorites = data.favorite_ids.flatMap(
@@ -137,9 +138,7 @@ export default function MyModels({ models }: { models: ModelChoice[] }) {
                                                 variant="ghost"
                                                 label={`Favorit: ${model.name}`}
                                                 pressed={marked}
-                                                disabled={
-                                                    lock(model) !== undefined
-                                                }
+                                                disabled={!model.is_permitted}
                                                 icon={
                                                     <Star
                                                         className={

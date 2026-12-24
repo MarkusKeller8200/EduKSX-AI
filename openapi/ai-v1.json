@@ -2176,6 +2176,10 @@
           "is_default": {
             "type": "boolean",
             "description": "eigenes Standardmodell"
+          },
+          "is_permitted": {
+            "type": "boolean",
+            "description": "für die eigene Gruppe freigegeben; false = bei jeder Stufe gesperrt"
           }
         },
         "required": [
@@ -2186,7 +2190,8 @@
           "capabilities",
           "levels",
           "is_favorite",
-          "is_default"
+          "is_default",
+          "is_permitted"
         ]
       },
       "Assistant": {
