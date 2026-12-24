@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\ProtectionLevel;
 use App\Models\Concerns\IsMainTable;
+use App\Support\Demo;
 use EduKSX\Core\Data\RecordsDataChanges;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -71,6 +72,7 @@ class InferenceEndpoint extends Model
     public function accepts(ProtectionLevel $level): bool
     {
         return $this->is_active && $this->approval_status === 'approved' && $this->endpoint_kind !== 'foreign'
+            && ($this->api_style !== 'demo' || Demo::enabled())
             && ($this->isInternal() || $this->dpa_status === 'signed')
             && ($level !== ProtectionLevel::Sensitive || $this->isInternal())
             && $this->max_protection_level->allows($level);

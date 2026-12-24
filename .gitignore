@@ -16,3 +16,4 @@
 /.vscode
 __pycache__/
 /docker/lokal.env
+/public/version.json

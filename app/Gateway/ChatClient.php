@@ -70,8 +70,7 @@ class ChatClient
         $url = rtrim($deployment->endpoint->base_url, '/').'/chat/completions';
         $options = UrlGuard::options($url);
         // auch während das Modell noch rechnet: regelmässig prüfen, ob die Person die Antwort abgebrochen hat
-        $options['curl'][CURLOPT_NOPROGRESS] = false;
-        $options['curl'][CURLOPT_XFERINFOFUNCTION] = function () use ($stopped, &$aborted): int {
+        $options['progress'] = function () use ($stopped, &$aborted): int {
             $aborted = $aborted || $stopped();
 
             return $aborted ? 1 : 0;
