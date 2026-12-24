@@ -53,7 +53,7 @@ Zugangsdaten und Schlüssel gehören in keine Stufe und nie in den Chat.
 | AI6 | Betriebsmodell | eigener Server, gemietete GPU in der Schweiz oder Inferenz-API | OFFEN (Kosten, Aufwand) | Offen |
 | AI7 | Technik | umgesetzt: eigenes Gateway in PHP (OpenAI-kompatibel, ohne weiteren Dienst); Suche ohne pgvector, weil die Vektoren verschlüsselt sind (trägt einige Tausend Abschnitte). Offen: vLLM auf dem Server, pgvector für grosse Bestände | ZU PRÜFEN | In Arbeit |
 | AI8 | Zugang für Lernende | Alter, Aufsicht, Bezug zum Lehrmittel klären | OFFEN | Offen |
-| AI9 | Icon | eigenes Icon «ai» fehlt in EduKSX-UI; Auswahl: vorhandenes Icon «aiconverter» oder neues mit Sprechblase und Funken | OFFEN | Offen |
+| AI9 | Icon | EduKSX-UI enthält ab 0.13.0 ein eigenes Icon «ai»; EduKSX-AI verwendet es | EMPFOHLEN | Im Test |
 
 ## 4. Abgleich mit EduKSX-Architektur
 
@@ -235,13 +235,20 @@ Gemeinsame Prüfpunkte aller Module:
 
 ## 8. Offene Punkte
 
-| Punkt | Verbindlichkeit | Status |
-| --- | --- | --- |
-| Modulschlüssel `ai` ins Register, Betriebsart festlegen (Vorschlag: isoliert) | OFFEN | Offen |
-| Betriebsmodell und Kosten (AI6), Zugang für Lernende (AI8), Icon (AI9) | OFFEN | Offen |
-| Gateway, vLLM und pgvector (AI7) | ZU PRÜFEN | Offen |
-| Anbieterprüfung: Vertrag, Standort, kein Training, Unterauftragnehmer, CLOUD Act | ZU PRÜFEN | Offen |
-| Folgenabschätzung bzw. Vorabkontrolle nach IDG vor dem Echtbetrieb (DZ8) | BESCHLOSSEN (Architektur) | Offen |
+| Punkt | Issue | Verbindlichkeit | Status |
+| --- | --- | --- | --- |
+| Erste Fassung testen | [#10](https://github.com/MarkusKeller8200/EduKSX-AI/issues/10) | Auftrag 24.12.2026 | Im Test |
+| Echtes Sprachmodell anbinden und testen | [#11](https://github.com/MarkusKeller8200/EduKSX-AI/issues/11) | ZU PRÜFEN | Offen |
+| Anmeldung mit EduKSX-Ident testen | [#12](https://github.com/MarkusKeller8200/EduKSX-AI/issues/12) | ZU PRÜFEN | Offen |
+| Betriebsmodell und Kosten (AI6), Anbieterprüfung: Vertrag, Standort, kein Training, CLOUD Act | [#13](https://github.com/MarkusKeller8200/EduKSX-AI/issues/13) | OFFEN | Offen |
+| Prüfpunkte vor dem Echtbetrieb (Abschnitt 7) | [#14](https://github.com/MarkusKeller8200/EduKSX-AI/issues/14) | OFFEN | Offen |
+| Folgenabschätzung bzw. Vorabkontrolle nach IDG vor dem Echtbetrieb (DZ8) | [#2](https://github.com/MarkusKeller8200/EduKSX-AI/issues/2) | BESCHLOSSEN (Architektur) | In Arbeit |
+| Rechteübersicht, Sitemap und Modulwechsel aus EduKSX-UI | [#15](https://github.com/MarkusKeller8200/EduKSX-AI/issues/15) | BESCHLOSSEN (Architektur) | Offen |
+| Datenexport und Einschränkung der Bearbeitung | [#16](https://github.com/MarkusKeller8200/EduKSX-AI/issues/16) | BESCHLOSSEN (Architektur) | Offen |
+| pgvector für grosse Bestände (AI7) | [#17](https://github.com/MarkusKeller8200/EduKSX-AI/issues/17) | ZU PRÜFEN | Offen |
+| Transkription (AI-F-23) | [#18](https://github.com/MarkusKeller8200/EduKSX-AI/issues/18) | KANN | Offen |
+| Zugang für Lernende (AI8) | [#19](https://github.com/MarkusKeller8200/EduKSX-AI/issues/19) | OFFEN | Offen |
+| Modulschlüssel `ai` ins Register, Betriebsart (Vorschlag: isoliert) und Gateway-Ausnahme (AI5) nachführen | in EduKSX-Architektur | OFFEN | Offen |
 
 ## 9. Quellen
 
@@ -260,5 +267,6 @@ die Chats des Projekts «EduKSX-Prototyp» bis 15.12.2026.
 
 ## 10. Verlauf
 
+- 2026-12-24: Offene Punkte mit Issues verknüpft, Icon (AI9) nachgeführt.
 - 2026-12-24: Erste Fassung umgesetzt, Stand je Anforderung nachgeführt, Abweichungen in Abschnitt 6.
 - 2026-12-24: Konzeptentwurf aus Prototyp 0.1.2, Pflichtenheft und Chats zusammengeführt; AI4 und AI5 per Kachel entschieden.

@@ -13,18 +13,12 @@
 | Verwaltung | AI-F-15 bis 22 | Im Test | KONZEPT-AI |
 | Anmeldung | Passkey, Passwort mit zweitem Faktor; EduKSX-Ident vorbereitet | Im Test | KONZEPT-ANMELDUNG (Architektur) |
 | API v1 | 12 Pfade, `openapi/ai-v1.json` | Im Test | API-Standard (Architektur) |
+| Sitemap | `/sitemap`, `sitemap.xml`, `robots.txt` (Regeln S1 bis S7) | Im Test | KONZEPT-MODULVORLAGE (Architektur) |
 | Docker | Image, `docker-lokal.ps1` | Im Test | [BETRIEB](BETRIEB.md) |
 
 ## Offen bzw. geplant
 
-| Punkt | Status |
-| --- | --- |
-| Test mit einem echten Modell (Ollama, vLLM oder Anbieter) | Offen |
-| Anmeldung mit einem echten EduKSX-Ident | Offen |
-| Betriebsmodell (AI6), Lernende (AI8), Icon (AI9), pgvector (AI7) | Offen |
-| Transkription (AI-F-23, KANN) | Offen |
-| Export «Meine Daten», Einschränkung der Bearbeitung | Offen |
-| Prüfpunkte vor dem Echtbetrieb (KONZEPT-AI, Abschnitt 7) | Offen |
+Die offenen Punkte mit Issue und Status stehen in [KONZEPT-AI](KONZEPT-AI.md), Abschnitt 8.
 
 ## Technik
 
@@ -33,4 +27,4 @@
 - `app/Chat`: Ablauf einer Nachricht, Aufbau der Eingabe, Erkennung möglicher Personendaten.
 - `app/Knowledge`: Text lesen, zerlegen, suchen. `app/Tools`: MCP und Websuche.
 - `app/Data/AiSchema.php`: Beschreibung und Datenklasse jeder Spalte; Tests prüfen, dass nichts fehlt.
-- Prüfen: `composer ci:check` (88 Tests, rund 15 Sekunden, braucht PostgreSQL mit der Datenbank `ai_test`).
+- Prüfen: `composer ci:check` (92 Tests, rund 15 Sekunden, braucht PostgreSQL mit der Datenbank `ai_test`).
