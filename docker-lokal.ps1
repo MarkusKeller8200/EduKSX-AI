@@ -9,6 +9,11 @@
     .\docker-lokal.ps1 -Port 8091           anderer Port, wenn 8090 belegt ist
     .\docker-lokal.ps1 -OhneDemo            ohne erfundene Konten und simuliertes Modell
     .\docker-lokal.ps1 -OhneBrowser
+    .\docker-lokal.ps1 -Branch main -NeuerLink   neuer Einmal-Link für das eigene Konto der Administration
+
+  Eigenes Konto: Beim ersten Aufruf entsteht ein Konto der Administration. Der Link zum Setzen des Passworts gilt
+  72 Stunden und einmal; er steht in der Datei einmal-link.url im Ordner unten (Doppelklick öffnet ihn). Ein Passwort
+  wird nie gespeichert. Andere Kennung: -AdminMail name@schule.ch
 
   Zusammengeführt wird nur in einer eigenen Kopie unter %LOCALAPPDATA%\eduksx-ai-docker. Das Skript ändert weder den
   Arbeitsordner noch GitHub. Erreichbar ist die Anwendung nur auf diesem Rechner.
@@ -17,6 +22,8 @@
 param(
     [string[]]$Branch,
     [ValidateRange(1024, 65535)][int]$Port = 8090,
+    [ValidatePattern('^[A-Za-z0-9._+-]+@[A-Za-z0-9.-]+$')][string]$AdminMail = 'administration@schule.example',
+    [switch]$NeuerLink,
     [switch]$OhneDemo,
     [switch]$OhneBrowser
 )
@@ -25,6 +32,7 @@ $Quelle = 'https://github.com/MarkusKeller8200/EduKSX-AI.git'
 $Ordner = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'eduksx-ai-docker'
 $Kopie = Join-Path $Ordner 'quelle'
 $Einstellungen = Join-Path $Ordner 'einstellungen.env'
+$LinkDatei = Join-Path $Ordner 'einmal-link.url'
 
 function Schritt($Text) { Write-Host "`n» $Text" -ForegroundColor Cyan }
 function Ausfuehren([string]$Befehl, [string[]]$Argumente) {
@@ -133,14 +141,30 @@ try {
 # Abbild des vorherigen Stands wegräumen, nur Abbilder dieses Skripts
 & docker image prune --force --filter 'label=ch.eduksx.abbild=ai' | Out-Null
 
+Schritt 'Eigenes Konto der Administration prüfen'
+# abgelaufene Datei dieses Skripts wegräumen
+if ((Test-Path $LinkDatei) -and (Get-Item $LinkDatei).LastWriteTime -lt (Get-Date).AddHours(-72)) { Remove-Item $LinkDatei }
+$zusatz = if ($NeuerLink) { ' --zuruecksetzen' } else { '' }
+# Protokollzeilen (stderr) im Container verwerfen: Windows PowerShell 5.1 hält sie sonst für Fehler
+$ausgabe = @(& docker exec eduksx-ai sh -c "php artisan ai:erster-admin $AdminMail$zusatz --no-ansi 2>/dev/null")
+$link = $ausgabe | Where-Object { $_ -match '^http://\S+$' } | Select-Object -First 1
+if ($link) {
+    [IO.File]::WriteAllText($LinkDatei, "[InternetShortcut]`r`nURL=$link`r`n")
+} elseif ($NeuerLink) {
+    throw "Für $AdminMail liess sich kein Link erstellen: $($ausgabe -join ' ')"
+}
+
 $adresse = "http://localhost:$Port/"
 Write-Host ''
 Write-Host "EduKSX-AI läuft: $adresse" -ForegroundColor Green
 Write-Host "Stand: $(if ($zusammen.Count -gt 0) { 'main mit ' + ($zusammen -join ', ') } else { 'main' }), Commit $commit"
-if ($OhneDemo) {
-    Write-Host 'Erstes Konto der Administration: docker exec eduksx-ai php artisan ai:erster-admin name@schule.ch'
+if (-not $OhneDemo) { Write-Host 'Vorführung: ein erfundenes Konto anklicken. Die Antworten sind simuliert.' }
+if ($link) {
+    Write-Host "Eigenes Konto: $AdminMail"
+    Write-Host "Einmal-Link (72 Stunden gültig): $LinkDatei" -ForegroundColor Green
 } else {
-    Write-Host 'Zum Anmelden ein erfundenes Konto anklicken. Die Antworten sind simuliert.'
+    Write-Host "Eigenes Konto: $AdminMail besteht schon. Neuer Einmal-Link: gleicher Aufruf mit -NeuerLink"
+    if (Test-Path $LinkDatei) { Write-Host "Bisheriger Einmal-Link, falls noch nicht verwendet: $LinkDatei" }
 }
 Write-Host "Einstellungen: $Einstellungen"
 Write-Host 'Anhalten: docker stop eduksx-ai eduksx-ai-db   Starten: docker start eduksx-ai-db eduksx-ai'

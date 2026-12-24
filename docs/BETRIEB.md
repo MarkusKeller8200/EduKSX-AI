@@ -14,6 +14,11 @@ Personendaten setzt die Prüfpunkte in [KONZEPT-AI](KONZEPT-AI.md), Abschnitt 7 
 | Daten | Volumes `eduksx-ai-daten` und `eduksx-ai-db`, bleiben bei jedem Update |
 | Kopie des Codes und Einstellungen | `%LOCALAPPDATA%\eduksx-ai-docker` |
 
+Beim ersten Aufruf entsteht das Konto `administration@schule.example` (anders mit `-AdminMail`). Der Link zum Setzen des
+Passworts gilt 72 Stunden und einmal. Er steht in `%LOCALAPPDATA%\eduksx-ai-docker\einmal-link.url`; ein Doppelklick
+öffnet ihn. Ist er verbraucht oder abgelaufen, erstellt `-NeuerLink` einen neuen und setzt Passwort und zweiten Faktor
+des Kontos zurück. Ein Passwort speichert das Skript nie.
+
 Den Schlüssel der Anwendung erzeugt der erste Start; er liegt im Volume `eduksx-ai-daten`.
 
 ## 2. Ein Modell anbinden

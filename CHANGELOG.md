@@ -20,4 +20,4 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 - **Anmeldung** mit Passkey oder Passwort und zweitem Faktor, EduKSX-Ident vorbereitet.
 - **Sitemap** mit allen Seiten; Suchmaschinen sehen nur in Produktion die öffentlichen Seiten.
 - **API v1** mit OpenAPI-Beschreibung unter `/api/docs`.
-- **Docker:** Image, `docker-lokal.ps1` für den eigenen Rechner und eine Vorführung mit erfundenen Daten.
+- **Docker:** Image, `docker-lokal.ps1` für den eigenen Rechner (mit Einmal-Link für das eigene Konto in einer Datei) und eine Vorführung mit erfundenen Daten.
