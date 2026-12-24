@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Access\AccountRestrictions;
 use App\Models\AiSetting;
 use App\Models\Conversation;
 use App\Models\EndpointCheck;
@@ -19,9 +20,10 @@ class RetentionCommand extends Command
     public function handle(): int
     {
         $limit = now()->subDays(AiSetting::current()->retention_days);
-        $conversations = Conversation::query()->where('is_pinned', false)->where('last_activity_at', '<', $limit);
+        $restricted = AccountRestrictions::ids();   // eingeschränkt heisst auch: nicht löschen (DB-Standard B13)
+        $conversations = Conversation::query()->where('is_pinned', false)->where('last_activity_at', '<', $limit)->whereNotIn('user_id', $restricted);
         $usage = UsageEvent::query()->where('occurred_at', '<', $limit);
-        $orphans = MessageAttachment::query()->whereNull('message_id')->where('created_at', '<', now()->subDay());
+        $orphans = MessageAttachment::query()->whereNull('message_id')->where('created_at', '<', now()->subDay())->whereNotIn('user_id', $restricted);
         $checks = EndpointCheck::query()->where('checked_at', '<', now()->subDays(30));
         $this->line("Unterhaltungen: {$conversations->count()}, Anfragen: {$usage->count()}, nicht gesendete Anhänge: {$orphans->count()}, Messungen: {$checks->count()}");
         if ($this->option('vorschau')) {

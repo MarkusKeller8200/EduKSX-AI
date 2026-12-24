@@ -60,6 +60,15 @@ export default function Help() {
                     </li>
                 </ul>
 
+                <h2>Eigene Daten und Nutzungslimit</h2>
+                <p>
+                    Unter <Link href="/konto/daten">Meine Daten</Link> laden Sie
+                    alles herunter, was EduKSX-AI von Ihnen speichert. Hat Ihre
+                    Schule ein Nutzungslimit gesetzt, sehen Sie dort auch Ihren
+                    Verbrauch. Ist das Limit erreicht, nennt der Chat die Zeit,
+                    ab der es weitergeht.
+                </p>
+
                 <h2>Dateien, Assistenten und Wissen</h2>
                 <ul>
                     <li>

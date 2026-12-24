@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Access\AccountRestrictions;
 use App\Models\Concerns\IsMainTable;
 use EduKSX\Core\Access\Abilities;
 use EduKSX\Core\Data\RecordsDataChanges;
@@ -47,9 +48,9 @@ class Role extends Model
         return $this->hasMany(User::class);
     }
 
-    /** @return list<string> Rechte der Rolle; die Administration hat immer alle */
+    /** @return list<string> Rechte der Rolle; die Administration hat immer alle ausser «Bearbeitung einschränken» (E84 f) */
     public function abilities(): array
     {
-        return $this->role_key === self::ADMIN ? array_keys(Abilities::all()) : array_values($this->permissions->pluck('permission')->all());
+        return $this->role_key === self::ADMIN ? array_values(array_diff(array_keys(Abilities::all()), [AccountRestrictions::ABILITY])) : array_values($this->permissions->pluck('permission')->all());
     }
 }

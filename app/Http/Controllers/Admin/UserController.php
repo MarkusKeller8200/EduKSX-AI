@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Access\AccountRestrictions;
 use App\Access\AccountService;
 use App\Http\Controllers\Controller;
 use App\Models\Role;
@@ -63,6 +64,7 @@ class UserController extends Controller
                 'id' => $account->id, 'name' => $account->name, 'email' => $account->email, 'role_id' => $account->role_id, 'group_ids' => $account->groups->modelKeys(),
                 'blocked' => $account->is_blocked, 'has_password' => $account->password !== null, 'two_factor' => $account->hasTwoFactor(), 'passkeys' => Passkeys::count($account->id),
                 'self' => $account->id === $this->user($request)->id, 'demo' => $account->is_demo, 'lock_version' => $account->lock_version,
+                'restricted' => AccountRestrictions::applies($account),
             ],
             'setupLink' => $request->session()->get('setup_link'),
         ] + $this->choices());
@@ -71,6 +73,7 @@ class UserController extends Controller
     public function update(Request $request, string $user): RedirectResponse
     {
         $account = User::query()->with('role')->findOrFail($user);
+        AccountRestrictions::assertWritable($account, $this->user($request), 'administration.access');
         $account->assertLockVersion($request->input('lock_version'));
         $data = $this->validated($request, $account);
         $roleChanged = $account->role_id !== $data['role_id'];
@@ -88,6 +91,7 @@ class UserController extends Controller
         return back()->with('status', 'Das Konto ist gespeichert.');
     }
 
+    /** Sperren schützt das Konto und bleibt darum auch bei eingeschränkter Bearbeitung möglich. */
     public function block(Request $request, string $user): RedirectResponse
     {
         $blocked = $request->validate(['blocked' => ['required', 'boolean']])['blocked'];
@@ -103,6 +107,7 @@ class UserController extends Controller
     {
         $account = User::query()->with('role')->findOrFail($user);
         abort_if($account->id === $this->user($request)->id || $account->is_demo, 403);
+        AccountRestrictions::assertWritable($account, $this->user($request), 'administration.access');
         AccountService::reset($account);
 
         return redirect("/admin/benutzer/{$account->id}")->with('status', 'Die Anmeldedaten sind zurückgesetzt. Geben Sie der Person den neuen Link persönlich weiter.')->with('setup_link', AccountService::setupLink($account));
@@ -112,6 +117,7 @@ class UserController extends Controller
     {
         $account = User::query()->with('role')->findOrFail($user);
         abort_if($account->id === $this->user($request)->id, 403);
+        AccountRestrictions::assertWritable($account, $this->user($request), 'administration.access');
         AccountService::delete($account, $this->user($request));
 
         return redirect('/admin/benutzer')->with('status', 'Das Konto und seine Unterhaltungen sind gelöscht. Freigegebene Assistenten und Sammlungen gehören jetzt Ihnen.');

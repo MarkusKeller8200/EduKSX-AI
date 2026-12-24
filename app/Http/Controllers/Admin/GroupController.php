@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Access\AccountRestrictions;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Models\UserGroup;
@@ -40,9 +41,13 @@ class GroupController extends Controller
         return $this->save($request, $group, 'Die Gruppe ist gespeichert.');
     }
 
-    public function destroy(string $group): RedirectResponse
+    public function destroy(Request $request, string $group): RedirectResponse
     {
-        UserGroup::query()->findOrFail($group)->delete();
+        $group = UserGroup::query()->findOrFail($group);
+        foreach ($group->members()->whereKey(AccountRestrictions::ids())->get() as $account) {
+            AccountRestrictions::assertWritable($account, $this->user($request), 'administration.access');
+        }
+        $group->delete();
 
         return back()->with('status', 'Die Gruppe ist gelöscht. Freigaben an diese Gruppe gelten nicht mehr. Modelle, die nur für sie freigegeben waren, kann niemand mehr wählen.');
     }
@@ -54,6 +59,13 @@ class GroupController extends Controller
             'description' => ['nullable', 'string', 'max:300'],
             'member_ids' => ['array'], 'member_ids.*' => ['uuid', Rule::exists('users', 'id')->where('organization_id', Organization::id())],
         ]);
+        // Die Zugehörigkeit eines eingeschränkten Kontos bleibt, wie sie ist
+        $before = $group->exists ? $group->members()->allRelatedIds()->all() : [];
+        $wanted = $data['member_ids'] ?? [];
+        $changed = [...array_diff($before, $wanted), ...array_diff($wanted, $before)];
+        foreach (User::query()->whereKey(array_intersect($changed, AccountRestrictions::ids()))->get() as $account) {
+            AccountRestrictions::assertWritable($account, $this->user($request), 'administration.access');
+        }
         DB::transaction(function () use ($group, $data): void {
             $group->fill(['name' => $data['name'], 'description' => $data['description'] ?? null])->save();
             Links::sync($group->members(), $data['member_ids'] ?? []);

@@ -1,11 +1,13 @@
 import type { NavGroup, NavLink } from '@eduksx/ui';
 import {
     Activity,
+    Ban,
     BookOpen,
     Bot,
     Boxes,
     Building2,
     CircleHelp,
+    Gauge,
     MessageSquareText,
     Plug,
     Scale,
@@ -61,10 +63,20 @@ export function navigation(can: Can | undefined): NavGroup[] {
                 link('/admin/gruppen', 'Gruppen', UsersRound),
                 link('/admin/rollen', 'Rollen und Rechte', UserCog),
                 link('/admin/modelle', 'Modelle', Boxes),
+                link('/admin/nutzungslimit', 'Nutzungslimit', Gauge),
                 link('/admin/betriebsorte', 'Betriebsorte', Server),
                 link('/admin/werkzeuge', 'Werkzeuge', Plug),
                 link('/admin/datenschutz', 'Datenschutzregeln', ShieldCheck),
             ],
+        });
+    }
+    if (can?.['accounts.restrict_processing']) {
+        groups.push({
+            id: 'datenschutzstelle',
+            label: 'Datenschutzstelle',
+            icon: icon(ShieldCheck),
+            color: 'var(--chart-4)',
+            items: [link('/einschraenkungen', 'Eingeschränkte Konten', Ban)],
         });
     }
     groups.push({

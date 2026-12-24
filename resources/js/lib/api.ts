@@ -85,7 +85,7 @@ async function problem(response: Response): Promise<ApiError> {
     return new ApiError(
         response.status,
         data.code ?? 'error',
-        response.status === 429
+        response.status === 429 && data.code !== 'usage_limit_reached'
             ? 'Zu viele Anfragen. Bitte in einer Minute nochmals.'
             : (firstError(data.errors) ??
                   data.detail ??

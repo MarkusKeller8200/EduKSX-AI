@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Access\AccountRestrictions;
 use App\Models\Concerns\IsMainTable;
 use Database\Factories\UserFactory;
 use EduKSX\Core\Auth\Passkeys;
@@ -28,6 +29,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $two_factor_confirmed_at
  * @property int|null $two_factor_last_step
  * @property bool $is_blocked
+ * @property Carbon|null $created_at
  * @property bool $is_demo
  * @property Carbon|null $last_active_on
  * @property int $lock_version
@@ -60,6 +62,7 @@ class User extends Authenticatable
     {
         static::saving(fn (self $user) => $user->email = mb_strtolower(trim($user->email)));
         static::deleted(function (self $user): void {
+            AccountRestrictions::forget($user);
             Passkeys::forgetAccount($user->id);
             IdentityLinks::forgetAccount($user->id);
         });

@@ -2,6 +2,7 @@
 
 namespace App\Models\Concerns;
 
+use App\Access\AccountRestrictions;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -24,9 +25,9 @@ trait IsShared
         return static::query()->whereKey($this->getKey())->visibleTo($user)->exists();
     }
 
-    /** Bearbeiten: die verantwortliche Person und, bei freigegebenen Einträgen, die Administration. Private bleiben privat. */
+    /** Bearbeiten: die verantwortliche Person und, bei freigegebenen Einträgen, die Administration. Private bleiben privat, Einträge eingeschränkter Konten unverändert. */
     public function isEditableBy(User $user): bool
     {
-        return $this->owner_id === $user->id || ($this->sharing_scope !== 'private' && $user->can('administration.access'));
+        return $this->owner_id === $user->id || ($this->sharing_scope !== 'private' && $user->can('administration.access') && ! AccountRestrictions::applies($this->owner));
     }
 }

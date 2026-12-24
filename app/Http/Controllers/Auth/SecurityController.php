@@ -12,7 +12,6 @@ use EduKSX\Core\Auth\PasskeyFailed;
 use EduKSX\Core\Auth\Passkeys;
 use EduKSX\Core\Auth\PasswordRules;
 use EduKSX\Core\Auth\RecoveryCodes;
-use EduKSX\Core\Auth\StepUp;
 use EduKSX\Core\Auth\Totp;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -149,9 +148,7 @@ class SecurityController extends Controller
 
     private function mayChange(Request $request, User $user): bool
     {
-        $protected = $user->hasTwoFactor() || Passkeys::count($user->id) > 0;
-
-        return ! $user->is_demo && (! $protected || (SecondFactor::passed($request) && StepUp::isFresh($request)));
+        return ! $user->is_demo && SecondFactor::freshIfSetUp($request, $user);
     }
 
     private function assertMayChange(Request $request): User

@@ -21,7 +21,7 @@ final class SitemapTest extends TestCase
         // Weiterleitung
         '/admin',
         // Downloads und JSON
-        '/assistenten/{assistant}/export', '/wissen/{collection}/dateien/{file}', '/openapi/ai-v1.json',
+        '/assistenten/{assistant}/export', '/konto/daten/export', '/wissen/{collection}/dateien/{file}', '/openapi/ai-v1.json',
     ];
 
     /** Technik: API und Endpunkte von Laravel, Inertia und eduksx/core */

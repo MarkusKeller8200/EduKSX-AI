@@ -30,6 +30,7 @@ type Account = {
     self: boolean;
     demo: boolean;
     lock_version: number;
+    restricted: boolean;
 };
 
 export default function EditUser({
@@ -61,7 +62,7 @@ export default function EditUser({
                     : 'Die Person setzt ihr Passwort selbst über einen Link.'
             }
             actions={
-                account && !account.self ? (
+                account && !account.self && !account.restricted ? (
                     <DeleteButton
                         size="default"
                         itemKind="Konto"
@@ -84,6 +85,13 @@ export default function EditUser({
                         value={setupLink}
                         label="Link zum Setzen des Passworts"
                     />
+                </Alert>
+            ) : null}
+            {account?.restricted ? (
+                <Alert variant="info" title="Bearbeitung eingeschränkt">
+                    Das Konto lässt sich nicht ändern oder löschen, bis die
+                    Rolle «Datenschutz» die Einschränkung aufhebt. Sperren
+                    bleibt möglich.
                 </Alert>
             ) : null}
             <EditForm
@@ -168,7 +176,7 @@ export default function EditUser({
                                 : `${account.has_password ? 'Passwort gesetzt' : 'Kein Passwort gesetzt'}, ${count(account.passkeys, 'Passkey', 'Passkeys')}, Authenticator-App ${account.two_factor ? 'eingerichtet' : 'nicht eingerichtet'}.`}
                         </p>
                         <div className="flex flex-wrap gap-2">
-                            {!account.demo ? (
+                            {!account.demo && !account.restricted ? (
                                 <Button
                                     variant="outline"
                                     onClick={() => setConfirm('reset')}

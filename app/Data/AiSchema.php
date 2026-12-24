@@ -46,6 +46,8 @@ final class AiSchema
                 'usage_logging' => [self::I, 'Protokollierung', 'nie Inhalte', ['metadata' => 'nur Metadaten', 'off' => 'aus']],
                 'personal_data_check' => [self::I, 'Personendaten prüfen', 'vor dem Senden eine höhere Stufe vorschlagen'],
                 'show_error_notice' => [self::I, 'Hinweis «KI kann Fehler machen»', 'im Chat anzeigen'],
+                'usage_limit_tokens' => [self::I, 'Nutzungslimit pro Person (Tokens)', 'leer = kein Limit'],
+                'usage_window_hours' => [self::I, 'Zeitfenster (Stunden)', 'gleitend, für die Limits pro Person und pro Gruppe'],
             ]],
             'roles' => ['kind' => $org, 'table' => ['Rolle', 'Organisation', 'Verwaltung › Rollen & Rechte'], 'columns' => [
                 'role_key' => [self::I, 'Schlüssel', 'admin, editor, staff, learner'],
@@ -77,10 +79,16 @@ final class AiSchema
                 'name' => [self::I, 'Gruppe'],
                 'description' => [self::I, 'Beschreibung'],
                 'source' => [self::I, 'Herkunft', 'wer die Gruppe pflegt', ['manual' => 'hier angelegt', 'ident' => 'aus EduKSX-Ident']],
+                'usage_limit_tokens' => [self::I, 'Nutzungslimit der Gruppe (Tokens)', 'alle Mitglieder zusammen; leer = kein Limit'],
             ]],
             'user_group_members' => ['kind' => TableKind::Link, 'table' => ['Mitglied einer Gruppe', 'Organisation', 'Verwaltung › Benutzer & Gruppen'], 'columns' => [
                 'user_group_id' => [self::I, 'Gruppe'],
                 'user_id' => [self::P, 'Person'],
+            ]],
+            'usage_counters' => ['kind' => TableKind::Helper, 'table' => ['Verbrauch einer Person im Zeitfenster', 'persönlich', 'nur für das Nutzungslimit und nur solange eines gilt; gelöscht nach dem Fenster, spätestens nach 26 Stunden'], 'columns' => [
+                'user_id' => [self::P, 'Person', 'sieht nur die Person selbst'],
+                'period_started_at' => [self::P, 'Viertelstunde', 'Beginn'],
+                'tokens' => [self::P, 'Tokens', 'Eingabe und Antwort zusammen'],
             ]],
             'inference_endpoints' => ['kind' => $org, 'table' => ['Betriebsort', 'Organisation', 'Ort, an dem Modelle rechnen; Verwaltung › Betriebsorte'], 'columns' => [
                 'name' => [self::I, 'Name'],
@@ -327,6 +335,17 @@ final class AiSchema
                 'purpose' => 'Konten, Rollen und Gruppen', 'basis' => $basis, 'scope' => 'organization', 'subjects' => 'Mitarbeitende',
                 'recipients' => 'Administration', 'retention' => 'bis zum Austritt; Löschung durch die Administration',
                 'tables' => ['users', 'roles', 'role_permissions', 'user_groups', 'user_group_members', 'auth_passkeys', 'identity_links'], 'operations' => [],
+            ],
+            'restriction' => [
+                'purpose' => 'Einschränkung der Bearbeitung auf Gesuch oder bei bestrittener Richtigkeit', 'basis' => $basis, 'scope' => 'organization', 'subjects' => 'Mitarbeitende',
+                'recipients' => 'Personen mit der Rolle «Datenschutz»; die Administration sieht nur, dass ein Konto eingeschränkt ist',
+                'retention' => 'bis zur Aufhebung; Nachweis im Sicherheitsprotokoll 5 Jahre',
+                'tables' => ['processing_restrictions', 'processing_restriction_watch'], 'operations' => [],
+            ],
+            'usage_limit' => [
+                'purpose' => 'Nutzungslimit: Rechenleistung und Kosten gerecht verteilen', 'basis' => $basis, 'scope' => 'personal', 'subjects' => 'Mitarbeitende',
+                'recipients' => 'nur die Person selbst; die Administration sieht keinen Verbrauch',
+                'retention' => 'Zeitfenster des Limits (1 bis 24 Stunden), gelöscht spätestens 2 Stunden danach', 'tables' => ['usage_counters'], 'operations' => ['createMessage', 'regenerateMessage'],
             ],
             'operation' => [
                 'purpose' => 'Betrieb und Freigabe von Modellen, Betriebsorten und Werkzeugen', 'basis' => $basis, 'scope' => 'organization',

@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Access\AccountRestrictions;
 use App\Access\AccountService;
 use App\Models\Role;
 use App\Models\User;
@@ -28,6 +29,11 @@ class FirstAdminCommand extends Command
         $user = User::query()->with('role')->where('email', $email)->first();
         if ($user !== null && (! $this->option('zuruecksetzen') || ! $user->isAdmin() || $user->is_demo)) {
             $this->error($user->isAdmin() && ! $user->is_demo ? 'Das Konto besteht schon. Mit --zuruecksetzen erhält es einen neuen Link.' : 'Dieses Konto gehört nicht zur Administration. Ändern Sie die Rolle in der Verwaltung.');
+
+            return self::FAILURE;
+        }
+        if ($user !== null && AccountRestrictions::applies($user)) {
+            $this->error('Die Bearbeitung dieses Kontos ist eingeschränkt.');
 
             return self::FAILURE;
         }

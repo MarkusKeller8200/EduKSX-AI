@@ -19,6 +19,9 @@ Passworts gilt 72 Stunden und einmal. Er steht in `%LOCALAPPDATA%\eduksx-ai-dock
 öffnet ihn. Ist er verbraucht oder abgelaufen, erstellt `-NeuerLink` einen neuen und setzt Passwort und zweiten Faktor
 des Kontos zurück. Ein Passwort speichert das Skript nie.
 
+**Port:** Vorgabe ist 8090, anders mit `-Port`. Nach einem erfolgreichen Start merkt sich das Skript den Port in
+`%LOCALAPPDATA%\eduksx-ai-docker\port.txt`. Ist er belegt, meldet es das vor dem Bauen und nennt einen freien.
+
 Den Schlüssel der Anwendung erzeugt der erste Start; er liegt im Volume `eduksx-ai-daten`.
 
 ## 2. Ein Modell anbinden
@@ -56,8 +59,12 @@ Aktivieren lässt sich ein externer Betriebsort erst mit abgeschlossenem Vertrag
 | Suchindex neuer Dateien | sofort, Rolle `worker` |
 | Betriebsorte prüfen | alle 15 Minuten, Rolle `scheduler` |
 | Löschfristen (`ai:loeschfristen`, mit `--vorschau` nur zählen) | täglich 03:15 |
+| Abgelaufene Zähler des Nutzungslimits und Reste abgebrochener Exporte löschen | stündlich |
 
 Erstes Konto der Administration: `php artisan ai:erster-admin name@schule.example`. Der Link gilt 72 Stunden und einmal.
+
+**Rolle «Datenschutz»:** Zwei Personen die Rolle geben, bevor eine Einschränkung nötig wird. Neue Konten mit dieser Rolle
+können Konten sofort einschränken, aber erst nach 7 Tagen aufheben. Ohne zweite Person bleibt eine Einschränkung bestehen.
 
 ## 5. Offen vor dem Echtbetrieb
 

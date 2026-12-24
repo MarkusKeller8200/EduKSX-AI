@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Access\AccountRestrictions;
 use App\Http\Controllers\Controller;
 use App\Models\Role;
 use App\Models\RolePermission;
@@ -14,21 +15,21 @@ use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
-/** Verwaltung › Rollen & Rechte (AI-F-18). Die Administration ist fest; «Verwaltung öffnen» erhält keine andere Rolle. */
+/** Verwaltung › Rollen & Rechte (AI-F-18). Die Administration ist fest; «Verwaltung öffnen» und «Bearbeitung einschränken» erhält keine andere Rolle. */
 class RoleController extends Controller
 {
-    private const FIXED = 'administration.access';
+    private const FIXED = ['administration.access', AccountRestrictions::ABILITY];
 
     public function index(): Response
     {
-        $order = ['admin' => 0, 'editor' => 1, 'staff' => 2, 'learner' => 3];
+        $order = ['admin' => 0, 'editor' => 1, 'staff' => 2, 'privacy' => 3, 'learner' => 4];
 
         return Inertia::render('admin/rollen', [
             'roles' => Role::query()->with('permissions')->withCount('users')->get()->sortBy(fn (Role $r): int => $order[$r->role_key] ?? 9)->map(fn (Role $r): array => [
                 'id' => $r->id, 'name' => $r->name, 'description' => $r->description, 'fixed' => $r->is_fixed, 'assignable' => $r->is_assignable,
                 'permissions' => $r->abilities(), 'users' => (int) $r->getAttribute('users_count'), 'lock_version' => $r->lock_version,
             ])->values()->all(),
-            'abilities' => array_map(fn (string $key, array $a): array => ['key' => $key, 'label' => $a['label'], 'fixed' => $key === self::FIXED], array_keys(Abilities::all()), Abilities::all()),
+            'abilities' => array_map(fn (string $key, array $a): array => ['key' => $key, 'label' => $a['label'], 'fixed' => in_array($key, self::FIXED, true)], array_keys(Abilities::all()), Abilities::all()),
         ]);
     }
 
@@ -37,8 +38,8 @@ class RoleController extends Controller
         $role = Role::query()->with('permissions')->findOrFail($role);
         abort_if($role->is_fixed, 403);
         $role->assertLockVersion($request->input('lock_version'));
-        $wanted = $request->validate(['permissions' => ['array'], 'permissions.*' => ['string', Rule::in(array_diff(array_keys(Abilities::all()), [self::FIXED]))]])['permissions'] ?? [];
-        $before = $role->abilities();
+        $wanted = $request->validate(['permissions' => ['array'], 'permissions.*' => ['string', Rule::in(array_diff(array_keys(Abilities::all()), self::FIXED))]])['permissions'] ?? [];
+        $before = array_values(array_diff($role->abilities(), self::FIXED));   // feste Rechte bleiben, wie sie sind
         DB::transaction(function () use ($role, $wanted, $before): void {
             $role->permissions()->whereIn('permission', array_diff($before, $wanted))->delete();
             foreach (array_unique(array_diff($wanted, $before)) as $permission) {

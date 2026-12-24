@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\StatusController;
 use App\Http\Controllers\Admin\ToolController;
+use App\Http\Controllers\Admin\UsageLimitController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\AssistantController;
 use App\Http\Controllers\Auth\LoginController;
@@ -15,7 +16,9 @@ use App\Http\Controllers\Auth\SecurityController;
 use App\Http\Controllers\ChatController;
 use App\Http\Controllers\KnowledgeController;
 use App\Http\Controllers\ModelPreferenceController;
+use App\Http\Controllers\MyDataController;
 use App\Http\Controllers\PageController;
+use App\Http\Controllers\RestrictionController;
 use Illuminate\Support\Facades\Route;
 
 // Für alle, auch ohne Anmeldung (Modulvorlage MV8)
@@ -71,6 +74,8 @@ Route::middleware('auth')->group(function (): void {
 
     Route::get('/konto/modelle', [ModelPreferenceController::class, 'edit']);
     Route::put('/konto/modelle', [ModelPreferenceController::class, 'update']);
+    Route::get('/konto/daten', [MyDataController::class, 'show']);
+    Route::get('/konto/daten/export', [MyDataController::class, 'download'])->middleware('throttle:5,10');
     Route::get('/konto/sicherheit', [SecurityController::class, 'show']);
     Route::post('/konto/passkeys/optionen', [SecurityController::class, 'passkeyOptions'])->block();
     Route::post('/konto/passkeys', [SecurityController::class, 'storePasskey'])->block();
@@ -79,6 +84,13 @@ Route::middleware('auth')->group(function (): void {
     Route::put('/konto/zweiter-faktor', [SecurityController::class, 'confirmTwoFactor']);
     Route::delete('/konto/zweiter-faktor', [SecurityController::class, 'destroyTwoFactor']);
     Route::put('/konto/passwort', [SecurityController::class, 'updatePassword']);
+});
+
+Route::middleware(['auth', 'can:accounts.restrict_processing', 'second-factor'])->prefix('einschraenkungen')->group(function (): void {
+    Route::get('/', [RestrictionController::class, 'index']);
+    Route::post('/', [RestrictionController::class, 'store']);
+    Route::put('/{restriction}', [RestrictionController::class, 'review']);
+    Route::put('/{restriction}/aufhebung', [RestrictionController::class, 'lift']);
 });
 
 Route::middleware(['auth', 'can:administration.access', 'second-factor'])->prefix('admin')->group(function (): void {
@@ -103,6 +115,9 @@ Route::middleware(['auth', 'can:administration.access', 'second-factor'])->prefi
     Route::post('/gruppen', [GroupController::class, 'store']);
     Route::put('/gruppen/{group}', [GroupController::class, 'update']);
     Route::delete('/gruppen/{group}', [GroupController::class, 'destroy']);
+
+    Route::get('/nutzungslimit', [UsageLimitController::class, 'edit']);
+    Route::put('/nutzungslimit', [UsageLimitController::class, 'update']);
 
     Route::get('/rollen', [RoleController::class, 'index']);
     Route::put('/rollen/{role}', [RoleController::class, 'update']);

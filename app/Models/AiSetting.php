@@ -26,6 +26,8 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $usage_logging
  * @property bool $personal_data_check
  * @property bool $show_error_notice
+ * @property int|null $usage_limit_tokens
+ * @property int $usage_window_hours
  */
 class AiSetting extends Model
 {
@@ -38,7 +40,7 @@ class AiSetting extends Model
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['default_protection_level' => ProtectionLevel::class, 'personal_data_check' => 'boolean', 'show_error_notice' => 'boolean', 'retention_days' => 'integer'];
+        return ['default_protection_level' => ProtectionLevel::class, 'personal_data_check' => 'boolean', 'show_error_notice' => 'boolean', 'retention_days' => 'integer', 'usage_limit_tokens' => 'integer', 'usage_window_hours' => 'integer'];
     }
 
     public static function current(): self

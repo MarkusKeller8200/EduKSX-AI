@@ -6,7 +6,7 @@
     .\docker-lokal.ps1                      zeigt offene Branches zur Auswahl, Enter nimmt nur main
     .\docker-lokal.ps1 -Branch mein-zweig   main und dieser Branch zusammen (mehrere mit Komma)
     .\docker-lokal.ps1 -Branch main         nur main
-    .\docker-lokal.ps1 -Port 8091           anderer Port, wenn 8090 belegt ist
+    .\docker-lokal.ps1 -Port 8092           anderer Port, wenn 8090 belegt ist; gilt auch für die nächsten Aufrufe
     .\docker-lokal.ps1 -OhneDemo            ohne erfundene Konten und simuliertes Modell
     .\docker-lokal.ps1 -OhneBrowser
     .\docker-lokal.ps1 -Branch main -NeuerLink   neuer Einmal-Link für das eigene Konto der Administration
@@ -33,14 +33,25 @@ $Ordner = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'eduk
 $Kopie = Join-Path $Ordner 'quelle'
 $Einstellungen = Join-Path $Ordner 'einstellungen.env'
 $LinkDatei = Join-Path $Ordner 'einmal-link.url'
+$PortDatei = Join-Path $Ordner 'port.txt'
 
 function Schritt($Text) { Write-Host "`n» $Text" -ForegroundColor Cyan }
 function Ausfuehren([string]$Befehl, [string[]]$Argumente) {
-    & $Befehl @Argumente | Out-Host
+    # git und docker schreiben UTF-8; Windows PowerShell liest sonst mit der alten Codepage («Ô£ô» statt Häkchen)
+    $bisher = $null
+    try { $bisher = [Console]::OutputEncoding; [Console]::OutputEncoding = New-Object Text.UTF8Encoding $false } catch { $bisher = $null }
+    try { & $Befehl @Argumente | Out-Host } finally { if ($bisher) { [Console]::OutputEncoding = $bisher } }
     if ($LASTEXITCODE -ne 0) { throw "Fehlgeschlagen: $Befehl $($Argumente -join ' ')" }
 }
 function Compose([string[]]$Argumente) {
     Ausfuehren 'docker' (@('compose', '--env-file', $Einstellungen, '--file', (Join-Path $Kopie 'docker/compose.lokal.yaml')) + $Argumente)
+}
+
+function PortFrei([int]$Nummer) {
+    $probe = New-Object Net.Sockets.TcpListener ([Net.IPAddress]::Loopback), $Nummer
+    # sonst gilt ein Port unter Windows als frei, den ein anderes Programm auf allen Adressen belegt
+    $probe.ExclusiveAddressUse = $true
+    try { $probe.Start(); return $true } catch { return $false } finally { $probe.Stop() }
 }
 
 Schritt 'Git und Docker prüfen'
@@ -50,8 +61,27 @@ $system = & docker version --format '{{.Server.Os}}'
 if ($LASTEXITCODE -ne 0) { throw 'Docker läuft nicht. Bitte Docker Desktop starten und das Skript nochmals aufrufen.' }
 if ("$system".Trim() -ne 'linux') { throw 'Docker Desktop steht auf Windows-Container. Bitte auf Linux-Container umstellen.' }
 
-Schritt 'Stand aus GitHub holen'
 New-Item -ItemType Directory -Force -Path $Ordner | Out-Null
+# Port: Angabe beim Aufruf, sonst der zuletzt verwendete, sonst der des bestehenden Containers, sonst 8090
+$eigenerPort = 0
+$laeuft = $false
+if (& docker ps --all --quiet --filter 'name=^/eduksx-ai$') {
+    $angaben = "$(& docker inspect --format '{{.State.Running}} {{json .HostConfig.PortBindings}}' eduksx-ai)"
+    $laeuft = $angaben -like 'true *'
+    if ($angaben -match '"HostPort":"(\d+)"') { $eigenerPort = [int]$Matches[1] }
+}
+if (-not $PSBoundParameters.ContainsKey('Port')) {
+    $gemerkt = if (Test-Path $PortDatei) { "$(Get-Content $PortDatei -TotalCount 1)".Trim() } else { '' }
+    if ($gemerkt -match '^\d{4,5}$' -and [int]$gemerkt -ge 1024 -and [int]$gemerkt -le 65535) { $Port = [int]$gemerkt }
+    elseif ($eigenerPort -ge 1024) { $Port = $eigenerPort }
+}
+if (-not ($laeuft -and $eigenerPort -eq $Port) -and -not (PortFrei $Port)) {
+    $frei = 8090..8190 | Where-Object { PortFrei $_ } | Select-Object -First 1
+    $rat = if ($frei) { "Frei ist zum Beispiel ${frei}: gleicher Aufruf mit -Port $frei" } else { 'Bitte mit -Port einen anderen wählen.' }
+    throw "Port $Port ist schon belegt. $rat"
+}
+
+Schritt 'Stand aus GitHub holen'
 if (-not (Test-Path (Join-Path $Kopie '.git'))) {
     Ausfuehren 'git' @('init', '--quiet', $Kopie)
     Ausfuehren 'git' @('-C', $Kopie, 'remote', 'add', 'origin', $Quelle)
@@ -136,8 +166,10 @@ try {
     Compose @('up', '--detach', '--wait', '--wait-timeout', '180', 'app')
 } catch {
     & docker logs --tail 40 eduksx-ai | Out-Host
-    throw "EduKSX-AI startet nicht. Das Protokoll steht oben. Ist Port $Port belegt, hilft -Port 8091."
+    throw "EduKSX-AI startet nicht. Das Protokoll steht oben."
 }
+# erst jetzt merken: Ein Port, mit dem der Start scheitert, soll nicht zur Vorgabe werden
+[IO.File]::WriteAllText($PortDatei, "$Port`n")
 # Abbild des vorherigen Stands wegräumen, nur Abbilder dieses Skripts
 & docker image prune --force --filter 'label=ch.eduksx.abbild=ai' | Out-Null
 

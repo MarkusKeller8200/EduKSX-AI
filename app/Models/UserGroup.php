@@ -17,12 +17,19 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
  * @property string $name
  * @property string|null $description
  * @property string $source
+ * @property int|null $usage_limit_tokens gemeinsam für alle Mitglieder
  */
 class UserGroup extends Model
 {
     use IsMainTable, RecordsDataChanges;
 
     protected $guarded = [];
+
+    /** @return array<string, string> */
+    protected function casts(): array
+    {
+        return ['usage_limit_tokens' => 'integer'];
+    }
 
     /** @return BelongsToMany<User, $this> */
     public function members(): BelongsToMany
