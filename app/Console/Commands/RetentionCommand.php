@@ -28,8 +28,8 @@ class RetentionCommand extends Command
             return self::SUCCESS;
         }
         // einzeln, damit die Dateien der Anhänge mitgehen
-        $conversations->each(fn (Conversation $c) => $c->delete());
-        $orphans->each(fn (MessageAttachment $a) => $a->delete());
+        $conversations->eachById(fn (Conversation $c) => $c->delete());
+        $orphans->eachById(fn (MessageAttachment $a) => $a->delete());
         $usage->toBase()->delete();
         $checks->toBase()->delete();
         $this->info('Gelöscht.');

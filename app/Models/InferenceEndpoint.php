@@ -57,7 +57,9 @@ class InferenceEndpoint extends Model
     /** @return HasOne<EndpointCheck, $this> */
     public function latestCheck(): HasOne
     {
-        return $this->hasOne(EndpointCheck::class)->latestOfMany('checked_at');
+        // latestOfMany() braucht max(id), das es für UUIDs nicht gibt
+        return $this->hasOne(EndpointCheck::class)->whereIn('id', EndpointCheck::query()
+            ->selectRaw('distinct on (inference_endpoint_id) id')->orderBy('inference_endpoint_id')->orderByDesc('checked_at'));
     }
 
     public function isInternal(): bool

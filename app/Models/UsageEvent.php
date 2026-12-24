@@ -11,7 +11,6 @@ use Illuminate\Support\Carbon;
  *
  * @property int $id
  * @property string $event_id
- * @property string|null $user_id
  * @property Carbon $occurred_at
  * @property string|null $model_id
  * @property string|null $inference_endpoint_id

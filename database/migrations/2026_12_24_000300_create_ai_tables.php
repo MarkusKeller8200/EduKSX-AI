@@ -316,7 +316,6 @@ return new class extends Migration
             $t->id();
             $t->uuid('event_id')->unique();
             $t->uuid('organization_id');
-            $t->foreignUuid('user_id')->nullable()->index()->constrained('users')->nullOnDelete();
             $t->timestampTz('occurred_at');
             $t->foreignUuid('model_id')->nullable()->index()->constrained('models')->nullOnDelete();
             $t->foreignUuid('inference_endpoint_id')->nullable()->index()->constrained('inference_endpoints')->nullOnDelete();

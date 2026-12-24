@@ -244,9 +244,8 @@ final class AiSchema
                 'location_label' => [self::I, 'Stelle'],
                 'url' => [self::S, 'Adresse', 'nur bei der Websuche, verschlüsselt'],
             ]],
-            'usage_events' => ['kind' => TableKind::Log, 'table' => ['Anfrage an ein Modell', 'Organisation', 'nur Metadaten, nie Inhalte; gelöscht nach der Aufbewahrungsfrist'], 'columns' => [
-                'user_id' => [self::P, 'Person'],
-                'occurred_at' => [self::P, 'Zeitpunkt'],
+            'usage_events' => ['kind' => TableKind::Log, 'table' => ['Anfrage an ein Modell', 'Organisation', 'nur Metadaten ohne Person, nie Inhalte; gelöscht nach der Aufbewahrungsfrist'], 'columns' => [
+                'occurred_at' => [self::I, 'Zeitpunkt'],
                 'model_id' => [self::I, 'Modell'],
                 'inference_endpoint_id' => [self::I, 'Betriebsort'],
                 'protection_level' => $level,

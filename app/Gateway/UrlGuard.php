@@ -39,7 +39,7 @@ final class UrlGuard
             throw new GatewayException('Der Name der Adresse ist nicht auflösbar.');
         }
         foreach ($addresses as $address) {
-            if (self::isMetadata($address) || (! $internal && filter_var($address, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false)) {
+            if (self::isMetadata($address) || (! $internal && filter_var($address, FILTER_VALIDATE_IP, FILTER_FLAG_GLOBAL_RANGE) === false)) {
                 throw new GatewayException('Die Adresse zeigt auf ein internes Netz und steht nicht in AI_INTERNAL_HOSTS.');
             }
         }
@@ -57,10 +57,10 @@ final class UrlGuard
         return in_array($host, $allowed, true) || in_array($host.':'.$port, $allowed, true);
     }
 
-    /** Link-lokale Adressen (Metadaten von Cloud-Anbietern) sind nie erlaubt. */
+    /** Link-lokale Adressen (Metadaten von Cloud-Anbietern) und übersetzte IPv4-Adressen (NAT64) sind nie erlaubt. */
     private static function isMetadata(string $address): bool
     {
-        return str_starts_with($address, '169.254.') || str_starts_with(strtolower($address), 'fe80:') || strtolower($address) === 'fd00:ec2::254';
+        return str_starts_with($address, '169.254.') || str_starts_with(strtolower($address), 'fe80:') || str_starts_with(strtolower($address), '64:ff9b:') || strtolower($address) === 'fd00:ec2::254';
     }
 
     /** @return list<string> */

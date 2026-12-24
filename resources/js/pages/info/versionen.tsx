@@ -16,7 +16,7 @@ export default function Versions({
             description={`Version ${version}${build ? `, Build ${build}` : ''}`}
         >
             {changelog ? (
-                <Answer text={changelog} />
+                <Answer source={changelog} idPrefix="version" titles={[]} />
             ) : (
                 <p>Noch keine Einträge.</p>
             )}

@@ -143,7 +143,7 @@ class ChatService
         }
 
         $duration = (int) ((hrtime(true) - $started) / 1_000_000);
-        $this->log($user, $conversation->protection_level, $turn->personalDataHint, match ($finish) {
+        $this->log($conversation->protection_level, $turn->personalDataHint, match ($finish) {
             'error' => 'error', 'stopped' => 'stopped', default => 'ok',
         }, $turn->deployment->model_id, $turn->deployment->inference_endpoint_id, (int) $input, (int) $output, $duration);
 
@@ -162,6 +162,9 @@ class ChatService
         if ($level->needsConfidentialRight() && ! $user->can('confidential_data.process')) {
             throw new ProblemException(403, 'confidential_not_allowed', 'Ihre Rolle darf keine vertraulichen Daten verarbeiten.');
         }
+        if ($conversation->assistant !== null && ! $conversation->assistant->isVisibleTo($user)) {
+            throw new ProblemException(422, 'assistant_unavailable', "Der Assistent «{$conversation->assistant->name}» ist für Sie nicht mehr freigegeben. Beginnen Sie eine neue Unterhaltung.");
+        }
         if ($conversation->assistant !== null && ! $level->allows($conversation->assistant->protection_level)) {
             throw new ProblemException(422, 'level_too_low', "Der Assistent braucht mindestens die Schutzstufe «{$conversation->assistant->protection_level->label()}».");
         }
@@ -178,7 +181,7 @@ class ChatService
         $model = $this->gateway->modelFor($user->can('models.choose') ? ($conversation->model_id ?? $conversation->assistant?->model_id) : $conversation->assistant?->model_id, $level);
         $route = $model !== null ? $this->gateway->route($model, $level) : null;
         if ($model === null || $route === null) {
-            $this->log($user, $level, $hint, 'blocked', $model?->id);
+            $this->log($level, $hint, 'blocked', $model?->id);
 
             throw new ProblemException(422, 'no_allowed_endpoint', "Für die Schutzstufe «{$level->label()}» ist ".($model !== null ? "das Modell «{$model->name}»" : 'kein Modell').' freigegeben. Wählen Sie ein anderes Modell oder fragen Sie die Administration.');
         }
@@ -314,13 +317,13 @@ class ChatService
         });
     }
 
-    private function log(User $user, ProtectionLevel $level, bool $hint, string $outcome, ?string $modelId, ?string $endpointId = null, int $input = 0, int $output = 0, ?int $duration = null): void
+    private function log(ProtectionLevel $level, bool $hint, string $outcome, ?string $modelId, ?string $endpointId = null, int $input = 0, int $output = 0, ?int $duration = null): void
     {
         if (AiSetting::current()->usage_logging === 'off') {
             return;
         }
         UsageEvent::query()->create([
-            'event_id' => (string) Str::uuid7(), 'user_id' => $user->id, 'occurred_at' => now(), 'model_id' => $modelId, 'inference_endpoint_id' => $endpointId,
+            'event_id' => (string) Str::uuid7(), 'occurred_at' => now(), 'model_id' => $modelId, 'inference_endpoint_id' => $endpointId,
             'protection_level' => $level->value, 'input_tokens' => $input, 'output_tokens' => $output, 'duration_ms' => $duration,
             'outcome' => $outcome, 'personal_data_hint' => $hint,
         ]);
