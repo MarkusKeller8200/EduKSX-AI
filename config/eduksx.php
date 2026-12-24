@@ -151,7 +151,13 @@ return [
     'rate_limit' => ['api' => (int) env('EDUKSX_RATE_LIMIT_API', 240)],
 
     // Interne Anwendung: Suchmaschinen bleiben überall ausgeschlossen
-    'search_index' => ['enabled' => false, 'public_paths' => [], 'asset_paths' => ['/build/'], 'setting' => null],
+    /* Suchmaschinen (Modulvorlage S5, S6): nur in Produktion und nur die Seiten, die ohne Anmeldung lesbar sind */
+    'search_index' => [
+        'enabled' => true,
+        'public_paths' => ['/hilfe', '/ki-hinweise', '/datenschutz', '/rechtliches', '/impressum'],
+        'asset_paths' => ['/build/'],
+        'setting' => null,
+    ],
 
     'security_headers' => ['frame_src' => ["'self'"], 'hsts' => 'max-age=31536000; includeSubDomains'],
 ];

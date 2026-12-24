@@ -30,7 +30,7 @@ class AccessTest extends TestCase
             ->reject(fn (string $uri): bool => in_array($uri, self::PUBLIC, true))->values()->all();
         // nur noch Endpunkte der Plattform aus eduksx/core
         foreach ($open as $uri) {
-            $this->assertMatchesRegularExpression('#^(\.well-known/|health|metrics$|api/v1/(health|manifest|events)|version|livez|readyz|anmelden/ident|abmelden/ident|storage/|ident/)#', $uri);
+            $this->assertMatchesRegularExpression('#^(\.well-known/|health|metrics$|api/v1/(health|manifest|events)|version|robots\.txt$|sitemap\.xml$|livez|readyz|anmelden/ident|abmelden/ident|storage/|ident/)#', $uri);
         }
     }
 

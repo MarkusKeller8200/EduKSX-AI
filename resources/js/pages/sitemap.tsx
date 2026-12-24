@@ -2,42 +2,14 @@ import { Link, usePage } from '@inertiajs/react';
 import { SearchField } from '@eduksx/ui';
 import { useMemo, useState } from 'react';
 import Page from '@/components/page';
-import { navigation } from '@/lib/nav';
+import { sitemap } from '@/lib/sitemap';
 import type { SharedProps } from '@/types/shared';
-
-type Entry = { href: string; label: string };
 
 /** Alle Seiten nach dem Menü, nur was die Person öffnen darf; dazu die Seiten ohne eigenen Menüpunkt. */
 export default function Sitemap() {
     const { auth } = usePage<SharedProps>().props;
     const [query, setQuery] = useState('');
-    const groups = useMemo(() => {
-        const can = auth?.can;
-        const menu = navigation(can).map((group) => ({
-            label: String(group.label),
-            items: (group.items ?? []).map((item) => ({
-                href: item.href ?? '/',
-                label: String(item.label),
-            })),
-        }));
-        const more: Entry[] = [
-            ...(auth
-                ? [{ href: '/konto/sicherheit', label: 'Eigene Anmeldung' }]
-                : [{ href: '/anmelden', label: 'Anmelden' }]),
-            ...(can?.['assistants.write']
-                ? [{ href: '/assistenten/neu', label: 'Neuer Assistent' }]
-                : []),
-            ...(can?.['knowledge.write']
-                ? [{ href: '/wissen/neu', label: 'Neue Sammlung' }]
-                : []),
-            { href: '/impressum', label: 'Impressum' },
-            { href: '/versionen', label: 'Versionen' },
-            { href: '/entwickler', label: 'Entwicklung' },
-            { href: '/api/docs', label: 'API' },
-        ];
-
-        return [...menu, { label: 'Weitere Seiten', items: more }];
-    }, [auth]);
+    const groups = useMemo(() => sitemap(auth?.can), [auth?.can]);
     const needle = query.trim().toLocaleLowerCase('de-CH');
     const shown = groups
         .map((group) => ({
@@ -69,13 +41,23 @@ export default function Sitemap() {
                         <h2 className="mb-2 font-semibold">{group.label}</h2>
                         <ul className="flex flex-col gap-1">
                             {group.items.map((item) => (
-                                <li key={item.href}>
-                                    <Link
-                                        href={item.href}
-                                        className="inline-block py-1 underline underline-offset-4"
-                                    >
-                                        {item.label}
-                                    </Link>
+                                <li key={item.path}>
+                                    {item.path.includes('{') ? (
+                                        <span className="inline-block py-1">
+                                            {item.label}{' '}
+                                            <span className="text-sm text-muted-foreground">
+                                                (ohne Menüpunkt, über {item.via}
+                                                )
+                                            </span>
+                                        </span>
+                                    ) : (
+                                        <Link
+                                            href={item.path}
+                                            className="inline-block py-1 underline underline-offset-4"
+                                        >
+                                            {item.label}
+                                        </Link>
+                                    )}
                                 </li>
                             ))}
                         </ul>

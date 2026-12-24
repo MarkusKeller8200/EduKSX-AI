@@ -13,19 +13,20 @@ danach wird er geschlossen.
 
 - `main` enthält die erste Fassung (Pull Request #3, gemergt 2026-12-24).
 - Kein Release. Das erste nur auf ausdrückliche Freigabe.
-- Prüfen: `composer ci:check` (88 Tests). Die Pflichtprüfung heisst `ci`; `abbild` baut und startet das Docker-Image.
+- Prüfen: `composer ci:check` (92 Tests). Die Pflichtprüfung heisst `ci`; `abbild` baut und startet das Docker-Image.
 
 **Offene Punkte**
 
 | Punkt | Status |
 | --- | --- |
-| Test der ersten Fassung durch Projektverantwortliche:r mit `docker-lokal.ps1` | Offen |
+| Test der ersten Fassung durch Projektverantwortliche:r (#10); läuft lokal auf Port 8092, `docker-lokal.ps1` auf Windows geprüft | Im Test |
 | Einstellungen ohne API (Liste «Von Hand», Art «erledigen») im Browser gesetzt | Erledigt |
 | Secret `BLUEPRINT_ADMIN_TOKEN` eingetragen | Erledigt |
 | Repository-Einstellungen (Ruleset, Umgebungen, Actions) mit dem Workflow «Einstellungen anwenden» gesetzt | Erledigt |
 | Werte für die Auslieferung in `blueprint.toml` (`APP_URL`, `DEPLOY_*`) und Secrets der Umgebung `produktion` eintragen, sobald ein Server feststeht | Offen |
-| Issue «Datenschutz: DSFA bzw. Vorabkontrolle klären» | Offen |
-| Übrige Punkte: PROJEKTSTAND › «Offen bzw. geplant» | Offen |
+| Datenschutz-Folgenabschätzung bzw. Vorabkontrolle (#2), Entwurf liegt vor | In Arbeit |
+| Skript: Port merken (#9) | Offen |
+| Übrige Punkte (#11 bis #19): KONZEPT-AI, Abschnitt 8 | Offen |
 
 **Abgelegte Dateien aus Chats:** keine
 
