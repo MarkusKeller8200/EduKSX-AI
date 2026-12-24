@@ -99,8 +99,9 @@ class OperationTest extends TestCase
         Http::fake(['*' => self::sse('Ja.')]);
         $id = $this->postJson('/api/v1/me/attachments', ['file' => UploadedFile::fake()->createWithContent('a.txt', 'Text')])->json('data.id');
         $old = $this->conversation($user);
+        $this->travel(2)->seconds(); // das Fragen ändert die Unterhaltung in der Datenbank, auch die Version
         $this->ask($old, 'x', ['attachment_ids' => [$id]]);
-        $old->forceFill(['last_activity_at' => now()->subDays(31)])->save();
+        $old->refresh()->forceFill(['last_activity_at' => now()->subDays(31)])->save();
         UsageEvent::query()->update(['occurred_at' => now()->subDays(31)]);
         $pinned = $this->conversation($user, ['is_pinned' => true, 'last_activity_at' => now()->subYear()]);
         $recent = $this->conversation($user, ['last_activity_at' => now()->subDays(29)]);
