@@ -33,7 +33,10 @@ export default function ChatSettings({
     const images = usesImages(chat, props);
     const model = activeModel(props, level, { modelId, purpose }, images);
     const route = model?.levels[level];
-    const minimum = chat.messages.length > 0 ? level : 'public';
+    const minimum =
+        chat.messages.length > 0 || chat.conversation?.transcription
+            ? level
+            : 'public';
     const full =
         chat.files.length + chat.uploading.length >= props.limits.attachments;
 

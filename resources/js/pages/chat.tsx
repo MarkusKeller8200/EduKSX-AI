@@ -1,4 +1,4 @@
-import { Head, usePage } from '@inertiajs/react';
+import { Head, Link, usePage } from '@inertiajs/react';
 import {
     Alert,
     Attachment,
@@ -19,7 +19,7 @@ import { useEffect, useRef, useState } from 'react';
 import ChatSettings from '@/chat/chat-settings';
 import ConversationList from '@/chat/conversation-list';
 import { activeModel, modelFor, usesImages } from '@/chat/model-choice';
-import type { ChatEntry, ChatProps } from '@/chat/types';
+import type { ChatEntry, ChatProps, Conversation } from '@/chat/types';
 import { useChat } from '@/chat/use-chat';
 import type { Chat } from '@/chat/use-chat';
 import Answer from '@/components/answer';
@@ -112,6 +112,9 @@ export default function ChatPage(props: ChatProps) {
                             </Button>
                         </div>
                     </div>
+                    {chat.conversation?.transcription ? (
+                        <Origin source={chat.conversation.transcription} />
+                    ) : null}
                     {count === 0 ? (
                         <Intro props={props} />
                     ) : (
@@ -207,6 +210,36 @@ export default function ChatPage(props: ChatProps) {
             </Sheet>
             <Suspicion chat={chat} props={props} />
         </>
+    );
+}
+
+/** Hinweis auf die Transkription, deren Text jede Frage begleitet. */
+function Origin({
+    source,
+}: {
+    source: NonNullable<Conversation['transcription']>;
+}) {
+    return (
+        <Alert
+            variant="info"
+            title={
+                source.has_text
+                    ? 'Das Modell kennt den Text der Aufnahme'
+                    : 'Der Text der Aufnahme ist gelöscht'
+            }
+        >
+            Transkription:{' '}
+            <Link
+                href={`/transkription/${source.id}`}
+                className="underline underline-offset-4"
+            >
+                {source.title}
+            </Link>
+            .{' '}
+            {source.has_text
+                ? 'Prüfen Sie Namen und Zahlen, die Umwandlung macht Fehler.'
+                : 'Die Frist von 30 Tagen ist abgelaufen. Neue Fragen beantwortet das Modell ohne ihn.'}
+        </Alert>
     );
 }
 

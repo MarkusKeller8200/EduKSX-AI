@@ -53,7 +53,7 @@ class AppServiceProvider extends ServiceProvider
         }
 
         // Nachrichten kosten Rechenzeit: eigene Grenze je Person, zusätzlich zur Grenze der API
-        foreach (['conversation', 'message', 'attachment', 'assistant', 'collection', 'file', 'user', 'group', 'role', 'model', 'endpoint', 'tool', 'passkey', 'restriction'] as $parameter) {
+        foreach (['conversation', 'message', 'attachment', 'assistant', 'collection', 'file', 'user', 'group', 'role', 'model', 'endpoint', 'tool', 'passkey', 'restriction', 'transcription'] as $parameter) {
             Route::pattern($parameter, '[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}');   // sonst scheitert PostgreSQL an ungültigen UUIDs
         }
 

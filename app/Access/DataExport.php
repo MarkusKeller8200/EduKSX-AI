@@ -9,6 +9,7 @@ use App\Models\Message;
 use App\Models\MessageAttachment;
 use App\Models\MessageSource;
 use App\Models\ModelPreference;
+use App\Models\Transcription;
 use App\Models\User;
 use App\Support\EncryptedFiles;
 use EduKSX\Core\Auth\Passkeys;
@@ -34,6 +35,7 @@ final class DataExport
         angaben.json            Konto, Einstellungen, eigene Assistenten und Sammlungen, Nutzung, Protokoll
         unterhaltungen/*.md     Ihre Unterhaltungen zum Lesen
         unterhaltungen/*.json   dieselben Unterhaltungen vollständig, für andere Programme
+        transkriptionen/        Texte Ihrer Transkriptionen und Aufnahmen, die noch nicht umgewandelt sind
         anhaenge/               Dateien, die Sie im Chat angehängt haben
         wissen/                 Dateien Ihrer Wissenssammlungen, auch solche, die andere dort abgelegt haben
 
@@ -99,8 +101,9 @@ final class DataExport
     {
         $this->add('LIESMICH.txt', self::README);
         $this->addJson('angaben.json', $this->account($user));
-        Conversation::query()->where('user_id', $user->id)->with(['assistant', 'model', 'collections'])->lazyById(50)
+        Conversation::query()->where('user_id', $user->id)->with(['assistant', 'model', 'collections', 'transcription'])->lazyById(50)
             ->each(fn (Conversation $c) => $this->conversation($c));
+        Transcription::query()->where('user_id', $user->id)->lazyById(50)->each(fn (Transcription $t) => $this->transcription($t));
         foreach (MessageAttachment::query()->where('user_id', $user->id)->lazyById(50) as $attachment) {
             $this->addFile('anhaenge', $attachment->id, $attachment->file_name, $attachment->storage_key);
         }
@@ -155,7 +158,7 @@ final class DataExport
         $this->addJson("{$name}.json", [
             'id' => $conversation->id, 'titel' => $conversation->title, 'schutzstufe' => $conversation->protection_level->label(), 'letzte_aenderung' => $conversation->last_activity_at->toIso8601ZuluString(),
             'angeheftet' => $conversation->is_pinned, 'websuche' => $conversation->web_search, 'assistent' => $conversation->assistant?->name, 'modell' => $conversation->model?->name,
-            'zweck' => $conversation->model_purpose?->value, 'sammlungen' => $conversation->collections->pluck('name')->all(),
+            'transkription' => $conversation->transcription?->title, 'zweck' => $conversation->model_purpose?->value, 'sammlungen' => $conversation->collections->pluck('name')->all(),
             'nachrichten' => $messages->map(fn (Message $m): array => [
                 'von' => $m->author_role === 'user' ? 'ich' : 'modell', 'am' => $m->created_at->toIso8601ZuluString(), 'inhalt' => $m->content,
                 'modell' => $m->model_label, 'betriebsort' => $m->endpoint_label, 'werkzeuge' => $m->tools_used, 'tokens_eingabe' => $m->input_tokens, 'tokens_antwort' => $m->output_tokens,
@@ -166,6 +169,19 @@ final class DataExport
         ]);
         $text = $messages->map(fn (Message $m): string => '## '.($m->author_role === 'user' ? 'Ich' : ($m->model_label ?? 'Modell')).', '.$m->created_at->copy()->setTimezone('Europe/Zurich')->format('d.m.Y H.i')."\n\n".$m->content)->implode("\n\n");
         $this->add("{$name}.md", "# {$conversation->title}\n\n{$text}\n");
+    }
+
+    private function transcription(Transcription $entry): void
+    {
+        $this->addJson('transkriptionen/'.self::name($entry->id, $entry->title).'.json', [
+            'id' => $entry->id, 'titel' => $entry->title, 'art' => $entry->isMeeting() ? 'sitzung' : 'diktat', 'ueber_einzelne_personen' => $entry->concerns_individuals,
+            'schutzstufe' => $entry->protection_level->label(), 'status' => $entry->status, 'hochgeladen_am' => $entry->created_at->toIso8601ZuluString(),
+            'einwilligung_bestaetigt_am' => $entry->consent_confirmed_at?->toIso8601ZuluString(), 'version_informationstext' => $entry->consent_text_version,
+            'modell' => $entry->model_label, 'betriebsort' => $entry->endpoint_label, 'text' => $entry->content,
+        ]);
+        if ($entry->storage_key !== null) {
+            $this->addFile('transkriptionen', $entry->id, $entry->title.'.audio', $entry->storage_key);
+        }
     }
 
     private function addFile(string $folder, string $id, string $name, string $key): void

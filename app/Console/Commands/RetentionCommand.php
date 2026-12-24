@@ -8,9 +8,10 @@ use App\Models\Conversation;
 use App\Models\EndpointCheck;
 use App\Models\MessageAttachment;
 use App\Models\UsageEvent;
+use App\Transcription\Transcriber;
 use Illuminate\Console\Command;
 
-/** Löschfristen (AI-F-21, AI-NF-05): Unterhaltungen samt Anhängen, Anfragen, liegen gebliebene Anhänge, alte Messungen. */
+/** Löschfristen (AI-F-21, AI-NF-05): Unterhaltungen samt Anhängen, Transkriptionen, Anfragen, liegen gebliebene Anhänge, alte Messungen. */
 class RetentionCommand extends Command
 {
     protected $signature = 'ai:loeschfristen {--vorschau : nur zählen, nichts löschen}';
@@ -25,7 +26,8 @@ class RetentionCommand extends Command
         $usage = UsageEvent::query()->where('occurred_at', '<', $limit);
         $orphans = MessageAttachment::query()->whereNull('message_id')->where('created_at', '<', now()->subDay())->whereNotIn('user_id', $restricted);
         $checks = EndpointCheck::query()->where('checked_at', '<', now()->subDays(30));
-        $this->line("Unterhaltungen: {$conversations->count()}, Anfragen: {$usage->count()}, nicht gesendete Anhänge: {$orphans->count()}, Messungen: {$checks->count()}");
+        $transcriptions = Transcriber::expire($restricted, (bool) $this->option('vorschau'));
+        $this->line("Transkriptionen: {$transcriptions}, Unterhaltungen: {$conversations->count()}, Anfragen: {$usage->count()}, nicht gesendete Anhänge: {$orphans->count()}, Messungen: {$checks->count()}");
         if ($this->option('vorschau')) {
             return self::SUCCESS;
         }

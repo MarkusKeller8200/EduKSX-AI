@@ -39,6 +39,7 @@ return [
         'abilities' => [
             'conversations.write' => ['scope_action' => 'write', 'label' => 'Chat verwenden'],
             'attachments.write' => ['scope_action' => 'write', 'label' => 'Dateien anhängen'],
+            'transcriptions.write' => ['scope_action' => 'write', 'label' => 'Transkription verwenden'],
             'web_search.use' => ['scope_action' => 'write', 'label' => 'Websuche verwenden'],
             'models.choose' => ['scope_action' => 'write', 'label' => 'Modell wählen'],
             'assistants.write' => ['scope_action' => 'write', 'label' => 'Eigene Assistenten erstellen'],
@@ -52,7 +53,7 @@ return [
         ],
         'roles' => [
             'reader' => ['conversations.write'],
-            'staff' => ['reader', 'attachments.write', 'web_search.use', 'models.choose', 'assistants.write', 'knowledge.write', 'confidential_data.process'],
+            'staff' => ['reader', 'attachments.write', 'transcriptions.write', 'web_search.use', 'models.choose', 'assistants.write', 'knowledge.write', 'confidential_data.process'],
             // Einschränken setzt nie die Administration (Rollenkonzept E84 f), darum erbt «admin» dieses Recht nicht
             'privacy' => ['staff', 'accounts.restrict_processing'],
             // Weg des Schulpräsidiums (E84 h), aus demselben Grund getrennt

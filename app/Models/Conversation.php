@@ -24,12 +24,14 @@ use Illuminate\Support\Carbon;
  * @property string|null $model_id
  * @property ModelPurpose|null $model_purpose
  * @property string|null $assistant_id
+ * @property string|null $transcription_id
  * @property ProtectionLevel $protection_level
  * @property bool $web_search
  * @property bool $is_pinned
  * @property Carbon $last_activity_at
  * @property Assistant|null $assistant
  * @property LanguageModel|null $model
+ * @property Transcription|null $transcription
  * @property User $user
  */
 class Conversation extends Model
@@ -60,6 +62,12 @@ class Conversation extends Model
     public function model(): BelongsTo
     {
         return $this->belongsTo(LanguageModel::class, 'model_id');
+    }
+
+    /** @return BelongsTo<Transcription, $this> Aufnahme, aus der die Unterhaltung entstand */
+    public function transcription(): BelongsTo
+    {
+        return $this->belongsTo(Transcription::class);
     }
 
     /** @return HasMany<Message, $this> */

@@ -12,7 +12,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
 /**
- * Baut die Anfrage an das Modell. Fremde Texte (Anhänge, Wissen, Websuche, Werkzeuge) stehen immer in der Nachricht der
+ * Baut die Anfrage an das Modell. Fremde Texte (Anhänge, Transkription, Wissen, Websuche, Werkzeuge) stehen immer in der Nachricht der
  * Person, nie in den Anweisungen, und zwischen Marken mit einem zufälligen Wert, den ein Dokument nicht kennen kann.
  */
 final class PromptBuilder
@@ -33,10 +33,11 @@ final class PromptBuilder
         $system = self::system(AiSetting::current(), $conversation->assistant, $marker, $sources !== []);
         $budget = max(4000, (($contextTokens ?? self::DEFAULT_CONTEXT) - (int) config('ai.limits.output_tokens')) * self::CHARACTERS_PER_TOKEN) - mb_strlen($system);
 
+        $transcript = $conversation->transcription?->content;
         $messages = [];
         foreach ($history->reverse()->values() as $index => $message) {
             $content = $index === 0
-                ? self::question($message, $sources, $marker, $budget)
+                ? self::question($message, $sources, $marker, $budget, $transcript)
                 : ($message->author_role === 'user' ? self::withAttachments($message, $marker, 4000) : $message->content);
             $length = mb_strlen($content);
             if ($index > 0 && $length > $budget) {
@@ -78,9 +79,16 @@ final class PromptBuilder
     }
 
     /** @param list<Source> $sources */
-    private static function question(Message $message, array $sources, string $marker, int $budget): string
+    private static function question(Message $message, array $sources, string $marker, int $budget, ?string $transcript): string
     {
-        $text = self::withAttachments($message, $marker, max(2000, intdiv($budget, 2)));
+        $limit = max(2000, intdiv($budget, 2));
+        $text = '';
+        if ($transcript !== null) {
+            $content = self::neutral($transcript);
+            $text = "<anhang marke=\"{$marker}\" name=\"Transkription\">\n".mb_substr($content, 0, $limit).(mb_strlen($content) > $limit ? "\n[gekürzt]" : '')."\n</anhang {$marker}>\n\n";
+            $limit = max(0, $limit - mb_strlen($content));
+        }
+        $text .= self::withAttachments($message, $marker, $limit);
         if ($sources === []) {
             return $text;
         }

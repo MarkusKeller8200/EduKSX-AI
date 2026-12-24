@@ -13,7 +13,7 @@ danach wird er geschlossen.
 
 - `main` enthält die erste Fassung (Pull Request #3, gemergt 2026-12-24).
 - Kein Release. Das erste nur auf ausdrückliche Freigabe.
-- Prüfen: `composer ci:check` (140 Tests). Die Pflichtprüfung heisst `ci`; `abbild` baut und startet das Docker-Image.
+- Prüfen: `composer ci:check` (158 Tests). Die Pflichtprüfung heisst `ci`; `abbild` baut und startet das Docker-Image.
 
 **Offene Punkte**
 
@@ -28,7 +28,11 @@ danach wird er geschlossen.
 | Modelle pro Gruppe (#23), «Auto» und Zwecke (#24), eigene Favoriten (#25): Vorschläge aus den Issues übernommen, noch zu bestätigen | Im Test |
 | Skript merkt sich den Port (#9), Datenexport und Einschränkung (#16), Nutzungslimit (#26): Vorschläge noch zu bestätigen | Im Test |
 | Aufheben durch das Schulpräsidium, Hinweis auf fällige Überprüfungen (#29) | Im Test |
-| Übrige Punkte (#11 bis #15, #17 bis #19): KONZEPT-AI, Abschnitt 8 | Offen |
+| Transkription (#18): Diktate und Sitzungen; Ausgestaltung nach dem Vorschlag im Issue | Im Test |
+| Aufnehmen direkt im Browser: EduKSX-Core sperrt das Mikrofon, [EduKSX-Core #531](https://github.com/MarkusKeller8200/EduKSX-Core/issues/531) | Offen |
+| Anbieter, die Aufnahmen zeitversetzt umwandeln (Infomaniak ist zu prüfen): #32 | Offen |
+| Betriebsmodell (#13) und Suche mit pgvector (#17): Kacheln warten auf Antwort | Offen |
+| Übrige Punkte (#11, #12, #14, #15): KONZEPT-AI, Abschnitt 8 | Offen |
 
 **Abgelegte Dateien aus Chats:** keine
 
@@ -52,6 +56,13 @@ danach wird er geschlossen.
 
 Neueste oben. Je Sitzung: Datum und Zeit, Thema, umgesetzte Issues, Entscheide (mit Datum), Offenes. Ältere Sitzungen
 gelegentlich gekürzt nach `PROJEKTSTAND-ARCHIV.md` verschieben.
+
+### Sitzung 2026-12-24 – Transkription
+
+- Offene Fragen per Kachel: #19 (vorerst nein) und #18 (Diktate und Sitzungen, nach Inhalt getrennt) entschieden, #13 und
+  #17 noch offen.
+- Umgesetzt: #18. Datenschutzprüfung zuerst «nicht freigeben»; nach den
+  Korrekturen «unbedenklich mit Auflagen». Offen sind die Auflagen 16 bis 19.
 
 ### Sitzung 2026-12-24 – Aufheben ohne zweite Person
 
@@ -88,6 +99,11 @@ Einschränken wirkt sofort, das Aufheben bestätigt eine zweite Person mit der R
 
 Entscheid 2026-12-24: Fehlt die zweite Person, bestätigt das Schulpräsidium (E84 h). Fällige Überprüfungen meldet ein
 Hinweis in der App, keine E-Mail.
+
+Entscheid 2026-12-24: Lernende erhalten vorerst keinen Zugang; später prüfen (#19).
+
+Entscheid 2026-12-24: Transkription für Diktate und Sitzungen. Gespräche über einzelne Personen nur auf dem eigenen Server,
+Team-Sitzungen auch beim geprüften Schweizer Anbieter (#18).
 
 Beschlüsse mit Datum, damit sie nicht erneut diskutiert werden («Entscheid JJJJ-MM-TT: …»). Dauerhafte Regeln
 gehören zusätzlich in AGENTS.md.

@@ -19,12 +19,14 @@ return [
     'timeouts' => [
         'connect' => (int) env('AI_TIMEOUT_CONNECT', 10),
         'request' => (int) env('AI_TIMEOUT_REQUEST', 300),
+        'transcription' => (int) env('AI_TIMEOUT_TRANSCRIPTION', 540),   // kürzer als der Auftrag (600)
         'tool' => (int) env('AI_TIMEOUT_TOOL', 15),
     ],
 
     'limits' => [
         'message_characters' => 20000,
         'attachment_bytes' => 10 * 1024 * 1024,
+        'recording_bytes' => 25 * 1024 * 1024,   // Grenze der meisten Schnittstellen; Dockerfile: upload_max_filesize
         'attachments_per_message' => 5,
         'attachment_text_characters' => 60000,
         'knowledge_files_per_collection' => 200,

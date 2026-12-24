@@ -39,6 +39,30 @@ export default function Help() {
                     Unterhaltung lässt sich nachträglich nur höher einstufen.
                 </p>
 
+                <h2>Eine Aufnahme in Text umwandeln</h2>
+                <ol>
+                    <li>
+                        Bei einer Sitzung: Holen Sie vor der Aufnahme die
+                        Einwilligung aller Teilnehmenden ein. Den Text für
+                        Einladung und Ansage finden Sie auf der Seite
+                        «Transkription».
+                    </li>
+                    <li>
+                        Nehmen Sie auf und laden Sie die Datei hoch. Löschen Sie
+                        die Aufnahme danach auf dem Gerät.
+                    </li>
+                    <li>
+                        Prüfen Sie den Text, vor allem Namen und Zahlen. Danach
+                        laden Sie ihn herunter oder bearbeiten ihn im Chat
+                        weiter.
+                    </li>
+                </ol>
+                <p>
+                    Zieht jemand die Einwilligung zurück, löschen Sie die
+                    Transkription. Aufnahme, Text und daraus begonnene
+                    Unterhaltungen sind dann weg.
+                </p>
+
                 <h2>Welches Modell passt?</h2>
                 <ul>
                     <li>

@@ -80,6 +80,7 @@ final class DemoData
             'text' => ['demo/text', 'Demo-Modell', 'chat', ['text', 'multilingual', 'tools'], $internal, 'Antwortet mit festen Beispieltexten.'],
             'vision' => ['demo/vision', 'Demo-Modell mit Bildern', 'chat', ['text', 'vision'], $internal, 'Nimmt auch Bilder an, antwortet mit festen Beispieltexten.'],
             'cloud' => ['demo/cloud', 'Demo-Modell beim Anbieter', 'chat', ['text', 'fast'], $cloud, 'Zeigt, dass ein Anbieter nur bis zu seiner Schutzstufe wählbar ist.'],
+            'speech' => ['demo/speech', 'Demo-Transkription', 'transcription', ['speech'], $internal, 'Liefert immer denselben Beispieltext.'],
             'embedding' => ['demo/embedding', 'Demo-Suchindex', 'embedding', ['embedding'], $internal, 'Einfacher Suchindex für die Demo-Dokumente.'],
         ] as $key => [$identifier, $name, $purpose, $capabilities, $place, $description]) {
             $model = LanguageModel::query()->create(['model_identifier' => $identifier, 'name' => $name, 'origin' => 'Simulation', 'context_tokens' => 32000, 'purpose' => $purpose, 'description' => $description, 'is_enabled' => true]);

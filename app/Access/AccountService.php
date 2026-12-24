@@ -8,6 +8,7 @@ use App\Models\Conversation;
 use App\Models\KnowledgeCollection;
 use App\Models\MessageAttachment;
 use App\Models\Role;
+use App\Models\Transcription;
 use App\Models\User;
 use EduKSX\Core\Auth\Passkeys;
 use EduKSX\Core\Security\SecurityLog;
@@ -69,6 +70,7 @@ final class AccountService
             KnowledgeCollection::query()->where('owner_id', $user->id)->where('sharing_scope', '!=', 'private')->get()->each(fn (KnowledgeCollection $c) => $c->forceFill(['owner_id' => $heir->id])->save());
             Assistant::query()->where('owner_id', $user->id)->get()->each(fn (Assistant $a) => $a->delete());
             KnowledgeCollection::query()->where('owner_id', $user->id)->get()->each(fn (KnowledgeCollection $c) => KnowledgeController::delete($c));
+            Transcription::query()->where('user_id', $user->id)->get()->each(fn (Transcription $t) => $t->delete());
             Conversation::query()->where('user_id', $user->id)->get()->each(fn (Conversation $c) => $c->delete());
             DB::table('sessions')->where('user_id', $user->id)->delete();
             $user->delete();

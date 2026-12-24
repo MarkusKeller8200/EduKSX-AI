@@ -69,6 +69,18 @@ class Gateway
         return null;
     }
 
+    /** Umwandlung von Aufnahmen (AI-F-23): bevorzugt auf einem internen Betriebsort. */
+    public function transcription(User $user, ProtectionLevel $level): ?ModelDeployment
+    {
+        if ($level->needsConfidentialRight() && ! $user->can('confidential_data.process')) {
+            return null;
+        }
+        $routes = $this->catalog()->where('purpose', 'transcription')->filter(fn (LanguageModel $m): bool => $this->permits($user, $m))
+            ->toBase()->map(fn (LanguageModel $m): ?ModelDeployment => $this->route($m, $level))->filter();
+
+        return $routes->first(fn (ModelDeployment $d): bool => $d->endpoint->isInternal()) ?? $routes->first();
+    }
+
     public function chatModel(string $id): ?LanguageModel
     {
         return $this->catalog()->where('purpose', 'chat')->firstWhere('id', $id);

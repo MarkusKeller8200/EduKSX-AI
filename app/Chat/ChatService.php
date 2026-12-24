@@ -26,7 +26,6 @@ use EduKSX\Core\Problem\ProblemException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Str;
 use Throwable;
 
 /** Ablauf einer Frage (KONZEPT-AI §2): prüfen, Betriebsort wählen, Wissen suchen, Antwort laufend übertragen, speichern. */
@@ -256,7 +255,10 @@ class ChatService
             return null;
         }
 
-        return PersonalDataCheck::inspect($content."\n".$attachments->map(fn (MessageAttachment $a): string => $a->file_name."\n".$a->extracted_text)->implode("\n"), $conversation->protection_level);
+        // der Text der Aufnahme begleitet jede Frage; gemeldet wird er bei der ersten
+        $transcript = $conversation->messages()->exists() ? '' : (string) $conversation->transcription?->content;
+
+        return PersonalDataCheck::inspect($content."\n".$transcript."\n".$attachments->map(fn (MessageAttachment $a): string => $a->file_name."\n".$a->extracted_text)->implode("\n"), $conversation->protection_level);
     }
 
     /** @return array{0: list<Source>, 1: list<string>} */
@@ -293,7 +295,7 @@ class ChatService
      */
     private function tools(Conversation $conversation, Collection $history, array $sources, bool $supported): array
     {
-        $foreign = $sources !== [] || $history->contains(fn (Message $m): bool => $m->attachments->isNotEmpty())
+        $foreign = $sources !== [] || $conversation->transcription_id !== null || $history->contains(fn (Message $m): bool => $m->attachments->isNotEmpty())
             || MessageSource::query()->whereIn('message_id', $history->pluck('id'))->exists();
         if (! $supported || $foreign) {
             return [];
@@ -373,14 +375,7 @@ class ChatService
 
     private function log(ProtectionLevel $level, bool $hint, string $outcome, ?string $modelId, ?string $endpointId = null, int $input = 0, int $output = 0, ?int $duration = null): void
     {
-        if (AiSetting::current()->usage_logging === 'off') {
-            return;
-        }
-        UsageEvent::query()->create([
-            'event_id' => (string) Str::uuid7(), 'occurred_at' => now(), 'model_id' => $modelId, 'inference_endpoint_id' => $endpointId,
-            'protection_level' => $level->value, 'input_tokens' => $input, 'output_tokens' => $output, 'duration_ms' => $duration,
-            'outcome' => $outcome, 'personal_data_hint' => $hint,
-        ]);
+        UsageEvent::record($level, $outcome, $modelId, $endpointId, $input, $output, $duration, $hint);
     }
 
     /** @return array{number: int, title: string, location: string|null, url: string|null} */

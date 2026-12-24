@@ -16,6 +16,7 @@
 | `knowledge.share` | Wissenssammlungen freigeben | `ai:knowledge.write` | normal |  | ✓ | ✓ |  |  |  | ✓ |
 | `knowledge.write` | Eigene Wissenssammlungen erstellen | `ai:knowledge.write` | normal |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | `models.choose` | Modell wählen | `ai:models.write` | normal |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `transcriptions.write` | Transkription verwenden | `ai:transcriptions.write` | normal |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | `web_search.use` | Websuche verwenden | `ai:web_search.write` | normal |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 
 Schutzklassen: `normal`; `privileged` verlangt den zweiten Faktor; `system` nur Super-Admin.
