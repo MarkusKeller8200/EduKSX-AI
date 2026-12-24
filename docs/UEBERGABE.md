@@ -22,7 +22,8 @@ danach wird er geschlossen.
 | Test der ersten Fassung durch Projektverantwortliche:r mit `docker-lokal.ps1` | Offen |
 | Einstellungen ohne API (Liste «Von Hand», Art «erledigen») im Browser gesetzt | Erledigt |
 | Secret `BLUEPRINT_ADMIN_TOKEN` eingetragen | Erledigt |
-| Repository-Einstellungen (Ruleset, Umgebungen, Actions) mit dem Workflow «Einstellungen anwenden» setzen; das Token braucht dafür Zugriff auf EduKSX-AI | In Arbeit |
+| Repository-Einstellungen (Ruleset, Umgebungen, Actions) mit dem Workflow «Einstellungen anwenden» gesetzt | Erledigt |
+| Werte für die Auslieferung in `blueprint.toml` (`APP_URL`, `DEPLOY_*`) und Secrets der Umgebung `produktion` eintragen, sobald ein Server feststeht | Offen |
 | Issue «Datenschutz: DSFA bzw. Vorabkontrolle klären» | Offen |
 | Übrige Punkte: PROJEKTSTAND › «Offen bzw. geplant» | Offen |
 
@@ -30,6 +31,8 @@ danach wird er geschlossen.
 
 **Hinweise für die Arbeit**
 
+- Token `BLUEPRINT_ADMIN_TOKEN` nie in zwei Chats gleichzeitig bearbeiten: GitHub speichert die ganze Repository-Liste,
+  die spätere Änderung überschreibt die frühere. Danach immer die Liste kontrollieren.
 - Vorführung: `AI_DEMO=true` und `APP_ENV=local`; Anmeldung per Klick, Antworten simuliert.
 - Im Test löst Laravel `CommandStarting` nicht aus; `tests/TestCase.php` legt das Schema `ai` deshalb selbst an.
 - Abbrechen und Fortschritt laufen über die Guzzle-Option `progress`; eigene curl-Optionen dafür lehnt Guzzle ab.
