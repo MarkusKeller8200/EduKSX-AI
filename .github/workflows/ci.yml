@@ -1,0 +1,112 @@
+name: ci
+
+# Prüfungen nach dem Muster von EduKSX-Registry, hier nur auf PostgreSQL 18 (KONZEPT-AI: Personendaten nur dort).
+# «ci» ist die Pflichtprüfung des Rulesets und läuft darum immer. «abbild» baut das Docker-Image und startet es einmal;
+# im Entwurf entfällt es und läuft beim Wechsel auf «Bereit zur Prüfung».
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: ai
+          POSTGRES_PASSWORD: ai
+          POSTGRES_DB: ai_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U ai" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DB_CONNECTION: pgsql
+      DB_HOST: 127.0.0.1
+      DB_PORT: '5432'
+      DB_DATABASE: ai_test
+      DB_USERNAME: ai
+      DB_PASSWORD: ai
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # Tags für die Release-Prüfung
+
+      - name: PHP 8.5
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.5'
+          extensions: pdo_pgsql, zip, pcntl
+          tools: composer:v2
+          coverage: none
+
+      - name: Node 26
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26'
+
+      - name: Zwischenspeicher Composer und npm
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cache/composer
+            ~/.npm
+          key: deps-${{ runner.os }}-${{ hashFiles('composer.lock', 'package-lock.json') }}
+          restore-keys: |
+            deps-${{ runner.os }}-
+
+      - name: Anwendung einrichten
+        run: composer setup
+
+      - name: Bekannte Lücken in Abhängigkeiten
+        run: |
+          composer audit --no-dev --ignore-severity=low --ignore-severity=medium --abandoned=report
+          npm audit --omit=dev --audit-level=high
+
+      - name: Version und CHANGELOG prüfen
+        run: python3 .github/blueprint/release.py check
+
+      - name: OpenAPI-Linter mit Regelsatz eduksx
+        run: npx --yes @stoplight/spectral-cli@6.17.1 lint openapi/ai-v1.json --ruleset vendor/eduksx/core/resources/spectral/eduksx.yaml --fail-severity=warn
+
+      - name: composer ci:check
+        run: composer ci:check
+
+  abbild:
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      COMPOSE_FILE: docker/compose.lokal.yaml
+      AI_EINSTELLUNGEN: /dev/null
+      DB_PASSWORD: ${{ github.run_id }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Abbild bauen
+        run: docker compose build app
+
+      - name: Starten und Anmeldeseite abrufen
+        run: |
+          docker compose up --detach --wait --wait-timeout 180
+          curl --fail --silent --show-error --output /dev/null http://127.0.0.1:8090/anmelden
+
+      - name: Protokoll bei Fehler
+        if: ${{ failure() }}
+        run: docker compose logs --tail 100

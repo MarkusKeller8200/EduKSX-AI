@@ -9,8 +9,10 @@ use App\Models\LanguageModel;
 use App\Models\ModelCapability;
 use App\Models\ModelDeployment;
 use App\Models\User;
+use App\Providers\AppServiceProvider;
 use Closure;
 use GuzzleHttp\Promise\PromiseInterface;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
@@ -22,6 +24,16 @@ abstract class TestCase extends BaseTestCase
     protected const LOCAL = 'https://gpu.schule.example/v1';
 
     protected const PROVIDER = 'https://anbieter.example/v1';
+
+    /** Im Test löst Laravel CommandStarting nicht aus, darum entsteht das Schema hier vor der ersten Migration. */
+    protected function setUpTraits()
+    {
+        if (in_array(RefreshDatabase::class, class_uses_recursive(static::class), true)) {
+            AppServiceProvider::ensureSchema();
+        }
+
+        return parent::setUpTraits();
+    }
 
     protected function setUp(): void
     {

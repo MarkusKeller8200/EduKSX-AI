@@ -1,4 +1,4 @@
-# EduKSX-AI auf dem eigenen Rechner. Start: docker-lokal.ps1 (Windows) bzw. docker-lokal.sh. Nur erfundene Testdaten.
+# EduKSX-AI auf dem eigenen Rechner. Start: docker-lokal.ps1 (Windows). Nur erfundene Testdaten.
 # Erreichbar nur von diesem Rechner (127.0.0.1). Die Daten liegen in den Volumes eduksx-ai-daten und eduksx-ai-db.
 name: eduksx-ai
 

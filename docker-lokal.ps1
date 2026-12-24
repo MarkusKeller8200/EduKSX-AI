@@ -65,7 +65,8 @@ if (-not $Branch) {
         }
     }
 }
-$zusammen = @($Branch | Where-Object { $_ -and $_ -ne 'main' })
+# Mit powershell -File kommt «a,b» als ein einziger Text an
+$zusammen = @($Branch -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ -and $_ -ne 'main' })
 
 Schritt 'main auschecken'
 Ausfuehren 'git' @('-C', $Kopie, 'checkout', '--quiet', '--force', '--detach', 'origin/main')
