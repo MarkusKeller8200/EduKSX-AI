@@ -105,6 +105,7 @@ und Glossary werden in EduKSX-AI als Werkzeuge über MCP genutzt.
 | AI-F-27 | Eigene Daten als ZIP herunterladen (#16). | MUSS (Architektur) | neu | Im Test |
 | AI-F-28 | Bearbeitung eines Kontos einschränken, Rolle «Datenschutz», Aufheben zu zweit (#16). | MUSS (Architektur, E84) | neu | Im Test |
 | AI-F-29 | Nutzungslimit pro Person oder Gruppe im gleitenden Zeitfenster (#26). | SOLL (EMPFOHLEN) | neu, Vergleich Mammouth AI | Im Test |
+| AI-F-30 | Aufheben durch das Schulpräsidium, wenn die zweite Person fehlt; Hinweis auf fällige Überprüfungen (#29). | MUSS (Architektur, E84 h) | neu | Im Test |
 | AI-F-23 | Transkription (Sprache zu Text) für Sitzungen und Diktate. | KANN | Modell vorbereitet, aus | Offen |
 
 ### 5.2 Nicht fachlich
@@ -148,7 +149,8 @@ und Glossary werden in EduKSX-AI als Werkzeuge über MCP genutzt.
 | Verwaltung – `ai:{models,endpoints,tools,roles,groups,settings,status}.admin` | ✓ | – | – | – |
 
 Die feste Rolle «Datenschutz» (Entscheid 24.12.2026) hat als einzige das Recht `ai:accounts.restrict_processing`. Die
-Administration kann es weder selbst erhalten noch einer anderen Rolle geben. Vollständige Tabelle:
+Administration kann es weder selbst erhalten noch einer anderen Rolle geben. Dasselbe gilt für `ai:accounts.confirm_lift`
+der festen Rolle «Schulpräsidium» (#29). Vollständige Tabelle:
 [ROLLEN-RECHTE](ROLLEN-RECHTE.md).
 
 ### Schnittstellen
@@ -208,7 +210,8 @@ Der Auftrag vom 24.12.2026 im Chat gilt als Freigabe für die Umsetzung. Diese P
 | «Auto» und Zwecke (#24) | feste Regeln, keine Auswertung des Inhalts: Schutzstufe und Gruppe, Fähigkeit, bei Bildern Bildverständnis, dann eigenes Standardmodell, Standardmodell der Verwaltung, erstes nach Namen. Bei Assistenten mit festem Modell gilt dieses | EMPFOHLEN | Im Test |
 | Einschränkung (#16) | gilt je Konto und sofort; Lesen, Herunterladen und Sperren bleiben möglich. Eigene Umsetzung nach E84, bis EduKSX-Core sie für Module anbietet | EMPFOHLEN | Im Test |
 | Wartefrist (#16) | Nach Anlegen, Rollenwechsel oder Zurücksetzen gilt 7 Tage: nichts aufheben, überprüfen oder ablehnen und keine Konten der Rollen «Administration» und «Datenschutz» einschränken. Sonst könnte die Administration die Trennung mit eigenen Konten umgehen | EMPFOHLEN | Im Test |
-| Weg über das Schulpräsidium (E84 h) | fehlt; ohne zweite Person lässt sich keine Einschränkung aufheben | BESCHLOSSEN (Architektur) | Offen |
+| Weg über das Schulpräsidium (E84 h, #29) | bestätigt nur, wenn ausser der antragstellenden Person niemand mit der Rolle «Datenschutz» handeln kann; 30 Tage gesperrt, nachdem jemand diese Rolle verloren hat, gesperrt, gelöscht, zurückgesetzt oder eingeschränkt wurde; 30 Tage Wartefrist für ein neues Konto. Sieht nur Geschäftsnummer und Datum | BESCHLOSSEN (Architektur) | Im Test |
+| Fällige Überprüfung (#29) | Hinweis auf der Startseite für die Rolle «Datenschutz», 30 Tage später auch für das Schulpräsidium, ohne E-Mail | Entscheid 24.12.2026 | Im Test |
 | Nutzungslimit (#26) | gezählt werden nur Tokens je Person und Viertelstunde, solange ein Limit gilt. Verbrauch sieht nur die Person selbst. Ein Gruppenlimit wirkt erst ab 5 nicht gesperrten Mitgliedern, sonst verriete es einzelne Personen | EMPFOHLEN | Im Test |
 | Transkription (AI-F-23) | nicht umgesetzt | KANN | Offen |
 | Rolle Lernende (AI8) | vorbereitet, nicht zuweisbar | OFFEN | Offen |
@@ -270,7 +273,7 @@ Gemeinsame Prüfpunkte aller Module:
 | Eigene Favoriten und Standardmodell im Chat | [#25](https://github.com/MarkusKeller8200/EduKSX-AI/issues/25) | EMPFOHLEN | Im Test |
 | Nutzungslimit pro Person oder Gruppe | [#26](https://github.com/MarkusKeller8200/EduKSX-AI/issues/26) | EMPFOHLEN | Im Test |
 | Skript merkt sich den Port | [#9](https://github.com/MarkusKeller8200/EduKSX-AI/issues/9) | EMPFOHLEN | Im Test |
-| Einschränkung ohne zweite Person aufheben, fällige Überprüfung melden | [#29](https://github.com/MarkusKeller8200/EduKSX-AI/issues/29) | BESCHLOSSEN (Architektur, E84) | Offen |
+| Einschränkung ohne zweite Person aufheben, fällige Überprüfung melden | [#29](https://github.com/MarkusKeller8200/EduKSX-AI/issues/29) | BESCHLOSSEN (Architektur, E84) | Im Test |
 | Modulschlüssel `ai` ins Register, Betriebsart (Vorschlag: isoliert) und Gateway-Ausnahme (AI5) nachführen | in EduKSX-Architektur | OFFEN | Offen |
 
 ## 9. Quellen
@@ -290,6 +293,7 @@ die Chats des Projekts «EduKSX-Prototyp» bis 15.12.2026.
 
 ## 10. Verlauf
 
+- 2026-12-24: Aufheben durch das Schulpräsidium und Hinweis auf fällige Überprüfungen umgesetzt (AI-F-30, #29), Vorschlag per Kachel freigegeben.
 - 2026-12-24: Datenexport, Einschränkung und Nutzungslimit umgesetzt (AI-F-27 bis 29). Entscheid per Kachel: eigene Rolle «Datenschutz»; die übrigen Vorschläge sind noch zu bestätigen.
 - 2026-12-24: Modelle pro Gruppe, «Auto» und Zwecke, eigene Favoriten umgesetzt (AI-F-24 bis 26); Vorschläge aus den Issues übernommen, Bestätigung durch Projektverantwortliche:r steht aus.
 - 2026-12-24: Offene Punkte mit Issues verknüpft, Icon (AI9) nachgeführt.

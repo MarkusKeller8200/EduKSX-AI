@@ -11,7 +11,8 @@ export type Ability =
     | 'knowledge.share'
     | 'confidential_data.process'
     | 'administration.access'
-    | 'accounts.restrict_processing';
+    | 'accounts.restrict_processing'
+    | 'accounts.confirm_lift';
 
 export type Can = Record<Ability, boolean>;
 
@@ -19,6 +20,11 @@ export type SharedProps = {
     auth: {
         user: { id: string; name: string; role: string };
         can: Can;
+    } | null;
+    restrictionNotice: {
+        reviews: number;
+        requests: number;
+        href: string;
     } | null;
     organization: string | null;
     demo: boolean;

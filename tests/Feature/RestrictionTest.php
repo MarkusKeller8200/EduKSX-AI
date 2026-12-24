@@ -10,11 +10,14 @@ use App\Models\Role;
 use App\Models\User;
 use App\Models\UserGroup;
 use App\Support\Links;
+use Closure;
 use EduKSX\Core\Access\ProcessingRestrictions;
 use EduKSX\Core\Auth\StepUp;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /** Eingeschränkte Bearbeitung eines Kontos (#16, DB-Standard B13, Rollenkonzept E84). */
@@ -22,10 +25,10 @@ class RestrictionTest extends TestCase
 {
     use RefreshDatabase;
 
-    private function signInPrivacy(bool $fresh = true): User
+    private function signInPrivacy(bool $fresh = true, string $role = 'privacy'): User
     {
         $this->flushSession();
-        $user = User::factory()->role('privacy')->withTwoFactor()->create();
+        $user = User::factory()->role($role)->withTwoFactor()->create();
         $this->actingAs($user);
         $request = Request::create('/');
         $request->setLaravelSession($this->app['session.store']);
@@ -264,5 +267,118 @@ class RestrictionTest extends TestCase
         $this->delete("/admin/benutzer/{$account->id}")->assertRedirect('/admin/benutzer');
         $this->assertNull(User::query()->find($account->id));
         $this->assertFalse(DB::table('security_events')->where('erasable_value', 'accounts/'.$account->id)->exists());
+    }
+
+    /** @return string Einschränkung mit Antrag; ausser der antragstellenden Person hat niemand die Rolle */
+    private function requested(?User $account = null): string
+    {
+        $id = $this->restrict($account ?? User::factory()->create());
+        $this->put("/einschraenkungen/{$id}/aufhebung", ['step' => 'request'])->assertSessionHasNoErrors();
+
+        return $id;
+    }
+
+    public function test_the_president_confirms_when_there_is_no_second_person(): void
+    {
+        $account = User::factory()->create(['name' => 'Nora Niemand']);
+        $id = $this->requested($account);
+        $this->signInPrivacy(role: 'president');
+        $page = $this->get('/aufhebungen')->assertOk()->assertInertia(fn ($page) => $page->has('requests', 1)->where('requests.0.case_ref', 'DS-2026-031')->where('requests.0.problem', null)->missing('requests.0.name'));
+        $this->assertStringNotContainsString('Nora Niemand', (string) $page->getContent());
+        $this->assertStringNotContainsString($account->id, (string) $page->getContent());
+        $this->put("/aufhebungen/{$id}")->assertSessionHasNoErrors();
+        $this->assertDatabaseCount('processing_restrictions', 0);
+        $log = DB::table('security_events')->where('action', 'access.processing.lift_confirmed')->sole();
+        $this->assertTrue(json_decode($log->details, true)['authority']);
+        $this->assertDatabaseHas('security_events', ['action' => 'access.processing.authority_viewed']);
+    }
+
+    public function test_the_president_is_refused_while_a_second_person_exists(): void
+    {
+        $id = $this->requested();
+        $second = User::factory()->role('privacy')->create();
+        $this->signInPrivacy(role: 'president');
+        $this->get('/aufhebungen')->assertInertia(fn ($page) => $page->where('requests.0.problem', fn (string $p): bool => str_starts_with($p, 'Eine zweite Person')));
+        $this->put("/aufhebungen/{$id}")->assertSessionHasErrors('lift');
+        // selbst eingeschränkt kann die zweite Person nicht bestätigen; die Einschränkung sperrt den Weg aber 30 Tage
+        $this->restrict($second);
+        DB::table('users')->where('id', DB::table('processing_restrictions')->where('record_id', $second->id)->value('restricted_by_id'))->update(['is_blocked' => true]);
+        $row = DB::table('processing_restrictions')->where('id', $id)->first();
+        $this->assertStringContainsString('in den letzten 30 Tagen geändert', (string) AccountRestrictions::authorityBlock($row->lift_requested_by_id, $row->lift_requested_at));
+        $this->travel(31)->days();
+        $this->assertStringContainsString('gilt nicht mehr', (string) AccountRestrictions::authorityBlock($row->lift_requested_by_id, $row->lift_requested_at));
+        $row->lift_requested_at = now()->toDateTimeString();
+        $this->assertNull(AccountRestrictions::authorityBlock($row->lift_requested_by_id, $row->lift_requested_at));
+        User::query()->whereKey($row->lift_requested_by_id)->update(['role_id' => Role::query()->where('role_key', 'staff')->value('id')]);
+        $this->assertStringContainsString('gilt nicht mehr', (string) AccountRestrictions::authorityBlock($row->lift_requested_by_id, $row->lift_requested_at));
+    }
+
+    #[DataProvider('withdrawals')]
+    public function test_the_administration_cannot_open_the_way_by_removing_the_second_person(string $method, string $path, array $data): void
+    {
+        $id = $this->requested();
+        $second = User::factory()->role('privacy')->create(['name' => 'Zweite Person', 'email' => 'zweite@schule.example']);
+        $this->flushSession();
+        $this->signInAdmin();
+        $data = array_map(fn (mixed $v): mixed => $v === 'staff' ? Role::query()->where('role_key', 'staff')->value('id') : $v, $data) + ['lock_version' => $second->refresh()->lock_version];
+        $this->call($method, "/admin/benutzer/{$second->id}{$path}", $data)->assertSessionHasNoErrors()->assertRedirect();
+        $this->assertNull(DB::table('security_events')->where('action', 'account.privacy_withdrawn')->sole()->details);
+        $this->signInPrivacy(role: 'president');
+        $this->put("/aufhebungen/{$id}")->assertSessionHasErrors('lift');
+        $this->assertDatabaseCount('processing_restrictions', 1);
+    }
+
+    /** @return array<string, array{string, string, array<string, mixed>}> */
+    public static function withdrawals(): array
+    {
+        return [
+            'sperren' => ['PUT', '/sperre', ['blocked' => true]],
+            'Rolle ändern' => ['PUT', '', ['name' => 'Zweite Person', 'email' => 'zweite@schule.example', 'role_id' => 'staff']],
+            'löschen' => ['DELETE', '', []],
+        ];
+    }
+
+    public function test_only_a_settled_president_with_a_fresh_factor_confirms(): void
+    {
+        $id = $this->requested();
+        $this->put("/aufhebungen/{$id}")->assertForbidden();
+        $this->flushSession();
+        $this->signInAdmin();
+        $this->get('/aufhebungen')->assertForbidden();
+        $this->put("/aufhebungen/{$id}")->assertForbidden();
+        $this->signInPrivacy(false, 'president');
+        $this->put("/aufhebungen/{$id}")->assertSessionHasErrors('session');
+        $new = $this->signInPrivacy(role: 'president');
+        AccountService::log('account.created', $new);
+        $this->put("/aufhebungen/{$id}")->assertSessionHasErrors('lift');
+        $this->get('/einschraenkungen')->assertForbidden();
+        $this->assertTrue(AccountRestrictions::waitsUntil($new)?->greaterThan(now()->addDays(29)));
+        $this->assertDatabaseCount('processing_restrictions', 1);
+    }
+
+    public function test_the_president_never_confirms_for_the_own_account(): void
+    {
+        $president = $this->signInPrivacy(role: 'president');
+        $id = $this->requested($president);
+        $this->expectException(ValidationException::class);
+        AccountRestrictions::confirmLiftAsAuthority($id, $president);
+    }
+
+    public function test_overdue_reviews_are_shown_without_a_name(): void
+    {
+        $this->restrict(User::factory()->create(['name' => 'Nora Niemand']));
+        $notice = fn (int $reviews, int $requests, string $href): Closure => fn ($page) => $page->where('restrictionNotice', ['reviews' => $reviews, 'requests' => $requests, 'href' => $href]);
+        $this->get('/')->assertInertia(fn ($page) => $page->where('restrictionNotice', null));
+        $this->travelTo(now()->addMonths(3)->addDay());
+        $this->signInPrivacy();
+        $this->assertStringNotContainsString('Nora Niemand', (string) $this->get('/')->assertInertia($notice(1, 0, '/einschraenkungen'))->getContent());
+        $this->signInPrivacy(role: 'president');
+        $this->get('/')->assertInertia(fn ($page) => $page->where('restrictionNotice', null));
+        $this->travel(31)->days();
+        $this->signInPrivacy(role: 'president');
+        $this->get('/')->assertInertia($notice(1, 0, '/aufhebungen'));
+        $this->get('/aufhebungen')->assertInertia(fn ($page) => $page->has('overdue', 1)->where('overdue.0.case_ref', 'DS-2026-031'));
+        $this->signIn();
+        $this->get('/')->assertInertia(fn ($page) => $page->where('restrictionNotice', null));
     }
 }

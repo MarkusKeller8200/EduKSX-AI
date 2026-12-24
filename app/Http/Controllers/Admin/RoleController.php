@@ -15,14 +15,14 @@ use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
-/** Verwaltung › Rollen & Rechte (AI-F-18). Die Administration ist fest; «Verwaltung öffnen» und «Bearbeitung einschränken» erhält keine andere Rolle. */
+/** Verwaltung › Rollen & Rechte (AI-F-18). Die Administration ist fest; «Verwaltung öffnen», Einschränken und Aufheben erhält keine andere Rolle. */
 class RoleController extends Controller
 {
-    private const FIXED = ['administration.access', AccountRestrictions::ABILITY];
+    private const FIXED = ['administration.access', AccountRestrictions::ABILITY, AccountRestrictions::CONFIRM_ABILITY];
 
     public function index(): Response
     {
-        $order = ['admin' => 0, 'editor' => 1, 'staff' => 2, 'privacy' => 3, 'learner' => 4];
+        $order = ['admin' => 0, 'editor' => 1, 'staff' => 2, 'privacy' => 3, 'president' => 4, 'learner' => 5];
 
         return Inertia::render('admin/rollen', [
             'roles' => Role::query()->with('permissions')->withCount('users')->get()->sortBy(fn (Role $r): int => $order[$r->role_key] ?? 9)->map(fn (Role $r): array => [

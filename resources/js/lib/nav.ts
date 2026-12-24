@@ -8,6 +8,7 @@ import {
     Building2,
     CircleHelp,
     Gauge,
+    LockOpen,
     MessageSquareText,
     Plug,
     Scale,
@@ -77,6 +78,15 @@ export function navigation(can: Can | undefined): NavGroup[] {
             icon: icon(ShieldCheck),
             color: 'var(--chart-4)',
             items: [link('/einschraenkungen', 'Eingeschränkte Konten', Ban)],
+        });
+    }
+    if (can?.['accounts.confirm_lift']) {
+        groups.push({
+            id: 'schulpraesidium',
+            label: 'Schulpräsidium',
+            icon: icon(ShieldCheck),
+            color: 'var(--chart-4)',
+            items: [link('/aufhebungen', 'Aufhebungen', LockOpen)],
         });
     }
     groups.push({

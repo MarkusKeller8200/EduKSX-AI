@@ -15,6 +15,7 @@ use App\Http\Controllers\Auth\PasswordSetupController;
 use App\Http\Controllers\Auth\SecurityController;
 use App\Http\Controllers\ChatController;
 use App\Http\Controllers\KnowledgeController;
+use App\Http\Controllers\LiftController;
 use App\Http\Controllers\ModelPreferenceController;
 use App\Http\Controllers\MyDataController;
 use App\Http\Controllers\PageController;
@@ -91,6 +92,11 @@ Route::middleware(['auth', 'can:accounts.restrict_processing', 'second-factor'])
     Route::post('/', [RestrictionController::class, 'store']);
     Route::put('/{restriction}', [RestrictionController::class, 'review']);
     Route::put('/{restriction}/aufhebung', [RestrictionController::class, 'lift']);
+});
+
+Route::middleware(['auth', 'can:accounts.confirm_lift', 'second-factor'])->prefix('aufhebungen')->group(function (): void {
+    Route::get('/', [LiftController::class, 'index']);
+    Route::put('/{restriction}', [LiftController::class, 'confirm']);
 });
 
 Route::middleware(['auth', 'can:administration.access', 'second-factor'])->prefix('admin')->group(function (): void {

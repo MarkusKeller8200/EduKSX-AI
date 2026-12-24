@@ -13,7 +13,7 @@ danach wird er geschlossen.
 
 - `main` enthält die erste Fassung (Pull Request #3, gemergt 2026-12-24).
 - Kein Release. Das erste nur auf ausdrückliche Freigabe.
-- Prüfen: `composer ci:check` (132 Tests). Die Pflichtprüfung heisst `ci`; `abbild` baut und startet das Docker-Image.
+- Prüfen: `composer ci:check` (140 Tests). Die Pflichtprüfung heisst `ci`; `abbild` baut und startet das Docker-Image.
 
 **Offene Punkte**
 
@@ -27,7 +27,7 @@ danach wird er geschlossen.
 | Datenschutz-Folgenabschätzung bzw. Vorabkontrolle (#2), Entwurf liegt vor | In Arbeit |
 | Modelle pro Gruppe (#23), «Auto» und Zwecke (#24), eigene Favoriten (#25): Vorschläge aus den Issues übernommen, noch zu bestätigen | Im Test |
 | Skript merkt sich den Port (#9), Datenexport und Einschränkung (#16), Nutzungslimit (#26): Vorschläge noch zu bestätigen | Im Test |
-| Einschränkung ohne zweite Person aufheben, fällige Überprüfung melden (#29) | Offen |
+| Aufheben durch das Schulpräsidium, Hinweis auf fällige Überprüfungen (#29) | Im Test |
 | Übrige Punkte (#11 bis #15, #17 bis #19): KONZEPT-AI, Abschnitt 8 | Offen |
 
 **Abgelegte Dateien aus Chats:** keine
@@ -52,6 +52,11 @@ danach wird er geschlossen.
 
 Neueste oben. Je Sitzung: Datum und Zeit, Thema, umgesetzte Issues, Entscheide (mit Datum), Offenes. Ältere Sitzungen
 gelegentlich gekürzt nach `PROJEKTSTAND-ARCHIV.md` verschieben.
+
+### Sitzung 2026-12-24 – Aufheben ohne zweite Person
+
+- Umgesetzt: #29 nach E84 h, Vorschlag im Issue per Kachel freigegeben. Datenschutzprüfung «unbedenklich mit Auflagen».
+- Ohne Klärung ist aus KONZEPT-AI, Abschnitt 8 nichts mehr machbar.
 
 ### Sitzung 2026-12-24 – Datenexport, Einschränkung, Nutzungslimit
 
@@ -80,6 +85,9 @@ gelegentlich gekürzt nach `PROJEKTSTAND-ARCHIV.md` verschieben.
 
 Entscheid 2026-12-24: Die Bearbeitung eines Kontos schränkt eine eigene Rolle «Datenschutz» ein, nie die Administration.
 Einschränken wirkt sofort, das Aufheben bestätigt eine zweite Person mit der Rolle.
+
+Entscheid 2026-12-24: Fehlt die zweite Person, bestätigt das Schulpräsidium (E84 h). Fällige Überprüfungen meldet ein
+Hinweis in der App, keine E-Mail.
 
 Beschlüsse mit Datum, damit sie nicht erneut diskutiert werden («Entscheid JJJJ-MM-TT: …»). Dauerhafte Regeln
 gehören zusätzlich in AGENTS.md.
