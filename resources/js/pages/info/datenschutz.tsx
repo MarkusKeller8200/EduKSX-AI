@@ -1,0 +1,99 @@
+import { Alert, Prose } from '@eduksx/ui';
+import Page from '@/components/page';
+
+export type Legal = {
+    operator: string;
+    contact: string;
+    privacy_contact: string;
+};
+
+export default function PrivacyNotice({
+    retentionDays,
+    legal,
+}: {
+    retentionDays: number;
+    legal: Legal;
+}) {
+    return (
+        <Page
+            title="Datenschutz"
+            description="Welche Daten EduKSX-AI bearbeitet, wozu und wie lange"
+        >
+            {!legal.operator || !legal.privacy_contact ? (
+                <Alert variant="warning" title="Noch nicht vollständig">
+                    Die Schule ergänzt vor dem Betrieb die verantwortliche
+                    Stelle und den Kontakt für Datenschutzfragen.
+                </Alert>
+            ) : null}
+            <Prose>
+                <h2>Verantwortlich</h2>
+                <p>
+                    {legal.operator || 'Noch nicht angegeben.'}
+                    {legal.privacy_contact
+                        ? ` Kontakt für Datenschutzfragen: ${legal.privacy_contact}`
+                        : ''}
+                </p>
+                <h2>Welche Daten</h2>
+                <ul>
+                    <li>
+                        <strong>Konto:</strong> Name, E-Mail, Rolle, Gruppen und
+                        der Tag der letzten Aktivität.
+                    </li>
+                    <li>
+                        <strong>Unterhaltungen:</strong> Fragen, Antworten,
+                        Anhänge und Rückmeldungen. Sie sind verschlüsselt
+                        gespeichert.
+                    </li>
+                    <li>
+                        <strong>Wissen:</strong> Dateien, die jemand in eine
+                        Sammlung lädt, und der daraus erstellte Suchindex.
+                    </li>
+                    <li>
+                        <strong>Nutzung:</strong> Zeitpunkt, Modell,
+                        Schutzstufe, Anzahl Tokens und Dauer. Ohne Person und
+                        ohne Inhalt, falls die Schule das Zählen eingeschaltet
+                        hat.
+                    </li>
+                </ul>
+                <h2>Wer sieht was</h2>
+                <p>
+                    Unterhaltungen sieht nur die Person, die sie führt.
+                    EduKSX-AI hat für die Administration keine Ansicht fremder
+                    Unterhaltungen. Wer den Server betreibt, hat technisch
+                    Zugriff auf Datenbank und Schlüssel und untersteht dem
+                    Amtsgeheimnis und dem Vertrag.
+                </p>
+                <h2>Wohin die Daten gehen</h2>
+                <p>
+                    Eine Frage geht an den Betriebsort des gewählten Modells.
+                    Die Schule legt für jeden Ort fest, bis zu welcher
+                    Schutzstufe er zulässig ist. «Besonders schützenswert» läuft
+                    nur auf dem internen Server. Die Websuche gibt den Suchtext
+                    an den eingetragenen Suchdienst weiter und ist nur in der
+                    Stufe «Öffentlich» möglich.
+                </p>
+                <h2>Wie lange</h2>
+                <p>
+                    Unterhaltungen werden nach {retentionDays} Tagen ohne
+                    Änderung mit ihren Anhängen gelöscht. Angeheftete bleiben,
+                    bis Sie sie löschen. Von Ihnen gelöschte Unterhaltungen sind
+                    sofort weg und lassen sich nicht wiederherstellen.
+                    Sicherungskopien folgen der Frist des Betriebs.
+                </p>
+                <h2>Cookies</h2>
+                <p>
+                    EduKSX-AI setzt nur Cookies für die Anmeldung und den Schutz
+                    vor gefälschten Anfragen. Darstellung und Breite speichert
+                    der Browser auf Ihrem Gerät. Es gibt keine Analyse und keine
+                    Dienste Dritter im Browser.
+                </p>
+                <h2>Ihre Rechte</h2>
+                <p>
+                    Sie können Auskunft, Berichtigung und Löschung verlangen.
+                    Grundlage ist das Gesetz über die Information und den
+                    Datenschutz (IDG) des Kantons Zürich.
+                </p>
+            </Prose>
+        </Page>
+    );
+}

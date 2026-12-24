@@ -1,0 +1,75 @@
+# EduKSX-AI auf dem eigenen Rechner. Start: docker-lokal.ps1 (Windows). Nur erfundene Testdaten.
+# Erreichbar nur von diesem Rechner (127.0.0.1). Die Daten liegen in den Volumes eduksx-ai-daten und eduksx-ai-db.
+name: eduksx-ai
+
+x-protokoll: &protokoll
+    driver: json-file
+    options:
+        max-size: 10m
+        max-file: '3'
+
+services:
+    db:
+        image: postgres:18
+        container_name: eduksx-ai-db
+        restart: unless-stopped
+        # Fehlermeldungen ohne Feldwerte
+        command: ['postgres', '-c', 'log_error_verbosity=terse']
+        logging: *protokoll
+        security_opt: ['no-new-privileges:true']
+        environment:
+            POSTGRES_DB: eduksx_ai
+            POSTGRES_USER: eduksx_ai
+            POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD fehlt, bitte docker-lokal verwenden}
+        volumes:
+            - db:/var/lib/postgresql
+        healthcheck:
+            # über TCP: Beim ersten Start nimmt der vorläufige Server nur lokale Verbindungen an
+            test: ['CMD', 'pg_isready', '-h', '127.0.0.1', '-U', 'eduksx_ai']
+            interval: 5s
+            timeout: 5s
+            retries: 24
+
+    app:
+        image: eduksx-ai:lokal
+        pull_policy: never
+        container_name: eduksx-ai
+        build:
+            context: ..
+            args:
+                AI_BUILD: ${AI_BUILD:-}
+            labels:
+                ch.eduksx.abbild: ai
+        restart: unless-stopped
+        logging: *protokoll
+        security_opt: ['no-new-privileges:true']
+        depends_on:
+            db:
+                condition: service_healthy
+        ports:
+            - '127.0.0.1:${AI_PORT:-8090}:80'
+        # Modell auf diesem Rechner, zum Beispiel Ollama
+        extra_hosts:
+            - 'host.docker.internal:host-gateway'
+        env_file:
+            - path: ${AI_EINSTELLUNGEN:-/dev/null}
+              required: false
+        environment:
+            AI_ROLE: alles
+            AI_DEMO: ${AI_DEMO:-true}
+            APP_ENV: local
+            APP_DEBUG: 'false'
+            APP_URL: http://localhost:${AI_PORT:-8090}
+            SESSION_SECURE_COOKIE: 'false'
+            DB_HOST: db
+            DB_DATABASE: eduksx_ai
+            DB_USERNAME: eduksx_ai
+            DB_PASSWORD: ${DB_PASSWORD}
+        volumes:
+            - daten:/var/www/html/storage
+
+volumes:
+    db:
+        name: eduksx-ai-db
+    daten:
+        name: eduksx-ai-daten

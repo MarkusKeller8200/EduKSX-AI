@@ -1,0 +1,64 @@
+# Betrieb – EduKSX-AI
+
+Stand: 2026-12-24 · Fassung 0.1.0 in Entwicklung. Das Image läuft auf dem eigenen Rechner; ein Betrieb mit echten
+Personendaten setzt die Prüfpunkte in [KONZEPT-AI](KONZEPT-AI.md), Abschnitt 7 voraus.
+
+## 1. Auf dem eigenen Rechner
+
+`docker-lokal.ps1` erledigt alles; die Parameter stehen am Anfang der Datei. Es entstehen:
+
+| Was | Name |
+| --- | --- |
+| Anwendung | Container `eduksx-ai`, nur unter <http://localhost:8090> |
+| Datenbank | Container `eduksx-ai-db` (PostgreSQL 18), von aussen nicht erreichbar |
+| Daten | Volumes `eduksx-ai-daten` und `eduksx-ai-db`, bleiben bei jedem Update |
+| Kopie des Codes und Einstellungen | `%LOCALAPPDATA%\eduksx-ai-docker` |
+
+Den Schlüssel der Anwendung erzeugt der erste Start; er liegt im Volume `eduksx-ai-daten`.
+
+## 2. Ein Modell anbinden
+
+**Ollama auf demselben Rechner:** In der Vorgabe ist `host.docker.internal:11434` als interne Adresse erlaubt.
+
+1. In der Verwaltung unter «Betriebsorte» einen internen Server mit der Adresse `http://host.docker.internal:11434/v1`
+   anlegen, freigeben, einschalten und «Verbindung testen».
+2. Unter «Modelle» das Modell mit der Kennung aus `ollama list` anlegen, dem Betriebsort zuordnen und einschalten.
+3. Das Modell als Standard der gewünschten Schutzstufen setzen.
+
+**Anbieter mit Zugangsschlüssel:** Der Schlüssel steht nie in der Datenbank. In `einstellungen.env` die Zeile
+`AI_SECRET_INFOMANIAK=…` ergänzen, das Skript erneut starten und beim Betriebsort den Verweis `INFOMANIAK` eintragen.
+Aktivieren lässt sich ein externer Betriebsort erst mit abgeschlossenem Vertrag und Freigabe.
+
+## 3. Umgebungsvariablen
+
+| Variable | Bedeutung |
+| --- | --- |
+| `APP_ENV`, `APP_URL` | In Produktion `production` und die https-Adresse |
+| `APP_KEY` | Verschlüsselt Unterhaltungen, Dateien und Suchindex. In Produktion Pflicht. **Geht er verloren, sind die Inhalte verloren.** Getrennt von der Datenbank sichern |
+| `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | PostgreSQL 18; Tabellen im Schema `ai` |
+| `AI_ROLE` | `web`, `worker`, `scheduler` oder `alles` |
+| `AI_INTERNAL_HOSTS` | Erlaubte Adressen im eigenen Netz, mit Komma getrennt. Alle anderen internen Adressen sind gesperrt |
+| `AI_SECRET_<VERWEIS>` | Zugangsschlüssel eines Betriebsorts oder Werkzeugs |
+| `AI_LEGAL_OPERATOR`, `AI_LEGAL_CONTACT`, `AI_LEGAL_PRIVACY_CONTACT` | Angaben für Impressum und Datenschutzerklärung |
+| `AI_DEMO` | Vorführung; in Produktion bricht der Start damit ab |
+
+`APP_KEY`, `DB_PASSWORD` und `AI_SECRET_…` lassen sich auch als Datei übergeben: Name mit `_FILE` und dem Pfad.
+
+## 4. Aufgaben
+
+| Aufgabe | Wann |
+| --- | --- |
+| Suchindex neuer Dateien | sofort, Rolle `worker` |
+| Betriebsorte prüfen | alle 15 Minuten, Rolle `scheduler` |
+| Löschfristen (`ai:loeschfristen`, mit `--vorschau` nur zählen) | täglich 03:15 |
+
+Erstes Konto der Administration: `php artisan ai:erster-admin name@schule.example`. Der Link gilt 72 Stunden und einmal.
+
+## 5. Offen vor dem Echtbetrieb
+
+| Punkt | Status |
+| --- | --- |
+| Reverse Proxy mit TLS; Antworten dürfen dort nicht gepuffert werden | Offen |
+| Sicherung und Wiederherstellung von Datenbank, Dateien und `APP_KEY` üben | Offen |
+| Überwachung (`/up`) anbinden | Offen |
+| Server für die Modelle dimensionieren (AI-P-06) | Offen |

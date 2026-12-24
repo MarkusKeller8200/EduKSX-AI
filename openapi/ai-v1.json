@@ -1,0 +1,2278 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "EduKSX-AI API",
+    "version": "0.1.0",
+    "description": "Schnittstelle der Weboberfläche von EduKSX-AI. `/me` enthält nur Daten der angemeldeten Person: Fremde Unterhaltungen liefert die API niemandem, auch nicht der Administration. Schreibende Aufrufe brauchen den Kopf `X-XSRF-TOKEN`.",
+    "license": {
+      "name": "AGPL-3.0-or-later",
+      "identifier": "AGPL-3.0-or-later"
+    },
+    "contact": {
+      "name": "EduKSX",
+      "url": "https://github.com/MarkusKeller8200/EduKSX-AI"
+    },
+    "x-eduksx-module": "ai",
+    "x-eduksx-api-standard": "1.4"
+  },
+  "servers": [
+    {
+      "url": "/api",
+      "description": "Diese Instanz"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Anhänge",
+      "description": "Dateien zu einer Nachricht"
+    },
+    {
+      "name": "Angebot",
+      "description": "Modelle und Wissenssammlungen zur Auswahl"
+    },
+    {
+      "name": "Assistenten",
+      "description": "Vorbereitete Assistenten und Favoriten"
+    },
+    {
+      "name": "Nachrichten",
+      "description": "Fragen, Antworten und Bewertungen"
+    },
+    {
+      "name": "Unterhaltungen",
+      "description": "Eigene Unterhaltungen"
+    }
+  ],
+  "paths": {
+    "/v1/me/conversations": {
+      "get": {
+        "operationId": "listConversations",
+        "summary": "Eigene Unterhaltungen",
+        "description": "Eigene Unterhaltungen",
+        "tags": [
+          "Unterhaltungen"
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-eduksx-ability": "conversations.write",
+        "responses": {
+          "200": {
+            "description": "Unterhaltungen, neueste zuerst",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ConversationSummary"
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "description": "next_cursor für die nächste Seite, sonst null",
+                      "additionalProperties": true
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Nicht angemeldet",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Recht fehlt",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Zu viele Anfragen",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "description": "Suche in Titel und Inhalt",
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "example": "Elternbrief"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Einträge je Seite",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200
+            },
+            "example": 50
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "Zeiger aus der vorigen Seite",
+            "schema": {
+              "type": "string"
+            },
+            "example": "eyJpZCI6MX0"
+          }
+        ]
+      },
+      "post": {
+        "operationId": "createConversation",
+        "summary": "Unterhaltung beginnen",
+        "description": "Unterhaltung beginnen",
+        "tags": [
+          "Unterhaltungen"
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-eduksx-ability": "conversations.write",
+        "responses": {
+          "201": {
+            "description": "Angelegt",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Conversation"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Nicht angemeldet",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Recht fehlt",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Angaben ungültig",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Zu viele Anfragen",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConversationInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/me/conversations/{conversation}": {
+      "get": {
+        "operationId": "getConversation",
+        "summary": "Unterhaltung lesen",
+        "description": "Unterhaltung lesen",
+        "tags": [
+          "Unterhaltungen"
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-eduksx-ability": "conversations.write",
+        "responses": {
+          "200": {
+            "description": "Unterhaltung",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Conversation"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Nicht angemeldet",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Recht fehlt",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Nicht vorhanden oder nicht sichtbar",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Zu viele Anfragen",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "conversation",
+            "in": "path",
+            "required": true,
+            "description": "ID der eigenen Unterhaltung",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "0198c2a0-0000-7000-8000-000000000001"
+          }
+        ]
+      },
+      "patch": {
+        "operationId": "updateConversation",
+        "summary": "Titel, Schutzstufe, Modell oder Wissen ändern",
+        "description": "In einer begonnenen Unterhaltung lässt sich die Schutzstufe nur erhöhen.",
+        "tags": [
+          "Unterhaltungen"
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-eduksx-ability": "conversations.write",
+        "responses": {
+          "200": {
+            "description": "Geändert",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Conversation"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Nicht angemeldet",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Recht fehlt",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Nicht vorhanden oder nicht sichtbar",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Angaben ungültig",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Zu viele Anfragen",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "conversation",
+            "in": "path",
+            "required": true,
+            "description": "ID der eigenen Unterhaltung",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "0198c2a0-0000-7000-8000-000000000001"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConversationPatch"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteConversation",
+        "summary": "Unterhaltung mit Anhängen endgültig löschen",
+        "description": "Unterhaltung mit Anhängen endgültig löschen",
+        "tags": [
+          "Unterhaltungen"
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-eduksx-ability": "conversations.write",
+        "responses": {
+          "204": {
+            "description": "Erledigt"
+          },
+          "401": {
+            "description": "Nicht angemeldet",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Recht fehlt",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Nicht vorhanden oder nicht sichtbar",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Zu viele Anfragen",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "conversation",
+            "in": "path",
+            "required": true,
+            "description": "ID der eigenen Unterhaltung",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "0198c2a0-0000-7000-8000-000000000001"
+          }
+        ]
+      }
+    },
+    "/v1/me/conversations/{conversation}/messages": {
+      "get": {
+        "operationId": "listMessages",
+        "summary": "Nachrichten lesen",
+        "description": "Nachrichten lesen",
+        "tags": [
+          "Nachrichten"
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-eduksx-ability": "conversations.write",
+        "responses": {
+          "200": {
+            "description": "Nachrichten",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Message"
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "description": "next_cursor für die nächste Seite, sonst null",
+                      "additionalProperties": true
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Nicht angemeldet",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Recht fehlt",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Nicht vorhanden oder nicht sichtbar",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Zu viele Anfragen",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "conversation",
+            "in": "path",
+            "required": true,
+            "description": "ID der eigenen Unterhaltung",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "0198c2a0-0000-7000-8000-000000000001"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Einträge je Seite",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200
+            },
+            "example": 50
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "Zeiger aus der vorigen Seite",
+            "schema": {
+              "type": "string"
+            },
+            "example": "eyJpZCI6MX0"
+          }
+        ]
+      },
+      "post": {
+        "operationId": "createMessage",
+        "summary": "Frage stellen, Antwort als Ereignisstrom",
+        "description": "Frage stellen, Antwort als Ereignisstrom",
+        "tags": [
+          "Nachrichten"
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-eduksx-ability": "conversations.write",
+        "responses": {
+          "200": {
+            "description": "Ereignisstrom: `start` {question}, `sources` {sources}, `delta` {text}, zum Schluss `done` {message} oder `error` {message}. Zeilen mit «:» sind Lebenszeichen.",
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Nicht angemeldet",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Recht fehlt",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Nicht vorhanden oder nicht sichtbar",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`personal_data_suspected` (errors.findings, errors.recommended_level) oder `answer_in_progress`",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Angaben ungültig",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Zu viele Anfragen",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "conversation",
+            "in": "path",
+            "required": true,
+            "description": "ID der eigenen Unterhaltung",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "0198c2a0-0000-7000-8000-000000000001"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MessageInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/me/conversations/{conversation}/regenerate": {
+      "post": {
+        "operationId": "regenerateMessage",
+        "summary": "Letzte Antwort neu erzeugen",
+        "description": "Letzte Antwort neu erzeugen",
+        "tags": [
+          "Nachrichten"
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-eduksx-ability": "conversations.write",
+        "responses": {
+          "200": {
+            "description": "Ereignisstrom: `start` {question}, `sources` {sources}, `delta` {text}, zum Schluss `done` {message} oder `error` {message}. Zeilen mit «:» sind Lebenszeichen.",
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Nicht angemeldet",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Recht fehlt",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Nicht vorhanden oder nicht sichtbar",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`personal_data_suspected` (errors.findings, errors.recommended_level) oder `answer_in_progress`",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Keine Antwort vorhanden oder kein zulässiger Betriebsort",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Zu viele Anfragen",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "conversation",
+            "in": "path",
+            "required": true,
+            "description": "ID der eigenen Unterhaltung",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "0198c2a0-0000-7000-8000-000000000001"
+          }
+        ]
+      }
+    },
+    "/v1/me/messages/{message}/feedback": {
+      "put": {
+        "operationId": "rateMessage",
+        "summary": "Antwort bewerten",
+        "description": "Antwort bewerten",
+        "tags": [
+          "Nachrichten"
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-eduksx-ability": "conversations.write",
+        "responses": {
+          "200": {
+            "description": "Bewertet",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Message"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Nicht angemeldet",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Recht fehlt",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Nicht vorhanden oder nicht sichtbar",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Angaben ungültig",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Zu viele Anfragen",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "message",
+            "in": "path",
+            "required": true,
+            "description": "ID der Antwort",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "0198c2a0-0000-7000-8000-000000000001"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FeedbackInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/me/attachments": {
+      "post": {
+        "operationId": "createAttachment",
+        "summary": "Datei hochladen",
+        "description": "Datei hochladen",
+        "tags": [
+          "Anhänge"
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-eduksx-ability": "attachments.write",
+        "responses": {
+          "201": {
+            "description": "Hochgeladen",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Attachment"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Nicht angemeldet",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Recht fehlt",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Dateityp nicht unterstützt",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Angaben ungültig",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Zu viele Anfragen",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "contentMediaType": "application/octet-stream"
+                  }
+                },
+                "required": [
+                  "file"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/me/attachments/{attachment}": {
+      "delete": {
+        "operationId": "deleteAttachment",
+        "summary": "Noch nicht gesendete Datei löschen",
+        "description": "Noch nicht gesendete Datei löschen",
+        "tags": [
+          "Anhänge"
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-eduksx-ability": "attachments.write",
+        "responses": {
+          "204": {
+            "description": "Erledigt"
+          },
+          "401": {
+            "description": "Nicht angemeldet",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Recht fehlt",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Nicht vorhanden oder nicht sichtbar",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Zu viele Anfragen",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "attachment",
+            "in": "path",
+            "required": true,
+            "description": "ID des Anhangs",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "0198c2a0-0000-7000-8000-000000000001"
+          }
+        ]
+      }
+    },
+    "/v1/me/attachments/{attachment}/content": {
+      "get": {
+        "operationId": "downloadAttachment",
+        "summary": "Datei herunterladen",
+        "description": "Datei herunterladen",
+        "tags": [
+          "Anhänge"
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-eduksx-ability": "conversations.write",
+        "responses": {
+          "200": {
+            "description": "Datei",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "contentMediaType": "application/octet-stream"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Nicht angemeldet",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Recht fehlt",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Nicht vorhanden oder nicht sichtbar",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Zu viele Anfragen",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "attachment",
+            "in": "path",
+            "required": true,
+            "description": "ID des Anhangs",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "0198c2a0-0000-7000-8000-000000000001"
+          }
+        ]
+      }
+    },
+    "/v1/me/favorites/{assistant}": {
+      "put": {
+        "operationId": "addFavorite",
+        "summary": "Assistent als Favorit merken",
+        "description": "Assistent als Favorit merken",
+        "tags": [
+          "Assistenten"
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-eduksx-ability": "conversations.write",
+        "responses": {
+          "204": {
+            "description": "Erledigt"
+          },
+          "401": {
+            "description": "Nicht angemeldet",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Recht fehlt",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Nicht vorhanden oder nicht sichtbar",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Zu viele Anfragen",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "assistant",
+            "in": "path",
+            "required": true,
+            "description": "ID des Assistenten",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "0198c2a0-0000-7000-8000-000000000001"
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "removeFavorite",
+        "summary": "Favorit entfernen",
+        "description": "Favorit entfernen",
+        "tags": [
+          "Assistenten"
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-eduksx-ability": "conversations.write",
+        "responses": {
+          "204": {
+            "description": "Erledigt"
+          },
+          "401": {
+            "description": "Nicht angemeldet",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Recht fehlt",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Nicht vorhanden oder nicht sichtbar",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Zu viele Anfragen",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "assistant",
+            "in": "path",
+            "required": true,
+            "description": "ID des Assistenten",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "0198c2a0-0000-7000-8000-000000000001"
+          }
+        ]
+      }
+    },
+    "/v1/org/models": {
+      "get": {
+        "operationId": "listModels",
+        "summary": "Modelle mit zulässigen Schutzstufen",
+        "description": "Modelle mit zulässigen Schutzstufen",
+        "tags": [
+          "Angebot"
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-eduksx-ability": "conversations.write",
+        "responses": {
+          "200": {
+            "description": "Eingeschaltete Modelle",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Model"
+                      }
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Nicht angemeldet",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Recht fehlt",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Zu viele Anfragen",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/org/assistants": {
+      "get": {
+        "operationId": "listAssistants",
+        "summary": "Sichtbare Assistenten",
+        "description": "Sichtbare Assistenten",
+        "tags": [
+          "Assistenten"
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-eduksx-ability": "conversations.write",
+        "responses": {
+          "200": {
+            "description": "Assistenten",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Assistant"
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "description": "next_cursor für die nächste Seite, sonst null",
+                      "additionalProperties": true
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Nicht angemeldet",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Recht fehlt",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Zu viele Anfragen",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Einträge je Seite",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200
+            },
+            "example": 50
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "Zeiger aus der vorigen Seite",
+            "schema": {
+              "type": "string"
+            },
+            "example": "eyJpZCI6MX0"
+          }
+        ]
+      }
+    },
+    "/v1/org/knowledge-collections": {
+      "get": {
+        "operationId": "listKnowledgeCollections",
+        "summary": "Sichtbare Wissenssammlungen",
+        "description": "Sichtbare Wissenssammlungen",
+        "tags": [
+          "Angebot"
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-eduksx-ability": "conversations.write",
+        "responses": {
+          "200": {
+            "description": "Sammlungen",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/KnowledgeCollection"
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "description": "next_cursor für die nächste Seite, sonst null",
+                      "additionalProperties": true
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Nicht angemeldet",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Recht fehlt",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Zu viele Anfragen",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Einträge je Seite",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200
+            },
+            "example": 50
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "Zeiger aus der vorigen Seite",
+            "schema": {
+              "type": "string"
+            },
+            "example": "eyJpZCI6MX0"
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "session": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "eduksx-ai-session",
+        "description": "Sitzung der angemeldeten Person"
+      }
+    },
+    "schemas": {
+      "ProtectionLevel": {
+        "type": "string",
+        "enum": [
+          "public",
+          "internal",
+          "confidential",
+          "sensitive"
+        ],
+        "description": "Schutzstufe: öffentlich, intern, vertraulich, besonders schützenswert"
+      },
+      "ConversationSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "protection_level": {
+            "$ref": "#/components/schemas/ProtectionLevel"
+          },
+          "is_pinned": {
+            "type": "boolean"
+          },
+          "last_activity_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "protection_level",
+          "is_pinned",
+          "last_activity_at"
+        ]
+      },
+      "Conversation": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "protection_level": {
+            "$ref": "#/components/schemas/ProtectionLevel"
+          },
+          "is_pinned": {
+            "type": "boolean"
+          },
+          "last_activity_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "model_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "assistant": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "name": {
+                "type": "string"
+              },
+              "symbol": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "protection_level": {
+                "$ref": "#/components/schemas/ProtectionLevel"
+              }
+            }
+          },
+          "collection_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "web_search": {
+            "type": "boolean"
+          },
+          "has_messages": {
+            "type": "boolean"
+          },
+          "lock_version": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "protection_level",
+          "is_pinned",
+          "last_activity_at",
+          "model_id",
+          "assistant",
+          "collection_ids",
+          "web_search",
+          "has_messages",
+          "lock_version"
+        ]
+      },
+      "ConversationInput": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 150
+          },
+          "protection_level": {
+            "$ref": "#/components/schemas/ProtectionLevel"
+          },
+          "model_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "assistant_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "collection_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "maxItems": 10
+          },
+          "web_search": {
+            "type": "boolean",
+            "description": "nur bei «öffentlich»"
+          }
+        },
+        "required": []
+      },
+      "ConversationPatch": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "is_pinned": {
+            "type": "boolean"
+          },
+          "protection_level": {
+            "$ref": "#/components/schemas/ProtectionLevel"
+          },
+          "model_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "collection_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "maxItems": 10
+          },
+          "web_search": {
+            "type": "boolean"
+          }
+        },
+        "required": []
+      },
+      "MessageInput": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "string",
+            "maxLength": 20000
+          },
+          "attachment_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "maxItems": 5
+          },
+          "personal_data_confirmed": {
+            "type": "boolean",
+            "description": "nach dem Hinweis auf mögliche Personendaten bewusst senden"
+          }
+        },
+        "required": [
+          "content"
+        ]
+      },
+      "FeedbackInput": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "helpful",
+              "not_helpful",
+              null
+            ]
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "wrong",
+              "incomplete",
+              "not_useful",
+              "tone",
+              "other",
+              null
+            ]
+          },
+          "comment": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "value"
+        ]
+      },
+      "Attachment": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "file_name": {
+            "type": "string"
+          },
+          "mime_type": {
+            "type": "string"
+          },
+          "size_bytes": {
+            "type": "integer"
+          },
+          "has_text": {
+            "type": "boolean",
+            "description": "false: Die Datei enthält keinen lesbaren Text, zum Beispiel ein Scan"
+          }
+        },
+        "required": [
+          "id",
+          "file_name",
+          "mime_type",
+          "size_bytes",
+          "has_text"
+        ]
+      },
+      "Source": {
+        "type": "object",
+        "description": "Quelle einer Antwort aus einer Wissenssammlung, einem Anhang oder der Websuche",
+        "properties": {
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "additionalProperties": true
+      },
+      "Message": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "position": {
+            "type": "integer"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "user",
+              "assistant"
+            ]
+          },
+          "content": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "model": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "endpoint": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "place": {
+                "type": "string",
+                "enum": [
+                  "lokal",
+                  "schweiz",
+                  "ausland"
+                ]
+              }
+            }
+          },
+          "tools_used": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "finish_reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "complete",
+              "length",
+              "stopped",
+              "error",
+              null
+            ]
+          },
+          "feedback": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "value": {
+                "type": "string"
+              },
+              "reason": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "comment": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          },
+          "attachments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Attachment"
+            }
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Source"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "position",
+          "role",
+          "content",
+          "created_at",
+          "model",
+          "endpoint",
+          "tools_used",
+          "finish_reason",
+          "feedback",
+          "attachments",
+          "sources"
+        ]
+      },
+      "ModelLevel": {
+        "type": "object",
+        "properties": {
+          "allowed": {
+            "type": "boolean"
+          },
+          "reason": {
+            "type": "string",
+            "description": "Grund der Sperre"
+          },
+          "endpoint": {
+            "type": "string",
+            "description": "Name und Standort des Betriebsorts"
+          },
+          "place": {
+            "type": "string",
+            "enum": [
+              "lokal",
+              "schweiz",
+              "ausland"
+            ]
+          }
+        },
+        "required": [
+          "allowed"
+        ]
+      },
+      "Model": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "origin": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "capabilities": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "levels": {
+            "type": "object",
+            "properties": {
+              "public": {
+                "$ref": "#/components/schemas/ModelLevel"
+              },
+              "internal": {
+                "$ref": "#/components/schemas/ModelLevel"
+              },
+              "confidential": {
+                "$ref": "#/components/schemas/ModelLevel"
+              },
+              "sensitive": {
+                "$ref": "#/components/schemas/ModelLevel"
+              }
+            },
+            "required": [
+              "public",
+              "internal",
+              "confidential",
+              "sensitive"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description",
+          "origin",
+          "capabilities",
+          "levels"
+        ]
+      },
+      "Assistant": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "symbol": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "protection_level": {
+            "$ref": "#/components/schemas/ProtectionLevel"
+          },
+          "starters": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "sharing_scope": {
+            "type": "string",
+            "enum": [
+              "private",
+              "groups",
+              "organization"
+            ]
+          },
+          "owner": {
+            "type": "string"
+          },
+          "is_favorite": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "symbol",
+          "description",
+          "protection_level",
+          "starters",
+          "sharing_scope",
+          "owner",
+          "is_favorite"
+        ]
+      },
+      "KnowledgeCollection": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "protection_level": {
+            "$ref": "#/components/schemas/ProtectionLevel"
+          },
+          "sharing_scope": {
+            "type": "string",
+            "enum": [
+              "private",
+              "groups",
+              "organization"
+            ]
+          },
+          "owner": {
+            "type": "string"
+          },
+          "file_count": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description",
+          "protection_level",
+          "sharing_scope",
+          "owner",
+          "file_count"
+        ]
+      },
+      "Problem": {
+        "type": "object",
+        "description": "Fehler nach RFC 9457",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string",
+            "description": "feste Kennung, zum Beispiel `no_allowed_endpoint`"
+          },
+          "errors": {
+            "type": [
+              "object",
+              "array"
+            ],
+            "items": {},
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "title",
+          "status"
+        ],
+        "additionalProperties": true
+      }
+    }
+  }
+}

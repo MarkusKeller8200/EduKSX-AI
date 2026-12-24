@@ -1,0 +1,725 @@
+{
+  "format": 1,
+  "note": "Fremde Bibliotheken, Werkzeuge, Dienste und Vorlagen mit Lizenz. Wird monatlich vom Workflow «Fremdkomponenten prüfen» (.github/blueprint/third_party.py) verglichen; Änderungen kommen als Issue. Nach der Prüfung «checked» nachführen (--apply).",
+  "groups": {
+    "app": "Dieses Projekt",
+    "laufzeit": "Im Programm bzw. auf dem Server enthalten",
+    "plugin": "Von Plugins bzw. Modulen bei Bedarf installiert",
+    "entwicklung": "Bau, Tests und Entwicklung (nicht ausgeliefert)",
+    "extern": "Externe Programme (von den Nutzer:innen installiert)",
+    "dienst": "Online-Dienste",
+    "vorlage": "Vorlagen, Formatbeschreibungen und Texte"
+  },
+  "items": [
+    {
+      "id": "app",
+      "group": "app",
+      "name": "EduKSX-AI",
+      "use": "Dieses Projekt",
+      "license": "AGPL-3.0-or-later",
+      "url": "https://github.com/MarkusKeller8200/EduKSX-AI"
+    },
+    {
+      "id": "packagist:eduksx/core",
+      "group": "laufzeit",
+      "name": "eduksx/core",
+      "use": "Gemeinsame Bausteine der EduKSX-Module (Anmeldung, Rechte, Protokolle, Datenbankregeln)",
+      "license": "MIT",
+      "url": "https://github.com/MarkusKeller8200/EduKSX-Core",
+      "check": {
+        "type": "github",
+        "repo": "MarkusKeller8200/EduKSX-Core"
+      },
+      "repo": "MarkusKeller8200/EduKSX-Core",
+      "vermarkten": {
+        "stufe": "frei",
+        "hinweis": "Eigenes Paket, MIT"
+      },
+      "checked": {
+        "version": "v0.12.0-beta.12",
+        "license": "MIT",
+        "date": "2026-12-24"
+      }
+    },
+    {
+      "id": "packagist:inertiajs/inertia-laravel",
+      "group": "laufzeit",
+      "name": "inertiajs/inertia-laravel",
+      "use": "Inertia auf dem Server",
+      "license": "MIT",
+      "url": "https://github.com/inertiajs/inertia-laravel",
+      "check": {
+        "type": "packagist",
+        "package": "inertiajs/inertia-laravel"
+      },
+      "repo": "inertiajs/inertia-laravel",
+      "vermarkten": {
+        "stufe": "frei"
+      },
+      "checked": {
+        "version": "3.8.0",
+        "license": "MIT",
+        "date": "2026-12-24"
+      }
+    },
+    {
+      "id": "packagist:laravel/framework",
+      "group": "laufzeit",
+      "name": "laravel/framework",
+      "use": "Grundgerüst der Anwendung (PHP)",
+      "license": "MIT",
+      "url": "https://laravel.com",
+      "check": {
+        "type": "packagist",
+        "package": "laravel/framework"
+      },
+      "repo": "laravel/framework",
+      "vermarkten": {
+        "stufe": "frei",
+        "hinweis": "Framework MIT; kostenpflichtige Laravel-Dienste (Cloud, Forge, Nova) werden nicht genutzt"
+      },
+      "checked": {
+        "version": "13.49.0",
+        "license": "MIT",
+        "date": "2026-12-24"
+      }
+    },
+    {
+      "id": "packagist:laravel/tinker",
+      "group": "laufzeit",
+      "name": "laravel/tinker",
+      "use": "Konsole für Wartung",
+      "license": "MIT",
+      "url": "https://github.com/laravel/tinker",
+      "check": {
+        "type": "packagist",
+        "package": "laravel/tinker"
+      },
+      "repo": "laravel/tinker",
+      "vermarkten": {
+        "stufe": "frei"
+      },
+      "checked": {
+        "version": "3.2.0",
+        "license": "MIT",
+        "date": "2026-12-24"
+      }
+    },
+    {
+      "id": "packagist:openspout/openspout",
+      "group": "laufzeit",
+      "name": "openspout/openspout",
+      "use": "Text aus Excel-Dateien lesen",
+      "license": "MIT",
+      "url": "https://github.com/openspout/openspout",
+      "check": {
+        "type": "packagist",
+        "package": "openspout/openspout"
+      },
+      "repo": "openspout/openspout",
+      "vermarkten": {
+        "stufe": "frei"
+      },
+      "checked": {
+        "version": "5.16.2",
+        "license": "MIT",
+        "date": "2026-12-24"
+      }
+    },
+    {
+      "id": "packagist:smalot/pdfparser",
+      "group": "laufzeit",
+      "name": "smalot/pdfparser",
+      "use": "Text aus PDF-Dateien lesen",
+      "license": "LGPL-3.0",
+      "url": "https://www.pdfparser.org",
+      "check": {
+        "type": "packagist",
+        "package": "smalot/pdfparser"
+      },
+      "checked": {
+        "version": "2.15.0",
+        "license": "LGPL-3.0",
+        "date": "2026-12-24"
+      }
+    },
+    {
+      "id": "packagist:web-auth/webauthn-lib",
+      "group": "laufzeit",
+      "name": "web-auth/webauthn-lib",
+      "use": "Anmeldung mit Passkey",
+      "license": "MIT",
+      "url": "https://github.com/web-auth",
+      "check": {
+        "type": "packagist",
+        "package": "web-auth/webauthn-lib"
+      },
+      "checked": {
+        "version": "5.3.19",
+        "license": "MIT",
+        "date": "2026-12-24"
+      }
+    },
+    {
+      "id": "packagist:fakerphp/faker",
+      "group": "entwicklung",
+      "name": "fakerphp/faker",
+      "use": "Erfundene Testdaten (nur Tests)",
+      "license": "MIT",
+      "url": "https://github.com/FakerPHP/Faker",
+      "check": {
+        "type": "packagist",
+        "package": "fakerphp/faker"
+      },
+      "repo": "FakerPHP/Faker",
+      "vermarkten": {
+        "stufe": "frei"
+      },
+      "checked": {
+        "version": "1.24.1",
+        "license": "MIT",
+        "date": "2026-12-24"
+      }
+    },
+    {
+      "id": "packagist:larastan/larastan",
+      "group": "entwicklung",
+      "name": "larastan/larastan",
+      "use": "Statische Analyse (PHPStan, nur Entwicklung)",
+      "license": "MIT",
+      "url": "https://github.com/larastan/larastan",
+      "check": {
+        "type": "packagist",
+        "package": "larastan/larastan"
+      },
+      "repo": "larastan/larastan",
+      "vermarkten": {
+        "stufe": "frei"
+      },
+      "checked": {
+        "version": "3.16.0",
+        "license": "MIT",
+        "date": "2026-12-24"
+      }
+    },
+    {
+      "id": "packagist:laravel/pint",
+      "group": "entwicklung",
+      "name": "laravel/pint",
+      "use": "Code formatieren (nur Entwicklung)",
+      "license": "MIT",
+      "url": "https://github.com/laravel/pint",
+      "check": {
+        "type": "packagist",
+        "package": "laravel/pint"
+      },
+      "repo": "laravel/pint",
+      "vermarkten": {
+        "stufe": "frei"
+      },
+      "checked": {
+        "version": "1.33.0",
+        "license": "MIT",
+        "date": "2026-12-24"
+      }
+    },
+    {
+      "id": "packagist:mockery/mockery",
+      "group": "entwicklung",
+      "name": "mockery/mockery",
+      "use": "Testhilfen (nur Tests)",
+      "license": "BSD-3-Clause",
+      "url": "https://github.com/mockery/mockery",
+      "check": {
+        "type": "packagist",
+        "package": "mockery/mockery"
+      },
+      "repo": "mockery/mockery",
+      "vermarkten": {
+        "stufe": "frei"
+      },
+      "checked": {
+        "version": "1.6.15",
+        "license": "BSD-3-Clause",
+        "date": "2026-12-24"
+      }
+    },
+    {
+      "id": "packagist:nunomaduro/collision",
+      "group": "entwicklung",
+      "name": "nunomaduro/collision",
+      "use": "Fehlerausgabe in Tests (nur Entwicklung)",
+      "license": "MIT",
+      "url": "https://github.com/nunomaduro/collision",
+      "check": {
+        "type": "packagist",
+        "package": "nunomaduro/collision"
+      },
+      "repo": "nunomaduro/collision",
+      "vermarkten": {
+        "stufe": "frei"
+      },
+      "checked": {
+        "version": "8.10.0",
+        "license": "MIT",
+        "date": "2026-12-24"
+      }
+    },
+    {
+      "id": "packagist:phpunit/phpunit",
+      "group": "entwicklung",
+      "name": "phpunit/phpunit",
+      "use": "Tests (nur Entwicklung)",
+      "license": "BSD-3-Clause",
+      "url": "https://phpunit.de",
+      "check": {
+        "type": "packagist",
+        "package": "phpunit/phpunit"
+      },
+      "repo": "sebastianbergmann/phpunit",
+      "vermarkten": {
+        "stufe": "frei"
+      },
+      "checked": {
+        "version": "13.5.5",
+        "license": "BSD-3-Clause",
+        "date": "2026-12-24"
+      }
+    },
+    {
+      "id": "npm:@eduksx/ui",
+      "group": "laufzeit",
+      "name": "@eduksx/ui",
+      "use": "Gemeinsame Oberfläche der EduKSX-Module",
+      "license": "MIT",
+      "url": "https://github.com/MarkusKeller8200/EduKSX-UI",
+      "check": {
+        "type": "github",
+        "repo": "MarkusKeller8200/EduKSX-UI"
+      },
+      "repo": "MarkusKeller8200/EduKSX-UI",
+      "vermarkten": {
+        "stufe": "frei",
+        "hinweis": "Eigenes Paket, MIT"
+      },
+      "checked": {
+        "version": "v0.13.0",
+        "license": "MIT",
+        "date": "2026-12-24"
+      }
+    },
+    {
+      "id": "npm:@inertiajs/react",
+      "group": "laufzeit",
+      "name": "@inertiajs/react",
+      "use": "Seiten in React über Inertia (Server bestimmt die Seite)",
+      "license": "MIT",
+      "url": "https://github.com/inertiajs/inertia",
+      "check": {
+        "type": "npm",
+        "package": "@inertiajs/react"
+      },
+      "repo": "inertiajs/inertia",
+      "vermarkten": {
+        "stufe": "frei"
+      },
+      "checked": {
+        "version": "3.12.0",
+        "license": "MIT",
+        "date": "2026-12-24"
+      }
+    },
+    {
+      "id": "npm:@inertiajs/vite",
+      "group": "laufzeit",
+      "name": "@inertiajs/vite",
+      "use": "Inertia-Erweiterung für den Bau mit Vite",
+      "license": "MIT",
+      "url": "https://github.com/inertiajs/inertia",
+      "check": {
+        "type": "npm",
+        "package": "@inertiajs/vite"
+      },
+      "repo": "inertiajs/inertia",
+      "vermarkten": {
+        "stufe": "frei"
+      },
+      "checked": {
+        "version": "3.12.0",
+        "license": "MIT",
+        "date": "2026-12-24"
+      }
+    },
+    {
+      "id": "npm:@tailwindcss/vite",
+      "group": "laufzeit",
+      "name": "@tailwindcss/vite",
+      "use": "Tailwind CSS im Bau",
+      "license": "MIT",
+      "url": "https://github.com/tailwindlabs/tailwindcss",
+      "check": {
+        "type": "npm",
+        "package": "@tailwindcss/vite"
+      },
+      "repo": "tailwindlabs/tailwindcss",
+      "vermarkten": {
+        "stufe": "frei"
+      },
+      "checked": {
+        "version": "4.3.5",
+        "license": "MIT",
+        "date": "2026-12-24"
+      }
+    },
+    {
+      "id": "npm:@types/react",
+      "group": "laufzeit",
+      "name": "@types/react",
+      "use": "Typen für React (nur beim Bau)",
+      "license": "MIT",
+      "url": "https://github.com/DefinitelyTyped/DefinitelyTyped",
+      "check": {
+        "type": "npm",
+        "package": "@types/react"
+      },
+      "repo": "DefinitelyTyped/DefinitelyTyped",
+      "vermarkten": {
+        "stufe": "frei"
+      },
+      "checked": {
+        "version": "19.3.4",
+        "license": "MIT",
+        "date": "2026-12-24"
+      }
+    },
+    {
+      "id": "npm:@types/react-dom",
+      "group": "laufzeit",
+      "name": "@types/react-dom",
+      "use": "Typen für React DOM (nur beim Bau)",
+      "license": "MIT",
+      "url": "https://github.com/DefinitelyTyped/DefinitelyTyped",
+      "check": {
+        "type": "npm",
+        "package": "@types/react-dom"
+      },
+      "repo": "DefinitelyTyped/DefinitelyTyped",
+      "vermarkten": {
+        "stufe": "frei"
+      },
+      "checked": {
+        "version": "19.3.0",
+        "license": "MIT",
+        "date": "2026-12-24"
+      }
+    },
+    {
+      "id": "npm:@vitejs/plugin-react",
+      "group": "laufzeit",
+      "name": "@vitejs/plugin-react",
+      "use": "React im Bau mit Vite",
+      "license": "MIT",
+      "url": "https://github.com/vitejs/vite-plugin-react",
+      "check": {
+        "type": "npm",
+        "package": "@vitejs/plugin-react"
+      },
+      "repo": "vitejs/vite-plugin-react",
+      "vermarkten": {
+        "stufe": "frei"
+      },
+      "checked": {
+        "version": "6.4.0",
+        "license": "MIT",
+        "date": "2026-12-24"
+      }
+    },
+    {
+      "id": "npm:clsx",
+      "group": "laufzeit",
+      "name": "clsx",
+      "use": "CSS-Klassen zusammensetzen",
+      "license": "MIT",
+      "url": "https://github.com/lukeed/clsx",
+      "check": {
+        "type": "npm",
+        "package": "clsx"
+      },
+      "repo": "lukeed/clsx",
+      "vermarkten": {
+        "stufe": "frei"
+      },
+      "checked": {
+        "version": "2.1.1",
+        "license": "MIT",
+        "date": "2026-12-24"
+      }
+    },
+    {
+      "id": "npm:laravel-vite-plugin",
+      "group": "laufzeit",
+      "name": "laravel-vite-plugin",
+      "use": "Verbindung Laravel und Vite",
+      "license": "MIT",
+      "url": "https://github.com/laravel/vite-plugin",
+      "check": {
+        "type": "npm",
+        "package": "laravel-vite-plugin"
+      },
+      "repo": "laravel/vite-plugin",
+      "vermarkten": {
+        "stufe": "frei"
+      },
+      "checked": {
+        "version": "3.2.2",
+        "license": "MIT",
+        "date": "2026-12-24"
+      }
+    },
+    {
+      "id": "npm:react",
+      "group": "laufzeit",
+      "name": "react",
+      "use": "Oberfläche (Komponenten)",
+      "license": "MIT",
+      "url": "https://react.dev",
+      "check": {
+        "type": "npm",
+        "package": "react"
+      },
+      "repo": "react/react",
+      "vermarkten": {
+        "stufe": "frei"
+      },
+      "checked": {
+        "version": "19.3.1",
+        "license": "MIT",
+        "date": "2026-12-24"
+      }
+    },
+    {
+      "id": "npm:react-dom",
+      "group": "laufzeit",
+      "name": "react-dom",
+      "use": "Oberfläche im Browser darstellen",
+      "license": "MIT",
+      "url": "https://react.dev",
+      "check": {
+        "type": "npm",
+        "package": "react-dom"
+      },
+      "repo": "react/react",
+      "vermarkten": {
+        "stufe": "frei"
+      },
+      "checked": {
+        "version": "19.3.1",
+        "license": "MIT",
+        "date": "2026-12-24"
+      }
+    },
+    {
+      "id": "npm:tailwind-merge",
+      "group": "laufzeit",
+      "name": "tailwind-merge",
+      "use": "CSS-Klassen zusammenführen",
+      "license": "MIT",
+      "url": "https://github.com/dcastil/tailwind-merge",
+      "check": {
+        "type": "npm",
+        "package": "tailwind-merge"
+      },
+      "repo": "dcastil/tailwind-merge",
+      "vermarkten": {
+        "stufe": "frei"
+      },
+      "checked": {
+        "version": "3.7.3",
+        "license": "MIT",
+        "date": "2026-12-24"
+      }
+    },
+    {
+      "id": "npm:tailwindcss",
+      "group": "laufzeit",
+      "name": "tailwindcss",
+      "use": "Gestaltung (CSS)",
+      "license": "MIT",
+      "url": "https://tailwindcss.com",
+      "check": {
+        "type": "npm",
+        "package": "tailwindcss"
+      },
+      "repo": "tailwindlabs/tailwindcss",
+      "vermarkten": {
+        "stufe": "frei",
+        "hinweis": "Tailwind CSS ist MIT; kostenpflichtig wären nur die separaten Vorlagen «Tailwind Plus», die nicht genutzt werden"
+      },
+      "checked": {
+        "version": "4.3.5",
+        "license": "MIT",
+        "date": "2026-12-24"
+      }
+    },
+    {
+      "id": "npm:tw-animate-css",
+      "group": "laufzeit",
+      "name": "tw-animate-css",
+      "use": "Animationen für Tailwind",
+      "license": "MIT",
+      "url": "https://github.com/Wombosvideo/tw-animate-css",
+      "check": {
+        "type": "npm",
+        "package": "tw-animate-css"
+      },
+      "repo": "Wombosvideo/tw-animate-css",
+      "vermarkten": {
+        "stufe": "frei"
+      },
+      "checked": {
+        "version": "1.5.0",
+        "license": "MIT",
+        "date": "2026-12-24"
+      }
+    },
+    {
+      "id": "npm:typescript",
+      "group": "laufzeit",
+      "name": "typescript",
+      "use": "TypeScript 7 (Prüfen und Übersetzen, nur beim Bau)",
+      "license": "Apache-2.0",
+      "url": "https://github.com/microsoft/TypeScript",
+      "check": {
+        "type": "npm",
+        "package": "typescript"
+      },
+      "repo": "microsoft/TypeScript",
+      "vermarkten": {
+        "stufe": "frei"
+      },
+      "checked": {
+        "version": "7.1.2",
+        "license": "Apache-2.0",
+        "date": "2026-12-24"
+      }
+    },
+    {
+      "id": "npm:@voidzero-dev/vite-plus-core",
+      "group": "laufzeit",
+      "name": "@voidzero-dev/vite-plus-core",
+      "use": "Bau, Prüfung und Formatierung der Oberfläche (Vite+)",
+      "license": "MIT",
+      "url": "https://www.npmjs.com/package/@voidzero-dev/vite-plus-core",
+      "check": {
+        "type": "npm",
+        "package": "@voidzero-dev/vite-plus-core"
+      },
+      "checked": {
+        "version": "8.4.2000",
+        "license": "MIT",
+        "date": "2026-12-24"
+      }
+    },
+    {
+      "id": "npm:@rolldown/plugin-babel",
+      "group": "entwicklung",
+      "name": "@rolldown/plugin-babel",
+      "use": "Babel im Bau (React Compiler)",
+      "license": "MIT",
+      "url": "https://github.com/rolldown/rolldown",
+      "check": {
+        "type": "npm",
+        "package": "@rolldown/plugin-babel"
+      },
+      "repo": "rolldown/rolldown",
+      "vermarkten": {
+        "stufe": "frei"
+      },
+      "checked": {
+        "version": "0.3.2",
+        "license": "MIT",
+        "date": "2026-12-24"
+      }
+    },
+    {
+      "id": "npm:@types/node",
+      "group": "entwicklung",
+      "name": "@types/node",
+      "use": "Typen für Node.js (nur beim Bau)",
+      "license": "MIT",
+      "url": "https://github.com/DefinitelyTyped/DefinitelyTyped",
+      "check": {
+        "type": "npm",
+        "package": "@types/node"
+      },
+      "repo": "DefinitelyTyped/DefinitelyTyped",
+      "vermarkten": {
+        "stufe": "frei"
+      },
+      "checked": {
+        "version": "26.6.12",
+        "license": "MIT",
+        "date": "2026-12-24"
+      }
+    },
+    {
+      "id": "npm:babel-plugin-react-compiler",
+      "group": "entwicklung",
+      "name": "babel-plugin-react-compiler",
+      "use": "React Compiler (nur beim Bau)",
+      "license": "MIT",
+      "url": "https://github.com/react/react",
+      "check": {
+        "type": "npm",
+        "package": "babel-plugin-react-compiler"
+      },
+      "repo": "react/react",
+      "vermarkten": {
+        "stufe": "frei"
+      },
+      "checked": {
+        "version": "1.0.0",
+        "license": "MIT",
+        "date": "2026-12-24"
+      }
+    },
+    {
+      "id": "npm:vite-plus",
+      "group": "entwicklung",
+      "name": "vite-plus",
+      "use": "Werkzeugkette: Bau, Formatieren, Prüfen (vp)",
+      "license": "MIT",
+      "url": "https://viteplus.dev",
+      "check": {
+        "type": "npm",
+        "package": "vite-plus"
+      },
+      "repo": "voidzero-dev/vite-plus",
+      "vermarkten": {
+        "stufe": "frei",
+        "hinweis": "Seit 2026 MIT (vorher als kostenpflichtig für Firmen angekündigt); Lizenz bei Updates beobachten"
+      },
+      "checked": {
+        "version": "1.10.0",
+        "license": "MIT",
+        "date": "2026-12-24"
+      }
+    },
+    {
+      "id": "docker:php",
+      "group": "laufzeit",
+      "name": "PHP und Apache (Docker-Image php)",
+      "use": "Laufzeit und Webserver im Docker-Image",
+      "license": "PHP-3.01 / Apache-2.0",
+      "url": "https://hub.docker.com/_/php"
+    },
+    {
+      "id": "docker:postgres",
+      "group": "laufzeit",
+      "name": "PostgreSQL 18",
+      "use": "Datenbank",
+      "license": "PostgreSQL",
+      "url": "https://www.postgresql.org/"
+    }
+  ]
+}

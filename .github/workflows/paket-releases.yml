@@ -1,0 +1,76 @@
+name: Pakete aus Releases
+
+# GitHub-Blueprint: Pakete, die das Projekt als Datei aus einem GitHub-Release bezieht (tgz-Adresse in package.json),
+# erkennt Dependabot nicht. Täglich das neueste Release prüfen und eine neuere Version als Pull Request
+# «<Paket> X.Y.Z übernehmen» vorschlagen – mit den CHANGELOG-Einträgen seit der eigenen Version, «Übernahme nötig» oben.
+# Seit #188 auch für Pakete der Liste, die über npm bezogen werden ("^1.2.3"); Dependabot lässt sie dann aus.
+# Pakete: [paket_releases] pakete in .github/blueprint.toml. Token: Secret BLUEPRINT_ADMIN_TOKEN mit «Contents» und
+# «Pull requests» (Read and write), dann laufen die Prüfungen im PR; ohne Secret kein PR, nur
+# ein Hinweis (der GITHUB_TOKEN darf keine PRs anlegen, siehe advanced.py). Im Blueprint selbst passiert nichts.
+on:
+  schedule:
+    - cron: "41 5 * * *" # täglich
+  workflow_dispatch:
+    inputs:
+      probelauf:
+        description: "Nur anzeigen, was sich ändern würde"
+        type: boolean
+        default: false
+  workflow_call: # Referenz statt Kopie (#165): Projekte rufen diesen Workflow mit der Blueprint-Version auf
+    inputs:
+      blueprint_ref:
+        description: "Commit des Blueprints, aus dem die Skripte stammen"
+        type: string
+        required: false
+        default: ""
+      blueprint_repo:
+        type: string
+        required: false
+        default: "MarkusKeller8200/my-github-blueprint"
+      probelauf:
+        description: "Nur anzeigen, was sich ändern würde"
+        type: boolean
+        required: false
+        default: false
+    secrets:
+      BLUEPRINT_ADMIN_TOKEN:
+        required: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: paket-releases
+  cancel-in-progress: false
+
+jobs:
+  pakete:
+    if: ${{ !github.event.repository.is_template }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Blueprint-Skripte aus der Referenz (#165)
+        if: ${{ inputs.blueprint_ref }}
+        env:
+          REF: ${{ inputs.blueprint_ref }}
+          QUELLE: ${{ inputs.blueprint_repo }}
+        run: |
+          set -eu
+          # nur ein voller Commit des Blueprints (vom Aufruf im Standard-Branch gepinnt), nie ein Branch
+          echo "$REF" | grep -Eqx '[0-9a-f]{40}' || { echo "::error::blueprint_ref ist kein Commit"; exit 1; }
+          echo "$QUELLE" | grep -Eqx '[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+' || { echo "::error::blueprint_repo ungültig"; exit 1; }
+          git init -q "$RUNNER_TEMP/blueprint-referenz"
+          git -C "$RUNNER_TEMP/blueprint-referenz" fetch -q --depth 1 "https://github.com/$QUELLE.git" "$REF"
+          git -C "$RUNNER_TEMP/blueprint-referenz" checkout -q FETCH_HEAD -- .github/blueprint
+          mkdir -p .github/blueprint
+          cp "$RUNNER_TEMP"/blueprint-referenz/.github/blueprint/*.py .github/blueprint/
+      - name: Neue Versionen vorschlagen
+        env:
+          GH_TOKEN: ${{ secrets.BLUEPRINT_ADMIN_TOKEN || github.token }}
+          BLUEPRINT_ADMIN_TOKEN_DA: ${{ secrets.BLUEPRINT_ADMIN_TOKEN != '' && '1' || '' }}
+          PROBELAUF: ${{ inputs.probelauf && '1' || '' }}
+        run: python3 .github/blueprint/paket_releases.py

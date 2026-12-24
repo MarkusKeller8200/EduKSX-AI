@@ -1,0 +1,16 @@
+.git
+.github
+.claude
+node_modules
+vendor
+public/build
+public/hot
+public/version.json
+storage/logs/*
+storage/app/private/*
+storage/framework/cache/data/*
+storage/framework/sessions/*
+storage/framework/views/*
+**/.env
+docs
+tests
