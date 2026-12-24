@@ -5,3 +5,18 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 **Unveröffentlicht**; `python3 .github/blueprint/release.py set X.Y.Z --commit` macht daraus eine Version.
 
 ## [Unveröffentlicht]
+
+### Neu
+
+- **Chat** mit laufend erscheinender Antwort, Abbrechen, neu erzeugen, Anhängen (PDF, Word, Excel, Text, Bild), Suche,
+  Anheften und Rückmeldung. Betriebsort und Schutzstufe stehen bei jeder Antwort.
+- **Schutzstufen:** Das Gateway lässt eine Anfrage nur an Betriebsorte, die für die Stufe freigegeben sind. Mögliche
+  Personendaten werden vor dem Senden gemeldet.
+- **Assistenten** mit Anweisungen, Modell, Wissen, Gesprächsanfängen, Freigabe, Export und Import.
+- **Wissenssammlungen** mit Indexierung im Hintergrund und Quellenangaben in der Antwort.
+- **Werkzeuge** über das Model Context Protocol und Websuche (nur bei Stufe «öffentlich»).
+- **Verwaltung** für Modelle, Betriebsorte, Werkzeuge, Rollen, Benutzer und Gruppen, Organisation, Datenschutz und
+  Systemzustand.
+- **Anmeldung** mit Passkey oder Passwort und zweitem Faktor, EduKSX-Ident vorbereitet.
+- **API v1** mit OpenAPI-Beschreibung unter `/api/docs`.
+- **Docker:** Image, `docker-lokal.ps1` für den eigenen Rechner und eine Vorführung mit erfundenen Daten.

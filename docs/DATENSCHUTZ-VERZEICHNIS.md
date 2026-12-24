@@ -1,0 +1,65 @@
+# Verzeichnis der Bearbeitungen – Modul `ai`
+
+Nach der Vorlage aus EduKSX-Architektur. Arbeitshilfe, keine Rechtsberatung. **ENTWURF, durch keine Fachperson geprüft.**
+
+Stand: 2026-12-24 · Modulversion: 0.1.0 (in Entwicklung) · Geprüft durch Fachperson: offen
+
+## 1. Angaben zum Modul
+
+| Feld | Inhalt | Status |
+| --- | --- | --- |
+| Modul | `ai`, EduKSX-AI – Interne KI | In Arbeit |
+| Betriebsart | isoliert, eine Schule je Instanz (Vorschlag) | Offen |
+| Verantwortliche | die Schule bzw. Gemeinde als öffentliches Organ | Offen |
+| Auftragsbearbeitungsvertrag | je externem Betriebsort nötig, liegt nicht vor | Offen |
+| Anwendbares Recht | IDG Kanton Zürich | Offen |
+| Höchste Datenklasse | besonders schützenswert | Im Test |
+| Folgenabschätzung nötig? | ja, [Entwurf](DATENSCHUTZ-FOLGENABSCHAETZUNG.md) | In Arbeit |
+| Datenort | Schweiz; Betreiber und Standort noch zu bestimmen | Offen |
+
+## 2. Bearbeitungen
+
+Die Rechtsgrundlage trägt die Schule ein.
+
+| Zweck | Betroffene | Daten | Tabellen | Operationen | Empfänger | Löschfrist | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Chat | Mitarbeitende; Personen, die in Texten vorkommen | Titel, Nachrichten, Anhänge, Quellen (bis besonders schützenswert, verschlüsselt) | `conversations`, `messages`, `message_attachments`, `message_sources` | `listConversations`, `createMessage`, `createAttachment` und weitere unter `/v1/me` | Betriebsort, der für die Stufe freigegeben ist | 1 bis 365 Tage ohne Aktivität; angeheftete ausgenommen | Im Test |
+| Wissenssammlungen | Personen, die in Dokumenten vorkommen | Dateien, Textabschnitte, Vektoren (verschlüsselt) | `knowledge_collections`, `knowledge_files`, `knowledge_chunks` | `listKnowledgeCollections` | freigegebene Gruppen; Betriebsort | mit der Datei bzw. Sammlung | Im Test |
+| Assistenten | Mitarbeitende | Verantwortliche Person, Anweisungen, Favoriten | `assistants`, `favorites` | `listAssistants`, `addFavorite` | freigegebene Gruppen | mit dem Assistenten | Im Test |
+| Konten und Anmeldung | Mitarbeitende | Name, E-Mail, Rolle, Gruppen, zweiter Faktor, letzter aktiver Tag | `users`, `user_group_members`, `auth_passkeys`, `sessions` | nur Oberfläche | keine | mit dem Konto | Im Test |
+| Sicherheitsprotokoll | Mitarbeitende | Ereignis, Zeit, Konto-ID, nie Inhalte | `security_events` | nur Server | keine | nach EduKSX-Core | Im Test |
+| Nutzungsstatistik | keine Person | Zeit, Modell, Betriebsort, Stufe, Anzahl Tokens | `usage_events` | nur Oberfläche | keine | wie Unterhaltungen | Im Test |
+
+## 3. Bekanntgaben und Unterauftragnehmer
+
+| Empfänger | Zweck | Daten | Ort | Grundlage | Status |
+| --- | --- | --- | --- | --- | --- |
+| Interner KI-Server | Antwort und Suchindex | alle Stufen | Schule | keine Bekanntgabe an Dritte | Offen |
+| Schweizer Anbieter | Antwort | bis zur freigegebenen Stufe, nie besonders schützenswert | Schweiz | Vertrag je Anbieter | Offen |
+| Websuche, MCP-Werkzeuge | Suche | Suchbegriffe; Websuche nur bei «öffentlich» | je Werkzeug | Prüfung je Werkzeug | Offen |
+| EduKSX-Ident | Anmeldung | Kennung, Name, E-Mail | Schweiz | Plattform | Offen |
+
+## 4. Massnahmen
+
+| Massnahme | Status |
+| --- | --- |
+| Schutzstufe auf dem Server erzwungen, mit Tests belegt | Im Test |
+| Inhalte in Datenbank und Dateiablage verschlüsselt | Im Test |
+| Unterhaltungen nur für die eigene Person sichtbar, auch nicht für die Administration | Im Test |
+| Zweiter Faktor für die Administration | Im Test |
+| Protokolle ohne Inhalte | Im Test |
+| Sicherung und Wiederherstellung geübt | Offen |
+| Kopien für Entwicklung nur mit erfundenen Daten | Im Test |
+
+## 5. Rechte der Betroffenen
+
+| Recht | Umsetzung | Status |
+| --- | --- | --- |
+| Auskunft, Datenherausgabe | Eigene Unterhaltungen sind sichtbar und über die API lesbar; ein Export «Meine Daten» fehlt | Offen |
+| Berichtigung | Konto durch die Administration | Im Test |
+| Löschung | Unterhaltungen durch die Person, Konto durch die Administration, dazu die Löschfrist | Im Test |
+| Einschränkung der Bearbeitung | fehlt | Offen |
+
+## 6. Verlauf
+
+- 2026-12-24: Entwurf aus der ersten Fassung angelegt.

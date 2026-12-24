@@ -100,7 +100,7 @@ final class AiSchema
                 'provider_url' => [self::I, 'Website des Anbieters'],
                 'remarks' => [self::I, 'Bemerkung'],
             ]],
-            'endpoint_checks' => ['kind' => TableKind::Helper, 'table' => ['Prüfung einer Verbindung', 'Organisation', 'stündlich und auf Knopfdruck; Systemzustand'], 'columns' => [
+            'endpoint_checks' => ['kind' => TableKind::Helper, 'table' => ['Prüfung einer Verbindung', 'Organisation', 'alle 15 Minuten und auf Knopfdruck; Systemzustand'], 'columns' => [
                 'inference_endpoint_id' => [self::I, 'Betriebsort'],
                 'checked_at' => [self::I, 'Geprüft am'],
                 'is_reachable' => [self::I, 'Erreichbar'],

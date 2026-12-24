@@ -1,38 +1,37 @@
 # Übergabe an einen neuen Chat – EduKSX-AI
 
-Stand: **JJJJ-MM-TT (hh:mm)** – ein Satz zum Stand (letztes Release, laufender Meilenstein, was im Beta-Test ist).
+Stand: **2026-12-24** – Erste Fassung umgesetzt, Pull Request als Entwurf offen, noch kein Release.
 [PROJEKTSTAND.md](PROJEKTSTAND.md) (aktuell), [PROJEKTSTAND-ARCHIV.md](PROJEKTSTAND-ARCHIV.md) (Verlauf), Konzepte in
 `docs/KONZEPT-*.md`. Bei jeder Übergabe nachführen, spätestens wenn in einem Chat oder Thread alles erledigt ist –
 danach wird er geschlossen.
 
-## Start nächster Chat (Übergabe JJJJ-MM-TT, hh:mm)
+## Start nächster Chat (Übergabe 2026-12-24)
 
 **Zuerst lesen:** CLAUDE.md → AGENTS.md → dieser Abschnitt → PROJEKTSTAND.md → passende `KONZEPT-*.md`.
 
 **Stand Code und CI**
 
-- `main` = `abc1234` (kurz, was der letzte Commit war). Arbeitsbaum sauber? CI auf `main` grün?
-- Letztes Release **v0.1.0** (Datum). Release in Arbeit? Nächstes nur auf ausdrückliche Freigabe.
-- Prüfen: `composer ci:check` (Anzahl Tests, Dauer); weitere Prüfungen mit Befehl.
+- `main` enthält nur das Konzept. Die Umsetzung liegt auf `claude/project-thread-v1xfw9`.
+- Kein Release. Das erste nur auf ausdrückliche Freigabe.
+- Prüfen: `composer ci:check` (88 Tests). Die Pflichtprüfung heisst `ci`; `abbild` baut und startet das Docker-Image.
 
-**Offene Issues und ihr Status**
+**Offene Punkte**
 
-| Issue | Meilenstein   | Status         | Inhalt / Testliste                                               |
-| ----- | ------------- | -------------- | ---------------------------------------------------------------- |
-| #1    | 0.2.0 – Thema | `_3 Beta-Test` | was zu testen ist                                                |
-| #2    | Funktionen    | `_1 bereit`    | **nicht umgesetzt** – erst auf Wort von Projektverantwortliche:r |
+| Punkt | Status |
+| --- | --- |
+| Test der ersten Fassung durch Projektverantwortliche:r mit `docker-lokal.ps1` | Offen |
+| Repository-Einstellungen des Blueprints (Ruleset, Umgebungen, Actions) von Hand anwenden | Offen |
+| Issue «Datenschutz: DSFA bzw. Vorabkontrolle klären» | Offen |
+| Übrige Punkte: PROJEKTSTAND › «Offen bzw. geplant» | Offen |
 
-Schliessen erst nach «getestet ok» bzw. abgehakter Testliste, ohne Status-Label und mit Versions-Meilenstein.
-
-**Aufgaben für die nächste Version** (aus Chats; je ein Issue mit `triage` im Meilenstein der nächsten Version)
-
-- #n – Kurztext (oder «keine»)
-
-**Abgelegte Dateien aus Chats:** `docs/plan/…`, `docs/berichte/…`, `docs/entscheide/…`, `docs/pruefung/…` (oder «keine»)
+**Abgelegte Dateien aus Chats:** keine
 
 **Hinweise für die Arbeit**
 
-- Werkzeuge, Testdaten, Stolpersteine (z. B. Cache, Zugänge, was nur von Hand geht).
+- Vorführung: `AI_DEMO=true` und `APP_ENV=local`; Anmeldung per Klick, Antworten simuliert.
+- Im Test löst Laravel `CommandStarting` nicht aus; `tests/TestCase.php` legt das Schema `ai` deshalb selbst an.
+- Abbrechen und Fortschritt laufen über die Guzzle-Option `progress`; eigene curl-Optionen dafür lehnt Guzzle ab.
+- `docker-lokal.ps1` braucht UTF-8 mit BOM, sonst zeigt Windows PowerShell 5.1 Umlaute falsch.
 
 **Arbeitsregeln** (siehe AGENTS.md)
 
@@ -46,9 +45,10 @@ Schliessen erst nach «getestet ok» bzw. abgehakter Testliste, ohne Status-Labe
 Neueste oben. Je Sitzung: Datum und Zeit, Thema, umgesetzte Issues, Entscheide (mit Datum), Offenes. Ältere Sitzungen
 gelegentlich gekürzt nach `PROJEKTSTAND-ARCHIV.md` verschieben.
 
-### Sitzung JJJJ-MM-TT (hh:mm–) – Thema
+### Sitzung 2026-12-24 – Erste Fassung
 
-- …
+- Blueprint angewendet, Anwendung, Tests, Docker-Image und Skript für den eigenen Rechner erstellt.
+- Auftrag im Chat vom 24.12.2026 gilt als Freigabe der Umsetzung.
 
 ## Entscheide
 
