@@ -111,6 +111,8 @@ final class DemoData
             'beat' => ['Beat Beispiel', 'editor', ['Schulleitung']],
             'carla' => ['Carla Test', 'staff', ['Schulverwaltung']],
             'daniel' => ['Daniel Demo', 'staff', ['Lehrpersonen']],
+            'eva' => ['Eva Erfunden', 'privacy', ['Schulverwaltung']],
+            'fabio' => ['Fabio Fiktiv', 'privacy', ['Schulverwaltung']],
         ] as $key => [$name, $role, $members]) {
             $user = User::query()->forceCreate([
                 'name' => $name, 'email' => str_replace(' ', '.', mb_strtolower($name)).'@schule-muster.example', 'is_demo' => true,

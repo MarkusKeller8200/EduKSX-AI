@@ -25,6 +25,7 @@ final class BaseData
         'admin' => ['Administration', 'Betreibt die Plattform und hat immer alle Rechte.', 'admin'],
         'editor' => ['Wissensredaktion', 'Pflegt Wissenssammlungen und Assistenten für die Organisation.', 'editor'],
         'staff' => ['Mitarbeitende', 'Alle Mitarbeitenden der Schule.', 'staff'],
+        'privacy' => ['Datenschutz', 'Schränkt die Bearbeitung einzelner Konten ein. Das Aufheben braucht zwei Personen mit dieser Rolle.', 'privacy'],
         'learner' => ['Lernende', 'Vorbereitet, aber noch nicht zuweisbar: nur Chat mit freigegebenen Assistenten.', 'reader'],
     ];
 

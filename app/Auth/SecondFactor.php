@@ -5,6 +5,7 @@ namespace App\Auth;
 use App\Models\User;
 use App\Support\Organization;
 use EduKSX\Core\Auth\LocalLogin;
+use EduKSX\Core\Auth\Passkeys;
 use EduKSX\Core\Auth\RecoveryCodes;
 use EduKSX\Core\Auth\StepUp;
 use EduKSX\Core\Auth\Totp;
@@ -22,6 +23,12 @@ final class SecondFactor
     public static function passed(Request $request): bool
     {
         return $request->session()->get(self::PASSED) === Auth::id() && Auth::id() !== null;
+    }
+
+    /** Hat das Konto einen zweiten Faktor, muss er in dieser Sitzung geprüft und frisch sein; ohne genügt die Anmeldung. */
+    public static function freshIfSetUp(Request $request, User $user): bool
+    {
+        return (! $user->hasTwoFactor() && Passkeys::count($user->id) === 0) || (self::passed($request) && StepUp::isFresh($request));
     }
 
     /** Anmelden und Sitzungskennung erneuern; $factor nennt den geprüften zweiten Faktor oder null. */

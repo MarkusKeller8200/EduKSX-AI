@@ -13,7 +13,7 @@ danach wird er geschlossen.
 
 - `main` enthält die erste Fassung (Pull Request #3, gemergt 2026-12-24).
 - Kein Release. Das erste nur auf ausdrückliche Freigabe.
-- Prüfen: `composer ci:check` (105 Tests). Die Pflichtprüfung heisst `ci`; `abbild` baut und startet das Docker-Image.
+- Prüfen: `composer ci:check` (132 Tests). Die Pflichtprüfung heisst `ci`; `abbild` baut und startet das Docker-Image.
 
 **Offene Punkte**
 
@@ -26,8 +26,9 @@ danach wird er geschlossen.
 | Werte für die Auslieferung in `blueprint.toml` (`APP_URL`, `DEPLOY_*`) und Secrets der Umgebung `produktion` eintragen, sobald ein Server feststeht | Offen |
 | Datenschutz-Folgenabschätzung bzw. Vorabkontrolle (#2), Entwurf liegt vor | In Arbeit |
 | Modelle pro Gruppe (#23), «Auto» und Zwecke (#24), eigene Favoriten (#25): Vorschläge aus den Issues übernommen, noch zu bestätigen | Im Test |
-| Skript: Port merken (#9) | Offen |
-| Übrige Punkte (#11 bis #19, #26): KONZEPT-AI, Abschnitt 8 | Offen |
+| Skript merkt sich den Port (#9), Datenexport und Einschränkung (#16), Nutzungslimit (#26): Vorschläge noch zu bestätigen | Im Test |
+| Einschränkung ohne zweite Person aufheben, fällige Überprüfung melden (#29) | Offen |
+| Übrige Punkte (#11 bis #15, #17 bis #19): KONZEPT-AI, Abschnitt 8 | Offen |
 
 **Abgelegte Dateien aus Chats:** keine
 
@@ -52,6 +53,12 @@ danach wird er geschlossen.
 Neueste oben. Je Sitzung: Datum und Zeit, Thema, umgesetzte Issues, Entscheide (mit Datum), Offenes. Ältere Sitzungen
 gelegentlich gekürzt nach `PROJEKTSTAND-ARCHIV.md` verschieben.
 
+### Sitzung 2026-12-24 – Datenexport, Einschränkung, Nutzungslimit
+
+- Umgesetzt: #9, #16 und #26 mit den Vorschlägen aus den Issues. Datenschutzprüfung: zuerst «nicht freigeben», nach den
+  Korrekturen «unbedenklich mit Auflagen», siehe [DATENSCHUTZ-AUFLAGEN](DATENSCHUTZ-AUFLAGEN.md).
+- Neu als Issue: #29. #9 ist mit PowerShell 7 geprüft, noch nicht mit Windows PowerShell 5.1.
+
 ### Sitzung 2026-12-24 – Modellwahl
 
 - Auftrag im Chat: offene Punkte aus dem Konzept weiterführen. Umgesetzt: #23, #24 und #25 mit den Vorschlägen aus den
@@ -70,6 +77,9 @@ gelegentlich gekürzt nach `PROJEKTSTAND-ARCHIV.md` verschieben.
 - Auftrag im Chat vom 24.12.2026 gilt als Freigabe der Umsetzung.
 
 ## Entscheide
+
+Entscheid 2026-12-24: Die Bearbeitung eines Kontos schränkt eine eigene Rolle «Datenschutz» ein, nie die Administration.
+Einschränken wirkt sofort, das Aufheben bestätigt eine zweite Person mit der Rolle.
 
 Beschlüsse mit Datum, damit sie nicht erneut diskutiert werden («Entscheid JJJJ-MM-TT: …»). Dauerhafte Regeln
 gehören zusätzlich in AGENTS.md.

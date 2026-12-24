@@ -56,7 +56,7 @@ export default function Roles({
     return (
         <Page
             title="Rollen und Rechte"
-            description="Die Administration hat immer alle Rechte. «Lernende» ist vorbereitet, aber noch nicht zuweisbar."
+            description="Die Administration hat immer alle Rechte, ausser Konten einzuschränken: Das macht nur die Rolle «Datenschutz». «Lernende» ist vorbereitet, aber noch nicht zuweisbar."
         >
             <Table scrollLabel="Rechte je Rolle">
                 <TableHeader>

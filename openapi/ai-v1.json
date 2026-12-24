@@ -195,7 +195,7 @@
             }
           },
           "403": {
-            "description": "Recht fehlt",
+            "description": "Recht fehlt oder Bearbeitung des eigenen Kontos eingeschränkt (`processing_restricted`)",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -368,7 +368,7 @@
             }
           },
           "403": {
-            "description": "Recht fehlt",
+            "description": "Recht fehlt oder Bearbeitung des eigenen Kontos eingeschränkt (`processing_restricted`)",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -460,7 +460,7 @@
             }
           },
           "403": {
-            "description": "Recht fehlt",
+            "description": "Recht fehlt oder Bearbeitung des eigenen Kontos eingeschränkt (`processing_restricted`)",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -658,7 +658,7 @@
             }
           },
           "403": {
-            "description": "Recht fehlt",
+            "description": "Recht fehlt oder Bearbeitung des eigenen Kontos eingeschränkt (`processing_restricted`)",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -698,7 +698,7 @@
             }
           },
           "429": {
-            "description": "Zu viele Anfragen",
+            "description": "Zu viele Anfragen, oder das Nutzungslimit ist erreicht (`usage_limit_reached`, `detail` nennt Grund und Zeitpunkt, `Retry-After` die Sekunden)",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -769,7 +769,7 @@
             }
           },
           "403": {
-            "description": "Recht fehlt",
+            "description": "Recht fehlt oder Bearbeitung des eigenen Kontos eingeschränkt (`processing_restricted`)",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -809,7 +809,7 @@
             }
           },
           "429": {
-            "description": "Zu viele Anfragen",
+            "description": "Zu viele Anfragen, oder das Nutzungslimit ist erreicht (`usage_limit_reached`, `detail` nennt Grund und Zeitpunkt, `Retry-After` die Sekunden)",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -878,7 +878,7 @@
             }
           },
           "403": {
-            "description": "Recht fehlt",
+            "description": "Recht fehlt oder Bearbeitung des eigenen Kontos eingeschränkt (`processing_restricted`)",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -987,7 +987,7 @@
             }
           },
           "403": {
-            "description": "Recht fehlt",
+            "description": "Recht fehlt oder Bearbeitung des eigenen Kontos eingeschränkt (`processing_restricted`)",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1077,7 +1077,7 @@
             }
           },
           "403": {
-            "description": "Recht fehlt",
+            "description": "Recht fehlt oder Bearbeitung des eigenen Kontos eingeschränkt (`processing_restricted`)",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1233,7 +1233,7 @@
             }
           },
           "403": {
-            "description": "Recht fehlt",
+            "description": "Recht fehlt oder Bearbeitung des eigenen Kontos eingeschränkt (`processing_restricted`)",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1305,7 +1305,7 @@
             }
           },
           "403": {
-            "description": "Recht fehlt",
+            "description": "Recht fehlt oder Bearbeitung des eigenen Kontos eingeschränkt (`processing_restricted`)",
             "content": {
               "application/problem+json": {
                 "schema": {

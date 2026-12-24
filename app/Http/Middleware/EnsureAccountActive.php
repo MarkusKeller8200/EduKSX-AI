@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Access\AccountRestrictions;
 use App\Models\User;
 use Closure;
 use Illuminate\Http\Request;
@@ -24,7 +25,7 @@ class EnsureAccountActive
 
             return $request->is('api/*') ? abort(401) : redirect('/anmelden')->with('error', 'Dieses Konto ist gesperrt. Bitte wenden Sie sich an die Administration.');
         }
-        if ($user->last_active_on?->isToday() !== true) {
+        if ($user->last_active_on?->isToday() !== true && ! AccountRestrictions::applies($user)) {
             User::query()->whereKey($user->id)->toBase()->update(['last_active_on' => now()->toDateString()]);
         }
 

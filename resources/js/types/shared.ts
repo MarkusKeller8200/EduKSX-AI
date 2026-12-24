@@ -10,7 +10,8 @@ export type Ability =
     | 'knowledge.write'
     | 'knowledge.share'
     | 'confidential_data.process'
-    | 'administration.access';
+    | 'administration.access'
+    | 'accounts.restrict_processing';
 
 export type Can = Record<Ability, boolean>;
 

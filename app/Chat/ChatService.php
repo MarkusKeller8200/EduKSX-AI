@@ -45,6 +45,7 @@ class ChatService
     /** @param list<string> $attachmentIds */
     public function ask(User $user, Conversation $conversation, string $content, array $attachmentIds, bool $confirmed): ChatTurn
     {
+        UsageLimits::assertAvailable($user);
         $attachments = MessageAttachment::query()->whereKey($attachmentIds)->where('user_id', $user->id)->whereNull('message_id')->get();
         if ($attachments->count() !== count($attachmentIds)) {
             throw new ProblemException(422, 'attachment_unavailable', 'Ein Anhang ist nicht mehr verfügbar. Bitte nochmals anhängen.');
@@ -78,6 +79,7 @@ class ChatService
     /** Letzte Antwort verwerfen und die letzte Frage nochmals stellen (AI-F-01). */
     public function again(User $user, Conversation $conversation): ChatTurn
     {
+        UsageLimits::assertAvailable($user);
         $this->assertLevel($user, $conversation);
         $last = $conversation->messages()->reorder('position', 'desc')->first();
         $question = $last?->author_role === 'assistant'
@@ -107,6 +109,7 @@ class ChatService
         $input = $output = null;
         $sources = [];
         $used = [];
+        $prompt = [];
         $onDelta = function (string $text) use (&$content, $emit): void {
             $content .= $text;
             $emit('delta', ['text' => $text]);
@@ -149,12 +152,35 @@ class ChatService
             'error' => 'error', 'stopped' => 'stopped', default => 'ok',
         }, $turn->deployment->model_id, $turn->deployment->inference_endpoint_id, (int) $input, (int) $output, $duration);
 
+        UsageLimits::record($user, self::tokens($prompt, $content, $finish, (int) $input + (int) $output));
+
         // Die Unterhaltung kann während der Antwort gelöscht worden sein, dann bleibt nichts zurück
         if (($content === '' && $finish !== 'complete') || ! Conversation::query()->whereKey($conversation->id)->exists()) {
             return;
         }
         $message = $this->store($turn, $content, $finish, $sources, array_values(array_unique($used)), $input, $output, $duration);
         $emit('done', ['message' => MessageData::from($message)]);
+    }
+
+    /**
+     * Verbrauch für das Nutzungslimit. Meldet der Betriebsort keinen (etwa nach einem Abbruch), zählt eine Schätzung mit
+     * drei Zeichen je Token; sonst liesse sich das Limit mit «Stopp» umgehen.
+     *
+     * @param  list<array<string, mixed>>  $prompt
+     */
+    private static function tokens(array $prompt, string $content, string $finish, int $reported): int
+    {
+        if ($reported > 0 || ($content === '' && $finish !== 'stopped')) {
+            return $reported;
+        }
+        $characters = mb_strlen($content);
+        foreach ($prompt as $message) {
+            foreach (is_array($message['content']) ? array_column($message['content'], 'text') : [$message['content']] as $text) {
+                $characters += mb_strlen((string) $text);
+            }
+        }
+
+        return (int) ceil($characters / 3);
     }
 
     /** Stufe und Recht prüfen; Wissen und Assistent dürfen nicht höher eingestuft sein als die Unterhaltung (AI-F-04). */

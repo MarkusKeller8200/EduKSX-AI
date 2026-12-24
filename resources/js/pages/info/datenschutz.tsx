@@ -54,6 +54,12 @@ export default function PrivacyNotice({
                         ohne Inhalt, falls die Schule das Zählen eingeschaltet
                         hat.
                     </li>
+                    <li>
+                        <strong>Nutzungslimit:</strong> Gilt für Sie ein Limit,
+                        zählt EduKSX-AI Ihre Tokens je Viertelstunde, ohne
+                        Inhalt. Nach höchstens 26 Stunden sind die Zahlen
+                        gelöscht. Nur Sie sehen sie, unter «Meine Daten».
+                    </li>
                 </ul>
                 <h2>Wer sieht was</h2>
                 <p>
@@ -89,9 +95,11 @@ export default function PrivacyNotice({
                 </p>
                 <h2>Ihre Rechte</h2>
                 <p>
-                    Sie können Auskunft, Berichtigung und Löschung verlangen.
-                    Grundlage ist das Gesetz über die Information und den
-                    Datenschutz (IDG) des Kantons Zürich.
+                    Sie können Auskunft, Berichtigung, Löschung und die
+                    Einschränkung der Bearbeitung verlangen. Ihre Daten laden
+                    Sie unter «Meine Daten» selbst herunter. Grundlage ist das
+                    Gesetz über die Information und den Datenschutz (IDG) des
+                    Kantons Zürich.
                 </p>
             </Prose>
         </Page>

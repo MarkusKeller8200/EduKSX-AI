@@ -102,6 +102,9 @@ und Glossary werden in EduKSX-AI als Werkzeuge über MCP genutzt.
 | AI-F-24 | Modelle auf Gruppen beschränken, zusätzlich zur Schutzstufe (#23). | SOLL (EMPFOHLEN) | neu, Vergleich Mammouth AI | Im Test |
 | AI-F-25 | Wahl nach Zweck oder «Auto» nach festen Regeln (#24). | SOLL (EMPFOHLEN) | neu, Vergleich Mammouth AI | Im Test |
 | AI-F-26 | Eigene Favoriten und eigenes Standardmodell (#25). | SOLL (EMPFOHLEN) | neu, Vergleich Mammouth AI | Im Test |
+| AI-F-27 | Eigene Daten als ZIP herunterladen (#16). | MUSS (Architektur) | neu | Im Test |
+| AI-F-28 | Bearbeitung eines Kontos einschränken, Rolle «Datenschutz», Aufheben zu zweit (#16). | MUSS (Architektur, E84) | neu | Im Test |
+| AI-F-29 | Nutzungslimit pro Person oder Gruppe im gleitenden Zeitfenster (#26). | SOLL (EMPFOHLEN) | neu, Vergleich Mammouth AI | Im Test |
 | AI-F-23 | Transkription (Sprache zu Text) für Sitzungen und Diktate. | KANN | Modell vorbereitet, aus | Offen |
 
 ### 5.2 Nicht fachlich
@@ -129,7 +132,8 @@ und Glossary werden in EduKSX-AI als Werkzeuge über MCP genutzt.
 - **Tabellen** (Schema `ai`): `ai_settings`, `roles`, `role_permissions`, `user_accounts`, `user_groups`, `user_group_members`,
   `inference_endpoints`, `endpoint_checks`, `models`, `model_groups`, `model_preferences`, `model_capabilities`, `model_deployments`, `default_models`, `tools`,
   `knowledge_collections`, `knowledge_files`, `knowledge_chunks`, `assistants`, `assistant_collections`, `group_shares`,
-  `favorites`, `conversations`, `conversation_collections`, `messages`, `message_attachments`, `message_sources`, `usage_events`.
+  `favorites`, `conversations`, `conversation_collections`, `messages`, `message_attachments`, `message_sources`, `usage_events`,
+  `usage_counters`, `processing_restrictions`.
   Unterhaltungen sind persönlich; Dateien liegen im Objektspeicher.
 - **API:** `/api/v1/me/conversations`, `/api/v1/org/assistants`, `/api/v1/org/knowledge-collections` und die Verwaltung.
 
@@ -142,6 +146,10 @@ und Glossary werden in EduKSX-AI als Werkzeuge über MCP genutzt.
 | Für Gruppen/Organisation freigeben | ✓ | ✓ | – | – |
 | Vertrauliche Daten verarbeiten | ✓ | ✓ | ✓ | – |
 | Verwaltung – `ai:{models,endpoints,tools,roles,groups,settings,status}.admin` | ✓ | – | – | – |
+
+Die feste Rolle «Datenschutz» (Entscheid 24.12.2026) hat als einzige das Recht `ai:accounts.restrict_processing`. Die
+Administration kann es weder selbst erhalten noch einer anderen Rolle geben. Vollständige Tabelle:
+[ROLLEN-RECHTE](ROLLEN-RECHTE.md).
 
 ### Schnittstellen
 
@@ -198,6 +206,10 @@ Der Auftrag vom 24.12.2026 im Chat gilt als Freigabe für die Umsetzung. Diese P
 | Einstufung | sobald eine Unterhaltung Nachrichten hat, lässt sich die Stufe nur noch erhöhen | EMPFOHLEN | Im Test |
 | Modelle pro Gruppe (#23) | eine Gruppe genügt; ohne Beschränkung für alle offen; wird die letzte Gruppe gelöscht, bleibt das Modell gesperrt; Assistenten mit einem gesperrten Modell sind sichtbar, aber gesperrt mit Grund | EMPFOHLEN | Im Test |
 | «Auto» und Zwecke (#24) | feste Regeln, keine Auswertung des Inhalts: Schutzstufe und Gruppe, Fähigkeit, bei Bildern Bildverständnis, dann eigenes Standardmodell, Standardmodell der Verwaltung, erstes nach Namen. Bei Assistenten mit festem Modell gilt dieses | EMPFOHLEN | Im Test |
+| Einschränkung (#16) | gilt je Konto und sofort; Lesen, Herunterladen und Sperren bleiben möglich. Eigene Umsetzung nach E84, bis EduKSX-Core sie für Module anbietet | EMPFOHLEN | Im Test |
+| Wartefrist (#16) | Nach Anlegen, Rollenwechsel oder Zurücksetzen gilt 7 Tage: nichts aufheben, überprüfen oder ablehnen und keine Konten der Rollen «Administration» und «Datenschutz» einschränken. Sonst könnte die Administration die Trennung mit eigenen Konten umgehen | EMPFOHLEN | Im Test |
+| Weg über das Schulpräsidium (E84 h) | fehlt; ohne zweite Person lässt sich keine Einschränkung aufheben | BESCHLOSSEN (Architektur) | Offen |
+| Nutzungslimit (#26) | gezählt werden nur Tokens je Person und Viertelstunde, solange ein Limit gilt. Verbrauch sieht nur die Person selbst. Ein Gruppenlimit wirkt erst ab 5 nicht gesperrten Mitgliedern, sonst verriete es einzelne Personen | EMPFOHLEN | Im Test |
 | Transkription (AI-F-23) | nicht umgesetzt | KANN | Offen |
 | Rolle Lernende (AI8) | vorbereitet, nicht zuweisbar | OFFEN | Offen |
 
@@ -249,14 +261,16 @@ Gemeinsame Prüfpunkte aller Module:
 | Prüfpunkte vor dem Echtbetrieb (Abschnitt 7) | [#14](https://github.com/MarkusKeller8200/EduKSX-AI/issues/14) | OFFEN | Offen |
 | Folgenabschätzung bzw. Vorabkontrolle nach IDG vor dem Echtbetrieb (DZ8) | [#2](https://github.com/MarkusKeller8200/EduKSX-AI/issues/2) | BESCHLOSSEN (Architektur) | In Arbeit |
 | Rechteübersicht, Sitemap und Modulwechsel aus EduKSX-UI | [#15](https://github.com/MarkusKeller8200/EduKSX-AI/issues/15) | BESCHLOSSEN (Architektur) | Offen |
-| Datenexport und Einschränkung der Bearbeitung | [#16](https://github.com/MarkusKeller8200/EduKSX-AI/issues/16) | BESCHLOSSEN (Architektur) | Offen |
+| Datenexport und Einschränkung der Bearbeitung | [#16](https://github.com/MarkusKeller8200/EduKSX-AI/issues/16) | BESCHLOSSEN (Architektur) | Im Test |
 | pgvector für grosse Bestände (AI7) | [#17](https://github.com/MarkusKeller8200/EduKSX-AI/issues/17) | ZU PRÜFEN | Offen |
 | Transkription (AI-F-23) | [#18](https://github.com/MarkusKeller8200/EduKSX-AI/issues/18) | KANN | Offen |
 | Zugang für Lernende (AI8) | [#19](https://github.com/MarkusKeller8200/EduKSX-AI/issues/19) | OFFEN | Offen |
 | Modelle pro Gruppe freigeben | [#23](https://github.com/MarkusKeller8200/EduKSX-AI/issues/23) | EMPFOHLEN | Im Test |
 | Modell nach Zweck wählen, mit «Auto» als Vorgabe | [#24](https://github.com/MarkusKeller8200/EduKSX-AI/issues/24) | EMPFOHLEN | Im Test |
 | Eigene Favoriten und Standardmodell im Chat | [#25](https://github.com/MarkusKeller8200/EduKSX-AI/issues/25) | EMPFOHLEN | Im Test |
-| Nutzungslimit pro Person oder Gruppe | [#26](https://github.com/MarkusKeller8200/EduKSX-AI/issues/26) | ZU PRÜFEN | Offen |
+| Nutzungslimit pro Person oder Gruppe | [#26](https://github.com/MarkusKeller8200/EduKSX-AI/issues/26) | EMPFOHLEN | Im Test |
+| Skript merkt sich den Port | [#9](https://github.com/MarkusKeller8200/EduKSX-AI/issues/9) | EMPFOHLEN | Im Test |
+| Einschränkung ohne zweite Person aufheben, fällige Überprüfung melden | [#29](https://github.com/MarkusKeller8200/EduKSX-AI/issues/29) | BESCHLOSSEN (Architektur, E84) | Offen |
 | Modulschlüssel `ai` ins Register, Betriebsart (Vorschlag: isoliert) und Gateway-Ausnahme (AI5) nachführen | in EduKSX-Architektur | OFFEN | Offen |
 
 ## 9. Quellen
@@ -276,6 +290,7 @@ die Chats des Projekts «EduKSX-Prototyp» bis 15.12.2026.
 
 ## 10. Verlauf
 
+- 2026-12-24: Datenexport, Einschränkung und Nutzungslimit umgesetzt (AI-F-27 bis 29). Entscheid per Kachel: eigene Rolle «Datenschutz»; die übrigen Vorschläge sind noch zu bestätigen.
 - 2026-12-24: Modelle pro Gruppe, «Auto» und Zwecke, eigene Favoriten umgesetzt (AI-F-24 bis 26); Vorschläge aus den Issues übernommen, Bestätigung durch Projektverantwortliche:r steht aus.
 - 2026-12-24: Offene Punkte mit Issues verknüpft, Icon (AI9) nachgeführt.
 - 2026-12-24: Erste Fassung umgesetzt, Stand je Anforderung nachgeführt, Abweichungen in Abschnitt 6.

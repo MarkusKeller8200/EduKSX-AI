@@ -29,6 +29,8 @@ Die Rechtsgrundlage trägt die Schule ein.
 | Eigene Modellwahl | Mitarbeitende | Favoriten und eigenes Standardmodell, keine Nutzungsdaten | `model_preferences` | Oberfläche, `listModels` (nur die eigenen) | keine, auch nicht die Administration | mit dem Konto | Im Test |
 | Konten und Anmeldung | Mitarbeitende | Name, E-Mail, Rolle, Gruppen, zweiter Faktor, letzter aktiver Tag | `users`, `user_group_members`, `auth_passkeys`, `sessions` | nur Oberfläche | keine | mit dem Konto | Im Test |
 | Sicherheitsprotokoll | Mitarbeitende | Ereignis, Zeit, Konto-ID, nie Inhalte | `security_events` | nur Server | keine | nach EduKSX-Core | Im Test |
+| Nutzungslimit | Mitarbeitende | Tokens je Person und Viertelstunde, nur solange ein Limit gilt | `usage_counters` | Seite «Meine Daten» (nur die eigenen), `createMessage` | keine, auch nicht die Administration | nach dem Zeitfenster von höchstens 24 Stunden, spätestens nach 26 Stunden | Im Test |
+| Einschränkung der Bearbeitung | Mitarbeitende | Konto, Geschäftsnummer, Termin der Überprüfung, wer eingeschränkt und das Aufheben beantragt hat | `processing_restrictions` | nur Oberfläche | Rolle «Datenschutz» | bis zum Aufheben; Protokoll nach EduKSX-Core | Im Test |
 | Nutzungsstatistik | keine Person | Zeit, Modell, Betriebsort, Stufe, Anzahl Tokens | `usage_events` | nur Oberfläche | keine | wie Unterhaltungen | Im Test |
 
 ## 3. Bekanntgaben und Unterauftragnehmer
@@ -47,7 +49,9 @@ Die Rechtsgrundlage trägt die Schule ein.
 | Schutzstufe auf dem Server erzwungen, mit Tests belegt | Im Test |
 | Inhalte in Datenbank und Dateiablage verschlüsselt | Im Test |
 | Unterhaltungen nur für die eigene Person sichtbar, auch nicht für die Administration | Im Test |
-| Zweiter Faktor für die Administration | Im Test |
+| Zweiter Faktor für die Administration und die Rolle «Datenschutz» | Im Test |
+| Einschränken und Verwalten getrennt, Aufheben zu zweit, Wartefrist von 7 Tagen für neue Konten | Im Test |
+| Export nur für das eigene Konto; kurz im Klartext in einem eigenen Ordner, danach gelöscht | Im Test |
 | Protokolle ohne Inhalte | Im Test |
 | Sicherung und Wiederherstellung geübt | Offen |
 | Kopien für Entwicklung nur mit erfundenen Daten | Im Test |
@@ -56,11 +60,12 @@ Die Rechtsgrundlage trägt die Schule ein.
 
 | Recht | Umsetzung | Status |
 | --- | --- | --- |
-| Auskunft, Datenherausgabe | Eigene Unterhaltungen sind sichtbar und über die API lesbar; ein Export «Meine Daten» fehlt | Offen |
+| Auskunft, Datenherausgabe | Eigene Unterhaltungen sind sichtbar und über die API lesbar; «Meine Daten» lädt alles als ZIP herunter. Was fehlt, steht darin in `LIESMICH.txt` | Im Test |
 | Berichtigung | Konto durch die Administration | Im Test |
 | Löschung | Unterhaltungen durch die Person, Konto durch die Administration, dazu die Löschfrist | Im Test |
-| Einschränkung der Bearbeitung | fehlt | Offen |
+| Einschränkung der Bearbeitung | Rolle «Datenschutz» unter «Eingeschränkte Konten»; ohne zweite Person fehlt ein Weg zum Aufheben (#29) | Im Test |
 
 ## 6. Verlauf
 
+- 2026-12-24: Datenexport, Einschränkung und Nutzungslimit ergänzt.
 - 2026-12-24: Entwurf aus der ersten Fassung angelegt.

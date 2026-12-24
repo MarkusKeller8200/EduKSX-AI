@@ -1,12 +1,14 @@
 <?php
 
 use App\Http\Middleware\EnsureAccountActive;
+use App\Http\Middleware\EnsureProcessingAllowed;
 use App\Http\Middleware\EnsureSecondFactor;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Support\ErrorPage;
 use EduKSX\Core\Eloquent\StaleModel;
 use EduKSX\Core\Http\Middleware\SessionTimeout;
 use EduKSX\Core\Http\Problem;
+use EduKSX\Core\Problem\ProblemException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -27,6 +29,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [
             SessionTimeout::class,
             EnsureAccountActive::class,
+            EnsureProcessingAllowed::class,
             HandleInertiaRequests::class,
         ]);
         $middleware->alias(['second-factor' => EnsureSecondFactor::class]);
@@ -36,6 +39,8 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withExceptions(function (Exceptions $exceptions): void {
         // Inhalte nie als «old input» in der Sitzung
         $exceptions->dontFlash(['password', 'password_confirmation', 'current_password', 'code', 'content', 'instructions', 'response']);
+        // Abgewiesene Anfragen sind keine Fehler; im Log stünde sonst, welche Person ein Limit erreicht hat
+        $exceptions->dontReportWhen(fn (Throwable $e) => $e instanceof ProblemException && $e->status < 500);
         $exceptions->shouldRenderJsonWhen(fn (Request $request) => $request->is('api/*') || $request->expectsJson());
         Problem::register($exceptions);
         // Jemand anderes hat denselben Eintrag inzwischen gespeichert: nichts überschreiben, Eingaben behalten

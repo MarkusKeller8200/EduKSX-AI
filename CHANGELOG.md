@@ -18,10 +18,15 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
   mit Reihenfolge und ein eigenes Standardmodell unter «Meine Modelle» (#24, #25).
 - **Modelle pro Gruppe:** Die Verwaltung kann ein Modell auf ausgewählte Gruppen beschränken. Alle anderen sehen es
   gesperrt, mit dem Grund (#23).
+- **Meine Daten:** eigenes Konto, Unterhaltungen, Anhänge, Assistenten und Wissen als ZIP herunterladen (#16).
+- **Einschränkung der Bearbeitung:** Die neue Rolle «Datenschutz» schränkt ein Konto sofort ein. Lesen und Herunterladen
+  bleiben möglich, alles andere wird abgewiesen. Das Aufheben bestätigt eine zweite Person mit dieser Rolle (#16).
+- **Nutzungslimit** pro Person oder Gruppe in einem gleitenden Zeitfenster, mit Grund und Zeitpunkt, ab dem es
+  weitergeht. Die Verwaltung sieht keinen Verbrauch (#26).
 - **Werkzeuge** über das Model Context Protocol und Websuche (nur bei Stufe «öffentlich»).
 - **Verwaltung** für Modelle, Betriebsorte, Werkzeuge, Rollen, Benutzer und Gruppen, Organisation, Datenschutz und
   Systemzustand.
 - **Anmeldung** mit Passkey oder Passwort und zweitem Faktor, EduKSX-Ident vorbereitet.
 - **Sitemap** mit allen Seiten; Suchmaschinen sehen nur in Produktion die öffentlichen Seiten.
 - **API v1** mit OpenAPI-Beschreibung unter `/api/docs`.
-- **Docker:** Image, `docker-lokal.ps1` für den eigenen Rechner (mit Einmal-Link für das eigene Konto in einer Datei) und eine Vorführung mit erfundenen Daten.
+- **Docker:** Image, `docker-lokal.ps1` für den eigenen Rechner (mit Einmal-Link für das eigene Konto in einer Datei; merkt sich den Port und meldet einen belegten vor dem Bauen, #9) und eine Vorführung mit erfundenen Daten.
