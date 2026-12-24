@@ -26,7 +26,7 @@ danach wird er geschlossen.
 | Werte für die Auslieferung in `blueprint.toml` (`APP_URL`, `DEPLOY_*`) und Secrets der Umgebung `produktion` eintragen, sobald ein Server feststeht | Offen |
 | Datenschutz-Folgenabschätzung bzw. Vorabkontrolle (#2), Entwurf liegt vor | In Arbeit |
 | Skript: Port merken (#9) | Offen |
-| Übrige Punkte (#11 bis #19): KONZEPT-AI, Abschnitt 8 | Offen |
+| Übrige Punkte (#11 bis #19, #23 bis #26): KONZEPT-AI, Abschnitt 8 | Offen |
 
 **Abgelegte Dateien aus Chats:** keine
 
@@ -50,6 +50,11 @@ danach wird er geschlossen.
 
 Neueste oben. Je Sitzung: Datum und Zeit, Thema, umgesetzte Issues, Entscheide (mit Datum), Offenes. Ältere Sitzungen
 gelegentlich gekürzt nach `PROJEKTSTAND-ARCHIV.md` verschieben.
+
+### Sitzung 2026-12-24 – Vergleich mit Mammouth AI
+
+- Modellwahl und Rechte von Mammouth AI angesehen. Vier Ideen als Issues mit `triage` angelegt (Auswahl per Kachel):
+  #23 bis #26. Umgesetzt ist nichts, die Freigabe steht aus.
 
 ### Sitzung 2026-12-24 – Erste Fassung
 
