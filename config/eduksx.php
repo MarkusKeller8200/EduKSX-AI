@@ -48,12 +48,15 @@ return [
             'confidential_data.process' => ['scope_action' => 'write', 'label' => 'Vertrauliche Daten verarbeiten'],
             'administration.access' => ['scope_action' => 'admin', 'label' => 'Verwaltung öffnen'],
             'accounts.restrict_processing' => ['scope_action' => 'admin', 'label' => 'Bearbeitung von Konten einschränken'],
+            'accounts.confirm_lift' => ['scope_action' => 'admin', 'label' => 'Aufheben bestätigen, wenn die zweite Person fehlt'],
         ],
         'roles' => [
             'reader' => ['conversations.write'],
             'staff' => ['reader', 'attachments.write', 'web_search.use', 'models.choose', 'assistants.write', 'knowledge.write', 'confidential_data.process'],
             // Einschränken setzt nie die Administration (Rollenkonzept E84 f), darum erbt «admin» dieses Recht nicht
             'privacy' => ['staff', 'accounts.restrict_processing'],
+            // Weg des Schulpräsidiums (E84 h), aus demselben Grund getrennt
+            'president' => ['staff', 'accounts.confirm_lift'],
             'editor' => ['staff', 'assistants.share', 'knowledge.share'],
             'admin' => ['editor', 'administration.access'],
         ],
@@ -108,7 +111,7 @@ return [
 
     'auth' => [
         'local' => (bool) env('EDUKSX_AUTH_LOCAL', true),
-        'admin_paths' => ['admin', 'admin/*', 'einschraenkungen', 'einschraenkungen/*'],   // 30 Minuten Leerlauf (AN5)
+        'admin_paths' => ['admin', 'admin/*', 'einschraenkungen', 'einschraenkungen/*', 'aufhebungen', 'aufhebungen/*'],   // 30 Minuten Leerlauf (AN5)
         'login_path' => '/anmelden',
         'password_blocklist' => env('EDUKSX_PASSWORD_BLOCKLIST'),
         'step_up_minutes' => 10,

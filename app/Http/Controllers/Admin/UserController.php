@@ -80,6 +80,7 @@ class UserController extends Controller
         DB::transaction(function () use ($account, $data, $roleChanged): void {
             if ($roleChanged) {
                 AccountService::assertNotLastAdmin($account);
+                AccountRestrictions::noteWithdrawal($account);
             }
             $account->fill(['name' => $data['name'], 'email' => $data['email'], 'role_id' => $data['role_id']])->save();
             Links::sync($account->groups(), $data['group_ids'] ?? []);

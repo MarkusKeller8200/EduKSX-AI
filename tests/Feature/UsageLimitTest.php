@@ -168,12 +168,12 @@ class UsageLimitTest extends TestCase
     {
         $users = User::factory()->count(5)->create()->all();
         $this->group('Gross', 1000, $users);
-        UsageLimits::record($users[0], 437);
+        UsageLimits::record($users[0], 98765432101);
         $admin = $this->signInAdmin();
-        $this->get('/admin/nutzungslimit')->assertDontSee('437')->assertInertia(fn ($page) => $page
+        $this->get('/admin/nutzungslimit')->assertDontSee('98765432101')->assertInertia(fn ($page) => $page
             ->where('groups.0', fn ($g): bool => $g->keys()->sort()->values()->all() === ['id', 'limit', 'members', 'name']));
-        $this->get("/admin/benutzer/{$users[0]->id}")->assertDontSee('437');
-        $this->get('/admin/systemzustand')->assertDontSee('437');
-        $this->actingAs($admin)->get('/konto/daten')->assertDontSee('437');
+        $this->get("/admin/benutzer/{$users[0]->id}")->assertDontSee('98765432101');
+        $this->get('/admin/systemzustand')->assertDontSee('98765432101');
+        $this->actingAs($admin)->get('/konto/daten')->assertDontSee('98765432101');
     }
 }

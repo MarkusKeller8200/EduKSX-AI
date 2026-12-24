@@ -12,7 +12,7 @@
 | Wissen und Assistenten | AI-F-08 bis 11 | Im Test | KONZEPT-AI |
 | Werkzeuge (MCP) | AI-F-14, nur lesend | Im Test | KONZEPT-AI |
 | Verwaltung | AI-F-15 bis 22 | Im Test | KONZEPT-AI |
-| Eigene Daten, Einschränkung | AI-F-27, 28: ZIP «Meine Daten», Rolle «Datenschutz» | Im Test | KONZEPT-AI |
+| Eigene Daten, Einschränkung | AI-F-27, 28, 30: ZIP «Meine Daten», Rollen «Datenschutz» und «Schulpräsidium» | Im Test | KONZEPT-AI |
 | Nutzungslimit | AI-F-29, pro Person oder Gruppe | Im Test | KONZEPT-AI |
 | Anmeldung | Passkey, Passwort mit zweitem Faktor; EduKSX-Ident vorbereitet | Im Test | KONZEPT-ANMELDUNG (Architektur) |
 | API v1 | 12 Pfade, `openapi/ai-v1.json` | Im Test | API-Standard (Architektur) |
@@ -31,4 +31,4 @@ Die offenen Punkte mit Issue und Status stehen in [KONZEPT-AI](KONZEPT-AI.md), A
 - `app/Knowledge`: Text lesen, zerlegen, suchen. `app/Tools`: MCP und Websuche.
 - `app/Access`: Datenexport und Einschränkung. `app/Chat/UsageLimits.php`: Nutzungslimit.
 - `app/Data/AiSchema.php`: Beschreibung und Datenklasse jeder Spalte; Tests prüfen, dass nichts fehlt.
-- Prüfen: `composer ci:check` (132 Tests, rund 30 Sekunden, braucht PostgreSQL mit der Datenbank `ai_test`).
+- Prüfen: `composer ci:check` (140 Tests, rund 30 Sekunden, braucht PostgreSQL mit der Datenbank `ai_test`).

@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Access\AccountRestrictions;
 use App\Models\AiSetting;
 use App\Models\User;
 use App\Support\AppVersion;
@@ -40,6 +41,7 @@ class HandleInertiaRequests extends Middleware
                 'user' => ['id' => $user->id, 'name' => $user->name, 'role' => $user->role->name],
                 'can' => array_fill_keys($user->role->abilities(), true) + array_fill_keys(array_keys(Abilities::all()), false),
             ] : null,
+            'restrictionNotice' => fn (): ?array => $user instanceof User ? AccountRestrictions::notice($user) : null,
             'organization' => fn (): ?string => $user instanceof User ? AiSetting::current()->display_name : null,
             'demo' => Demo::enabled(),
             'flash' => [

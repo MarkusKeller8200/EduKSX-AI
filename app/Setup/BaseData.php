@@ -26,6 +26,7 @@ final class BaseData
         'editor' => ['Wissensredaktion', 'Pflegt Wissenssammlungen und Assistenten für die Organisation.', 'editor'],
         'staff' => ['Mitarbeitende', 'Alle Mitarbeitenden der Schule.', 'staff'],
         'privacy' => ['Datenschutz', 'Schränkt die Bearbeitung einzelner Konten ein. Das Aufheben braucht zwei Personen mit dieser Rolle.', 'privacy'],
+        'president' => ['Schulpräsidium', 'Bestätigt das Aufheben einer Einschränkung, wenn eine zweite Person mit der Rolle «Datenschutz» fehlt.', 'president'],
         'learner' => ['Lernende', 'Vorbereitet, aber noch nicht zuweisbar: nur Chat mit freigegebenen Assistenten.', 'reader'],
     ];
 

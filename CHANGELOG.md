@@ -21,6 +21,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 - **Meine Daten:** eigenes Konto, Unterhaltungen, Anhänge, Assistenten und Wissen als ZIP herunterladen (#16).
 - **Einschränkung der Bearbeitung:** Die neue Rolle «Datenschutz» schränkt ein Konto sofort ein. Lesen und Herunterladen
   bleiben möglich, alles andere wird abgewiesen. Das Aufheben bestätigt eine zweite Person mit dieser Rolle (#16).
+  Fehlt sie, bestätigt das Schulpräsidium. Fällige Überprüfungen und offene Anträge stehen auf der Startseite (#29).
 - **Nutzungslimit** pro Person oder Gruppe in einem gleitenden Zeitfenster, mit Grund und Zeitpunkt, ab dem es
   weitergeht. Die Verwaltung sieht keinen Verbrauch (#26).
 - **Werkzeuge** über das Model Context Protocol und Websuche (nur bei Stufe «öffentlich»).

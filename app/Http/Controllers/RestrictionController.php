@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Access\AccountRestrictions;
 use App\Models\User;
+use App\Support\StepUpCheck;
 use EduKSX\Core\Access\ProcessingRestrictions;
 use EduKSX\Core\Auth\StepUp;
 use Illuminate\Http\RedirectResponse;
@@ -29,17 +30,16 @@ class RestrictionController extends Controller
                 'may_confirm' => $r->lift_requested_by_id !== null && $r->lift_requested_by_id !== $me->id && $r->record_id !== $me->id,
             ])->all(),
             'users' => User::query()->whereKeyNot($me->id)->whereKeyNot($rows->pluck('record_id')->all())->orderBy('name')->get(['id', 'name', 'email'])->map(fn (User $u): array => ['id' => $u->id, 'name' => "{$u->name} ({$u->email})"])->all(),
-            // Wer die Rolle hat, sehen alle mit dieser Rolle: So fällt ein neues Konto auf
-            'holders' => User::query()->whereHas('role.permissions', fn ($q) => $q->where('permission', AccountRestrictions::ABILITY))->orderBy('name')->get()->map(fn (User $u): array => [
-                'id' => $u->id, 'name' => $u->name, 'email' => $u->email, 'since' => $u->created_at?->toIso8601ZuluString(), 'waits_until' => AccountRestrictions::waitsUntil($u)?->toIso8601ZuluString(),
-            ])->all(),
+            // Wer die Rollen hat, sehen alle mit der Rolle «Datenschutz»: So fällt ein neues Konto auf
+            'holders' => self::people(AccountRestrictions::ABILITY),
+            'authorities' => self::people(AccountRestrictions::CONFIRM_ABILITY),
             'fresh' => StepUp::isFresh($request),
         ]);
     }
 
     public function store(Request $request): RedirectResponse
     {
-        $this->assertFresh($request);
+        StepUpCheck::assertFresh($request);
         $data = $request->validate([
             'user_id' => ['required', 'uuid'],
             'case_ref' => ['required', 'string', 'regex:'.ProcessingRestrictions::CASE_PATTERN],
@@ -52,7 +52,7 @@ class RestrictionController extends Controller
 
     public function review(Request $request, string $restriction): RedirectResponse
     {
-        $this->assertFresh($request);
+        StepUpCheck::assertFresh($request);
         $data = $request->validate(self::reviewRule(), [], ['review_on' => 'Überprüfung']);
         AccountRestrictions::review($restriction, $this->user($request), $data['review_on']);
 
@@ -61,11 +61,11 @@ class RestrictionController extends Controller
 
     public function lift(Request $request, string $restriction): RedirectResponse
     {
-        $this->assertFresh($request);
+        StepUpCheck::assertFresh($request);
         $step = $request->validate(['step' => ['required', Rule::in(['request', 'confirm', 'reject'])]])['step'];
         $me = $this->user($request);
         [$run, $message] = match ($step) {
-            'request' => [AccountRestrictions::requestLift(...), 'Die Aufhebung ist beantragt. Eine zweite Person mit der Rolle «Datenschutz» bestätigt sie innert 30 Tagen.'],
+            'request' => [AccountRestrictions::requestLift(...), 'Die Aufhebung ist beantragt. Eine zweite Person mit der Rolle «Datenschutz» bestätigt sie innert 30 Tagen. Gibt es keine, bestätigt das Schulpräsidium.'],
             'confirm' => [AccountRestrictions::confirmLift(...), 'Die Einschränkung ist aufgehoben.'],
             default => [AccountRestrictions::rejectLift(...), 'Der Antrag ist abgelehnt. Die Einschränkung bleibt bestehen.'],
         };
@@ -74,17 +74,17 @@ class RestrictionController extends Controller
         return back()->with('status', $message);
     }
 
+    /** @return list<array<string, string|null>> */
+    private static function people(string $ability): array
+    {
+        return array_values(AccountRestrictions::holders($ability)->with('role.permissions')->orderBy('name')->get()->map(fn (User $u): array => [
+            'id' => $u->id, 'name' => $u->name, 'email' => $u->email, 'since' => $u->created_at?->toIso8601ZuluString(), 'waits_until' => AccountRestrictions::waitsUntil($u)?->toIso8601ZuluString(),
+        ])->all());
+    }
+
     /** @return array<string, list<string>> */
     private static function reviewRule(): array
     {
         return ['review_on' => ['required', 'date_format:Y-m-d', 'after:today', 'before_or_equal:'.now()->addYear()->toDateString()]];
-    }
-
-    /** Jeder Schritt braucht einen frischen zweiten Faktor (E84 b). */
-    private function assertFresh(Request $request): void
-    {
-        if (! StepUp::isFresh($request)) {
-            throw ValidationException::withMessages(['session' => 'Melden Sie sich dafür neu mit dem zweiten Faktor an (höchstens 10 Minuten her).']);
-        }
     }
 }

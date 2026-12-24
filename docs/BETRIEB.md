@@ -64,7 +64,8 @@ Aktivieren lässt sich ein externer Betriebsort erst mit abgeschlossenem Vertrag
 Erstes Konto der Administration: `php artisan ai:erster-admin name@schule.example`. Der Link gilt 72 Stunden und einmal.
 
 **Rolle «Datenschutz»:** Zwei Personen die Rolle geben, bevor eine Einschränkung nötig wird. Neue Konten mit dieser Rolle
-können Konten sofort einschränken, aber erst nach 7 Tagen aufheben. Ohne zweite Person bleibt eine Einschränkung bestehen.
+können Konten sofort einschränken, aber erst nach 7 Tagen aufheben. Fehlt die zweite Person, bestätigt die Rolle «Schulpräsidium». Auch sie früh vergeben: Ein neues Konto wartet
+30 Tage, und nach jeder Änderung an der Rolle «Datenschutz» ist dieser Weg 30 Tage gesperrt.
 
 ## 5. Offen vor dem Echtbetrieb
 

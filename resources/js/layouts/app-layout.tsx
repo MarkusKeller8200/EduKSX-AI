@@ -3,6 +3,7 @@ import {
     Alert,
     BrandWordmark,
     Breadcrumbs,
+    Button,
     cn,
     EduksxIcon,
     SidebarLayout,
@@ -23,6 +24,7 @@ import InertiaLinks from '@/components/inertia-links';
 import { usePageTitle } from '@/hooks/use-page-title';
 import { stageLabel } from '@/lib/app-stage';
 import { FOCUS_RING } from '@/lib/focus';
+import { count } from '@/lib/labels';
 import { currentLink, navigation } from '@/lib/nav';
 import { pageWidthClass } from '@/lib/page-width';
 import type { SharedProps } from '@/types/shared';
@@ -30,7 +32,8 @@ import type { SharedProps } from '@/types/shared';
 /** Rahmen aller Seiten mit Seitenleiste; ohne Anmeldung nur mit den öffentlichen Seiten. */
 export default function AppLayout({ children }: { children: ReactNode }) {
     const page = usePage<SharedProps>();
-    const { auth, demo, flash, footer, organization } = page.props;
+    const { auth, demo, flash, footer, organization, restrictionNotice } =
+        page.props;
     const [view, setView] = useViewWidth();
     const [align] = useViewAlign();
     const groups = useMemo(() => navigation(auth?.can), [auth?.can]);
@@ -129,6 +132,9 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                                 Daten eingeben.
                             </Alert>
                         ) : null}
+                        {restrictionNotice && page.component === 'chat' ? (
+                            <RestrictionNotice {...restrictionNotice} />
+                        ) : null}
                         {flash.status ? (
                             <Alert variant="success" announce>
                                 {flash.status}
@@ -145,6 +151,40 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                 </div>
             </SidebarLayout>
         </>
+    );
+}
+
+/** Fällige Überprüfungen und offene Anträge (#29): nur Zahlen, nie ein Name. */
+function RestrictionNotice({
+    reviews,
+    requests,
+    href,
+}: NonNullable<SharedProps['restrictionNotice']>) {
+    const parts = [
+        reviews > 0
+            ? `${count(reviews, 'Überprüfung ist', 'Überprüfungen sind')} fällig.`
+            : null,
+        requests > 0
+            ? `${count(requests, 'Antrag wartet', 'Anträge warten')} auf Ihre Bestätigung.`
+            : null,
+    ];
+
+    return (
+        <Alert
+            variant="warning"
+            title="Eingeschränkte Konten"
+            action={
+                <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => router.visit(href)}
+                >
+                    Ansehen
+                </Button>
+            }
+        >
+            {parts.filter(Boolean).join(' ')}
+        </Alert>
     );
 }
 

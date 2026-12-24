@@ -32,13 +32,18 @@ type Restriction = {
     lift_requested: boolean;
     may_confirm: boolean;
 };
+type Person = Option & {
+    email: string;
+    since: string | null;
+    waits_until: string | null;
+};
 type Step = 'request' | 'confirm' | 'reject';
 
 const QUESTION: Record<Step, { title: string; text: string; action: string }> =
     {
         request: {
             title: 'Aufhebung beantragen für',
-            text: 'Die Einschränkung gilt weiter, bis eine zweite Person mit der Rolle «Datenschutz» bestätigt. Nach 30 Tagen verfällt der Antrag.',
+            text: 'Die Einschränkung gilt weiter, bis eine zweite Person mit der Rolle «Datenschutz» bestätigt. Gibt es keine, bestätigt das Schulpräsidium. Nach 30 Tagen verfällt der Antrag.',
             action: 'Beantragen',
         },
         confirm: {
@@ -57,15 +62,13 @@ export default function Restrictions({
     restrictions,
     users,
     holders,
+    authorities,
     fresh,
 }: {
     restrictions: Restriction[];
     users: Option[];
-    holders: (Option & {
-        email: string;
-        since: string | null;
-        waits_until: string | null;
-    })[];
+    holders: Person[];
+    authorities: Person[];
     fresh: boolean;
 }) {
     const { errors } = usePage<SharedProps>().props;
@@ -208,25 +211,19 @@ export default function Restrictions({
                 </Table>
             )}
             <Card>
-                <CardHeader title="Personen mit der Rolle «Datenschutz»" />
-                <CardContent className="flex flex-col gap-2 text-sm">
-                    <ul className="list-disc pl-5">
-                        {holders.map((person) => (
-                            <li key={person.id}>
-                                {person.name} ({person.email})
-                                {person.since
-                                    ? `, Konto seit ${formatDateTime(person.since)}`
-                                    : ''}
-                                {person.waits_until
-                                    ? `, neu: kann ab ${formatDateTime(person.waits_until)} aufheben`
-                                    : ''}
-                            </li>
-                        ))}
-                    </ul>
+                <CardHeader title="Wer aufheben kann" />
+                <CardContent className="flex flex-col gap-3 text-sm">
+                    <People title="Rolle «Datenschutz»" people={holders} />
+                    <People
+                        title="Rolle «Schulpräsidium»"
+                        people={authorities}
+                    />
                     <p className="text-muted-foreground">
-                        Zum Aufheben braucht es zwei dieser Personen. Steht hier
-                        jemand, den Sie nicht erwarten, fragen Sie bei der
-                        Schulleitung nach.
+                        Zum Aufheben braucht es zwei Personen mit der Rolle
+                        «Datenschutz». Fehlt die zweite, bestätigt das
+                        Schulpräsidium, aber erst 30 Tage nach der letzten
+                        Änderung an dieser Rolle. Steht hier jemand, den Sie
+                        nicht erwarten, fragen Sie bei der Schulleitung nach.
                     </p>
                 </CardContent>
             </Card>
@@ -260,6 +257,31 @@ export default function Restrictions({
                 />
             ) : null}
         </Page>
+    );
+}
+
+function People({ title, people }: { title: string; people: Person[] }) {
+    return (
+        <div>
+            <h3 className="font-medium">{title}</h3>
+            {people.length === 0 ? (
+                <p>Niemand</p>
+            ) : (
+                <ul className="list-disc pl-5">
+                    {people.map((person) => (
+                        <li key={person.id}>
+                            {person.name} ({person.email})
+                            {person.since
+                                ? `, Konto seit ${formatDateTime(person.since)}`
+                                : ''}
+                            {person.waits_until
+                                ? `, neu: kann ab ${formatDateTime(person.waits_until)} aufheben`
+                                : ''}
+                        </li>
+                    ))}
+                </ul>
+            )}
+        </div>
     );
 }
 

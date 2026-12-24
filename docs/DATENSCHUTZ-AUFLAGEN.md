@@ -19,11 +19,12 @@ Geprüft hat jeweils der `privacy-reviewer` in eigenem Kontext, nicht die Stelle
 | ------- | ----- | ---------------------------- | ------ | -------- |
 | P1 | 2026-12-24 | Umsetzung #16 und #26 | nicht freigeben | 1 bis 6 |
 | P2 | 2026-12-24 | Nachprüfung #16 und #26 | unbedenklich mit Auflagen | 6 bis 9 |
+| P3 | 2026-12-24 | Umsetzung #29 | unbedenklich mit Auflagen | 10 bis 12 |
 
 Urteile: «unbedenklich», «unbedenklich mit Auflagen» oder «nicht freigeben». Ein Urteil über einen Plan gilt nicht für
 die Umsetzung.
 
-**Nicht geprüft:** Verträge, Hosting, Rechtsgrundlagen; die Korrekturen zu den Auflagen 7 bis 9 nach der Nachprüfung
+**Nicht geprüft:** Verträge, Hosting, Rechtsgrundlagen; die Korrekturen zu den Auflagen 7 bis 10 und 12 nach der jeweiligen Prüfung
 
 ## Auflagen
 
@@ -34,9 +35,12 @@ die Umsetzung.
 | 3 | P1 | blockierend | Eingeschränktes Konto bleibt änderbar | `EnsureProcessingAllowed`, `UserController`, `IsShared` | Im Test |
 | 4 | P1 | blockierend | Export bleibt im Klartext auf dem Server | `DataExport`, eigener Ordner, stündliches Aufräumen | Im Test |
 | 5 | P1 | blockierend | Eigene Daten fehlen im Export | `DataExport`, `LIESMICH.txt` | Im Test |
-| 6 | P1 | vor dem Echtbetrieb | Kein Weg ohne zweite Person, fällige Überprüfung wird nicht gemeldet | #29 | Offen |
+| 6 | P1 | vor dem Echtbetrieb | Kein Weg ohne zweite Person, fällige Überprüfung wird nicht gemeldet | #29, `LiftController`, Hinweis auf der Startseite | Im Test |
 | 7 | P2 | vor dem Echtbetrieb | Neues Konto schränkt Administration oder Rolle «Datenschutz» ein | `AccountRestrictions`, Wartefrist auch dafür | Im Test |
 | 8 | P2 | Hinweis | Umbenennen und neue E-Mail eines Kontos stehen nicht im Protokoll | Liste der Rolle zeigt E-Mail und Alter des Kontos | In Arbeit |
 | 9 | P2 | Hinweis | Mit mehreren eigenen Konten in einer Gruppe lässt sich der Verbrauch einer Person eingrenzen | Restrisiko; gesperrte Konten zählen nicht mit | Offen |
+| 10 | P3 | vor dem Echtbetrieb | Protokoll liess ableiten, dass eine Person mit der Rolle «Datenschutz» eingeschränkt wurde | Eintrag `account.privacy_withdrawn` ohne Konto | Im Test |
+| 11 | P3 | vor dem Echtbetrieb | Ein Konto mit der Rolle «Datenschutz», das niemand benutzt, zählt als zweite Person und blockiert das Schulpräsidium | Restrisiko; die Liste der Rolle zeigt jedes Konto | Offen |
+| 12 | P3 | Hinweis | Alter Antrag oder Antrag ohne Rolle liess sich bestätigen, wenn der tägliche Lauf ausfällt | `AccountRestrictions::authorityBlock` prüft beides | Im Test |
 
 Schwere: blockierend (vor dem Merge), vor dem Echtbetrieb, Hinweis. Nummern werden nicht neu vergeben.

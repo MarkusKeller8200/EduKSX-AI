@@ -113,6 +113,7 @@ final class DemoData
             'daniel' => ['Daniel Demo', 'staff', ['Lehrpersonen']],
             'eva' => ['Eva Erfunden', 'privacy', ['Schulverwaltung']],
             'fabio' => ['Fabio Fiktiv', 'privacy', ['Schulverwaltung']],
+            'gina' => ['Gina Muster', 'president', []],
         ] as $key => [$name, $role, $members]) {
             $user = User::query()->forceCreate([
                 'name' => $name, 'email' => str_replace(' ', '.', mb_strtolower($name)).'@schule-muster.example', 'is_demo' => true,

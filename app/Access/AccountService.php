@@ -36,6 +36,7 @@ final class AccountService
         DB::transaction(function () use ($user, $blocked): void {
             if ($blocked) {
                 self::assertNotLastAdmin($user);
+                AccountRestrictions::noteWithdrawal($user);
             }
             $user->forceFill(['is_blocked' => $blocked])->save();
         });
@@ -48,6 +49,7 @@ final class AccountService
     public static function reset(User $user): void
     {
         DB::transaction(function () use ($user): void {
+            AccountRestrictions::noteWithdrawal($user);
             $user->forceFill(['password' => null, 'two_factor_secret' => null, 'two_factor_recovery_codes' => null, 'two_factor_confirmed_at' => null, 'two_factor_last_step' => null])->save();
             Passkeys::forgetAccount($user->id);
             DB::table('sessions')->where('user_id', $user->id)->delete();
@@ -62,6 +64,7 @@ final class AccountService
         $files = MessageAttachment::query()->where('user_id', $user->id)->whereNull('message_id')->get();
         DB::transaction(function () use ($user, $heir): void {
             self::assertNotLastAdmin($user);
+            AccountRestrictions::noteWithdrawal($user);
             Assistant::query()->where('owner_id', $user->id)->where('sharing_scope', '!=', 'private')->get()->each(fn (Assistant $a) => $a->forceFill(['owner_id' => $heir->id])->save());
             KnowledgeCollection::query()->where('owner_id', $user->id)->where('sharing_scope', '!=', 'private')->get()->each(fn (KnowledgeCollection $c) => $c->forceFill(['owner_id' => $heir->id])->save());
             Assistant::query()->where('owner_id', $user->id)->get()->each(fn (Assistant $a) => $a->delete());

@@ -48,9 +48,9 @@ class Role extends Model
         return $this->hasMany(User::class);
     }
 
-    /** @return list<string> Rechte der Rolle; die Administration hat immer alle ausser «Bearbeitung einschränken» (E84 f) */
+    /** @return list<string> Rechte der Rolle; die Administration hat immer alle ausser Einschränken und Aufheben (E84 f, h) */
     public function abilities(): array
     {
-        return $this->role_key === self::ADMIN ? array_values(array_diff(array_keys(Abilities::all()), [AccountRestrictions::ABILITY])) : array_values($this->permissions->pluck('permission')->all());
+        return $this->role_key === self::ADMIN ? array_values(array_diff(array_keys(Abilities::all()), [AccountRestrictions::ABILITY, AccountRestrictions::CONFIRM_ABILITY])) : array_values($this->permissions->pluck('permission')->all());
     }
 }
