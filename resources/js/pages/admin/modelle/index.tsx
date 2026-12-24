@@ -35,6 +35,7 @@ type Model = {
     context: number | null;
     purpose: string;
     enabled: boolean;
+    groups: string[] | null;
     capabilities: string[];
     endpoints: { name: string; active: boolean }[];
 };
@@ -66,6 +67,7 @@ export default function Models({
                         <TableHead>Zweck und Fähigkeiten</TableHead>
                         <TableHead>Lizenz und Grösse</TableHead>
                         <TableHead>Betriebsorte</TableHead>
+                        <TableHead>Zugang</TableHead>
                         <TableHead>Eingeschaltet</TableHead>
                     </TableRow>
                 </TableHeader>
@@ -120,6 +122,13 @@ export default function Models({
                                                   `${e.name}${e.active ? '' : ' (nicht aktiv)'}`,
                                           )
                                           .join(', ')}
+                            </TableCell>
+                            <TableCell>
+                                {model.groups === null
+                                    ? 'Alle'
+                                    : model.groups.length > 0
+                                      ? `Nur ${model.groups.join(', ')}`
+                                      : 'Niemand, die Gruppen sind gelöscht'}
                             </TableCell>
                             <TableCell>
                                 <Switch

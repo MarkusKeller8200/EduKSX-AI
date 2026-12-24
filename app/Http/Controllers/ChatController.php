@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Chat\ConversationData;
 use App\Chat\MessageData;
-use App\Enums\ProtectionLevel;
+use App\Enums\ModelPurpose;
 use App\Gateway\Gateway;
 use App\Knowledge\TextExtractor;
 use App\Models\AiSetting;
@@ -40,7 +40,8 @@ class ChatController extends Controller
                 'starters' => $assistant->starters, 'protection_level' => $assistant->protection_level->value, 'model_id' => $assistant->model_id, 'web_search' => $assistant->web_search,
             ] : null,
             'models' => $gateway->choices($user),
-            'defaultModels' => array_reduce(ProtectionLevel::cases(), fn (array $all, ProtectionLevel $l): array => $all + [$l->value => $gateway->modelFor(null, $l)?->id], []),
+            'picks' => $gateway->picks($user),
+            'purposes' => ModelPurpose::labels(),
             'collections' => KnowledgeCollection::query()->visibleTo($user)->orderBy('name')->get()
                 ->map(fn (KnowledgeCollection $c): array => ['id' => $c->id, 'name' => $c->name, 'protection_level' => $c->protection_level->value])->all(),
             'defaultLevel' => $settings->default_protection_level->value,

@@ -13,7 +13,7 @@ danach wird er geschlossen.
 
 - `main` enthält die erste Fassung (Pull Request #3, gemergt 2026-12-24).
 - Kein Release. Das erste nur auf ausdrückliche Freigabe.
-- Prüfen: `composer ci:check` (92 Tests). Die Pflichtprüfung heisst `ci`; `abbild` baut und startet das Docker-Image.
+- Prüfen: `composer ci:check` (103 Tests). Die Pflichtprüfung heisst `ci`; `abbild` baut und startet das Docker-Image.
 
 **Offene Punkte**
 
@@ -25,8 +25,9 @@ danach wird er geschlossen.
 | Repository-Einstellungen (Ruleset, Umgebungen, Actions) mit dem Workflow «Einstellungen anwenden» gesetzt | Erledigt |
 | Werte für die Auslieferung in `blueprint.toml` (`APP_URL`, `DEPLOY_*`) und Secrets der Umgebung `produktion` eintragen, sobald ein Server feststeht | Offen |
 | Datenschutz-Folgenabschätzung bzw. Vorabkontrolle (#2), Entwurf liegt vor | In Arbeit |
+| Modelle pro Gruppe (#23), «Auto» und Zwecke (#24), eigene Favoriten (#25): Vorschläge aus den Issues übernommen, noch zu bestätigen | Im Test |
 | Skript: Port merken (#9) | Offen |
-| Übrige Punkte (#11 bis #19, #23 bis #26): KONZEPT-AI, Abschnitt 8 | Offen |
+| Übrige Punkte (#11 bis #19, #26): KONZEPT-AI, Abschnitt 8 | Offen |
 
 **Abgelegte Dateien aus Chats:** keine
 
@@ -50,6 +51,13 @@ danach wird er geschlossen.
 
 Neueste oben. Je Sitzung: Datum und Zeit, Thema, umgesetzte Issues, Entscheide (mit Datum), Offenes. Ältere Sitzungen
 gelegentlich gekürzt nach `PROJEKTSTAND-ARCHIV.md` verschieben.
+
+### Sitzung 2026-12-24 – Modellwahl
+
+- Auftrag im Chat: offene Punkte aus dem Konzept weiterführen. Umgesetzt: #23, #24 und #25 mit den Vorschlägen aus den
+  Issues. Die Bestätigung dieser Vorschläge durch Projektverantwortliche:r steht aus.
+- Als Nächstes ohne fremde Hilfe machbar: #9, #16 und #26. Eine Klärung brauchen #2, #13, #15, #17, #18 und #19, eine
+  echte Umgebung #11 und #12.
 
 ### Sitzung 2026-12-24 – Vergleich mit Mammouth AI
 

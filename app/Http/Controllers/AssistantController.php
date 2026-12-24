@@ -6,6 +6,7 @@ use App\Enums\ProtectionLevel;
 use App\Gateway\Gateway;
 use App\Models\Assistant;
 use App\Models\KnowledgeCollection;
+use App\Models\LanguageModel;
 use App\Models\User;
 use App\Models\UserGroup;
 use App\Support\Links;
@@ -26,16 +27,17 @@ class AssistantController extends Controller
 {
     private const FORMAT = 'eduksx-ai-assistant/1';
 
-    public function index(Request $request): Response
+    public function index(Request $request, Gateway $gateway): Response
     {
         $user = $this->user($request);
         $favorites = DB::table('favorites')->where('user_id', $user->id)->pluck('assistant_id')->all();
 
         return Inertia::render('assistenten/index', [
-            'assistants' => Assistant::query()->with('owner')->visibleTo($user)->orderBy('name')->get()->map(fn (Assistant $a): array => [
+            'assistants' => Assistant::query()->with(['owner', 'model.groups'])->visibleTo($user)->orderBy('name')->get()->map(fn (Assistant $a): array => [
                 'id' => $a->id, 'name' => $a->name, 'symbol' => $a->symbol, 'description' => $a->description, 'protection_level' => $a->protection_level->value,
                 'sharing_scope' => $a->sharing_scope, 'owner' => $a->owner->name, 'mine' => $a->owner_id === $user->id,
                 'favorite' => in_array($a->id, $favorites, true), 'editable' => $a->isEditableBy($user) && $user->can('assistants.write'),
+                'locked' => $a->model !== null && ! $gateway->permits($user, $a->model) ? "Verwendet das Modell «{$a->model->name}». ".Gateway::NOT_PERMITTED : null,
             ])->all(),
         ]);
     }
@@ -90,7 +92,7 @@ class AssistantController extends Controller
         ], 200, ['Content-Disposition' => 'attachment; filename="assistent.json"'], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
     }
 
-    public function import(Request $request): RedirectResponse
+    public function import(Request $request, Gateway $gateway): RedirectResponse
     {
         Gate::authorize('assistants.write');
         $request->validate(['file' => ['required', 'file', 'max:64']]);
@@ -105,11 +107,13 @@ class AssistantController extends Controller
         $values = $validator->validated();
         $level = ProtectionLevel::from($values['protection_level']);
         $this->assertConfidential($request, $level);
+        $user = $this->user($request);
+        $model = is_string($data['model'] ?? null) ? LanguageModel::query()->where('purpose', 'chat')->where('model_identifier', $data['model'])->first() : null;
         $assistant = Assistant::query()->create([
-            'owner_id' => $this->user($request)->id, 'name' => $values['name'], 'symbol' => $values['symbol'] ?? null, 'description' => $values['description'] ?? null,
+            'owner_id' => $user->id, 'name' => $values['name'], 'symbol' => $values['symbol'] ?? null, 'description' => $values['description'] ?? null,
             'instructions' => $values['instructions'] ?? null, 'protection_level' => $level, 'web_search' => ($values['web_search'] ?? false) && $level === ProtectionLevel::Public,
             'starters' => array_values(array_filter($values['starters'] ?? [])), 'sharing_scope' => 'private',
-            'model_id' => is_string($data['model'] ?? null) ? DB::table('models')->where('organization_id', Organization::id())->where('model_identifier', $data['model'])->value('id') : null,
+            'model_id' => $model !== null && $gateway->permits($user, $model) ? $model->id : null,
         ]);
 
         return redirect("/assistenten/{$assistant->id}/bearbeiten")->with('status', 'Der Assistent ist importiert und nur für Sie sichtbar. Bitte prüfen Sie die Anweisungen.');
@@ -175,6 +179,10 @@ class AssistantController extends Controller
             if (! $covered) {
                 throw ValidationException::withMessages(['collection_ids' => "Die Sammlung «{$collection->name}» ist nicht für alle freigegeben, die den Assistenten sehen. Geben Sie zuerst die Sammlung frei."]);
             }
+        }
+        $model = isset($data['model_id']) ? app(Gateway::class)->chatModel($data['model_id']) : null;
+        if ($model !== null && $model->id !== $assistant->model_id && ! app(Gateway::class)->permits($user, $model)) {
+            throw ValidationException::withMessages(['model_id' => "Das Modell «{$model->name}» ist nur für bestimmte Gruppen freigegeben."]);
         }
         DB::transaction(function () use ($assistant, $data, $level, $collections, $groups): void {
             $assistant->fill([

@@ -5,13 +5,14 @@ namespace App\Http\Controllers\Api;
 use App\Chat\ChatService;
 use App\Chat\ConversationData;
 use App\Chat\MessageData;
+use App\Enums\ModelPurpose;
 use App\Enums\ProtectionLevel;
+use App\Gateway\Gateway;
 use App\Http\Controllers\Controller;
 use App\Models\AiSetting;
 use App\Models\Assistant;
 use App\Models\Conversation;
 use App\Models\KnowledgeCollection;
-use App\Models\LanguageModel;
 use App\Models\Message;
 use App\Support\Links;
 use EduKSX\Core\Http\CursorPagination;
@@ -41,7 +42,7 @@ class ConversationController extends Controller
             ->withHeaders(ETag::privateHeaders());
     }
 
-    public function store(Request $request, ChatService $chat): JsonResponse
+    public function store(Request $request, ChatService $chat, Gateway $gateway): JsonResponse
     {
         Gate::authorize('conversations.write');
         $user = $this->user($request);
@@ -49,6 +50,7 @@ class ConversationController extends Controller
             'title' => ['nullable', 'string', 'max:150'],
             'protection_level' => ['nullable', Rule::enum(ProtectionLevel::class)],
             'model_id' => ['nullable', 'uuid'],
+            'model_purpose' => ['nullable', Rule::enum(ModelPurpose::class), 'prohibits:model_id'],
             'assistant_id' => ['nullable', 'uuid'],
             'collection_ids' => ['array', 'max:10'],
             'collection_ids.*' => ['uuid'],
@@ -58,6 +60,10 @@ class ConversationController extends Controller
         if (isset($data['assistant_id']) && $assistant === null) {
             throw new ProblemException(422, 'assistant_unavailable', 'Dieser Assistent ist nicht verfügbar.');
         }
+        $assistantModel = $assistant?->model_id !== null ? $gateway->chatModel($assistant->model_id) : null;
+        if ($assistantModel !== null && ! $gateway->permits($user, $assistantModel)) {
+            throw new ProblemException(422, 'model_not_permitted', "Der Assistent verwendet das Modell «{$assistantModel->name}». Es ist nur für bestimmte Gruppen freigegeben.");
+        }
         $level = isset($data['protection_level']) ? ProtectionLevel::from($data['protection_level']) : self::defaultLevel($assistant);
         $conversation = DB::transaction(function () use ($request, $user, $data, $assistant, $level, $chat): Conversation {
             $conversation = new Conversation([
@@ -66,6 +72,7 @@ class ConversationController extends Controller
                 'web_search' => $level === ProtectionLevel::Public && ($data['web_search'] ?? $assistant->web_search ?? false) && $user->can('web_search.use'),
             ]);
             $conversation->model_id = $this->modelId($request, $data['model_id'] ?? null);
+            $conversation->model_purpose = self::purpose($data['model_purpose'] ?? null);
             $conversation->save();
             Links::sync($conversation->collections(), $this->collectionIds($request, $data['collection_ids'] ?? []));
             $chat->assertLevel($user, $conversation->refresh());
@@ -92,6 +99,7 @@ class ConversationController extends Controller
             'is_pinned' => ['sometimes', 'boolean'],
             'protection_level' => ['sometimes', Rule::enum(ProtectionLevel::class)],
             'model_id' => ['sometimes', 'nullable', 'uuid'],
+            'model_purpose' => ['sometimes', 'nullable', Rule::enum(ModelPurpose::class), 'prohibits:model_id'],
             'collection_ids' => ['sometimes', 'array', 'max:10'],
             'collection_ids.*' => ['uuid'],
             'web_search' => ['sometimes', 'boolean'],
@@ -114,6 +122,11 @@ class ConversationController extends Controller
             }
             if (array_key_exists('model_id', $data)) {
                 $conversation->model_id = $this->modelId($request, $data['model_id']);
+                $conversation->model_purpose = null;
+            }
+            if (array_key_exists('model_purpose', $data)) {
+                $conversation->model_purpose = self::purpose($data['model_purpose']);
+                $conversation->model_id = $conversation->model_purpose !== null ? null : $conversation->model_id;
             }
             if (isset($data['web_search'])) {
                 if ($data['web_search'] && $conversation->protection_level !== ProtectionLevel::Public) {
@@ -190,14 +203,29 @@ class ConversationController extends Controller
         return $assistant->protection_level ?? $default;
     }
 
+    private static function purpose(?string $value): ?ModelPurpose
+    {
+        if ($value === null) {
+            return null;
+        }
+        Gate::authorize('models.choose');
+
+        return ModelPurpose::from($value);
+    }
+
     private function modelId(Request $request, ?string $id): ?string
     {
         if ($id === null) {
             return null;
         }
         Gate::authorize('models.choose');
-        if (! LanguageModel::query()->whereKey($id)->where('purpose', 'chat')->where('is_enabled', true)->exists()) {
+        $gateway = app(Gateway::class);
+        $model = $gateway->chatModel($id);
+        if ($model === null || ! $model->is_enabled) {
             throw new ProblemException(422, 'model_unavailable', 'Dieses Modell ist nicht verfügbar.');
+        }
+        if (! $gateway->permits($this->user($request), $model)) {
+            throw new ProblemException(422, 'model_not_permitted', "Das Modell «{$model->name}» ist nur für bestimmte Gruppen freigegeben.");
         }
 
         return $id;

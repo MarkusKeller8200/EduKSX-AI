@@ -105,6 +105,9 @@ export function sitemap(can: Can | undefined): SitemapGroup[] {
         {
             label: 'Weitere Seiten',
             items: [
+                ...(can?.['models.choose']
+                    ? [{ path: '/konto/modelle', label: 'Meine Modelle' }]
+                    : []),
                 can
                     ? { path: '/konto/sicherheit', label: 'Eigene Anmeldung' }
                     : { path: '/anmelden', label: 'Anmelden' },

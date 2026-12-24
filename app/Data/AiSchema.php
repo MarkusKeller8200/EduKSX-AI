@@ -2,6 +2,7 @@
 
 namespace App\Data;
 
+use App\Enums\ModelPurpose;
 use App\Enums\ProtectionLevel;
 use EduKSX\Core\Data\DataClass;
 use EduKSX\Core\Database\TableKind;
@@ -119,6 +120,11 @@ final class AiSchema
                 'purpose' => [self::I, 'Zweck', 'Einsatz', ['chat' => 'Chat', 'embedding' => 'Suchindex', 'transcription' => 'Sprache zu Text']],
                 'description' => [self::I, 'Beschreibung'],
                 'is_enabled' => [self::I, 'Freigeschaltet'],
+                'access_scope' => [self::I, 'Zugang', 'wer das Modell verwenden darf, zusätzlich zur Schutzstufe', ['organization' => 'ganze Organisation', 'groups' => 'nur ausgewählte Gruppen']],
+            ]],
+            'model_groups' => ['kind' => TableKind::Link, 'table' => ['Zugang einer Gruppe zu einem Modell', 'Organisation', 'Verwaltung › Modelle; ohne Gruppe bleibt ein beschränktes Modell gesperrt'], 'columns' => [
+                'model_id' => [self::I, 'Modell'],
+                'user_group_id' => [self::I, 'Gruppe'],
             ]],
             'model_capabilities' => ['kind' => TableKind::Helper, 'table' => ['Fähigkeit eines Modells', 'Organisation', 'steuert Bildanhänge und Werkzeuge'], 'columns' => [
                 'model_id' => [self::I, 'Modell'],
@@ -194,10 +200,17 @@ final class AiSchema
                 'user_id' => [self::P, 'Person'],
                 'assistant_id' => [self::I, 'Assistent'],
             ]],
+            'model_preferences' => ['kind' => TableKind::Link, 'table' => ['Eigene Wahl eines Modells', 'persönlich', 'Seite «Meine Modelle»: Favoriten und eigenes Standardmodell'], 'columns' => [
+                'user_id' => [self::P, 'Person'],
+                'model_id' => [self::I, 'Modell'],
+                'favorite_position' => [self::I, 'Platz unter den Favoriten', 'leer = kein Favorit'],
+                'is_default' => [self::I, 'Eigenes Standardmodell', 'höchstens eines je Person'],
+            ]],
             'conversations' => ['kind' => TableKind::Personal, 'table' => ['Unterhaltung', 'persönlich', 'Seite «Chat»; nach der Aufbewahrungsfrist gelöscht, angeheftete ausgenommen'], 'columns' => [
                 'user_id' => [self::P, 'Person'],
                 'title' => [self::S, 'Titel', 'verschlüsselt'],
-                'model_id' => [self::I, 'Modell'],
+                'model_id' => [self::I, 'Modell', 'leer = nach Zweck oder «Auto»'],
+                'model_purpose' => [self::I, 'Zweck', 'Wahl nach Zweck statt nach Modell; leer = «Auto»', ModelPurpose::labels()],
                 'assistant_id' => [self::I, 'Assistent'],
                 'protection_level' => $level,
                 'web_search' => [self::I, 'Websuche', 'nur bei «öffentlich»'],
@@ -252,7 +265,7 @@ final class AiSchema
                 'input_tokens' => [self::I, 'Tokens Eingabe'],
                 'output_tokens' => [self::I, 'Tokens Antwort'],
                 'duration_ms' => [self::I, 'Dauer (ms)'],
-                'outcome' => [self::I, 'Ergebnis', 'Ausgang', ['ok' => 'beantwortet', 'stopped' => 'abgebrochen', 'error' => 'Fehler', 'blocked' => 'abgewiesen, kein zulässiger Betriebsort']],
+                'outcome' => [self::I, 'Ergebnis', 'Ausgang', ['ok' => 'beantwortet', 'stopped' => 'abgebrochen', 'error' => 'Fehler', 'blocked' => 'abgewiesen, Modell oder Betriebsort nicht zulässig']],
                 'personal_data_hint' => [self::I, 'Hinweis Personendaten', 'Prüfung hat angeschlagen'],
             ]],
         ];
@@ -299,7 +312,7 @@ final class AiSchema
                 'subjects' => 'Mitarbeitende; Personen, die in Eingaben und Anhängen vorkommen',
                 'recipients' => 'nur die Person selbst; Inhalte zur Berechnung an den freigegebenen Betriebsort',
                 'retention' => 'einstellbar 1 bis 365 Tage ohne Änderung (Vorgabe 90), angeheftete bis zum Löschen durch die Person',
-                'tables' => ['conversations', 'conversation_collections', 'messages', 'message_attachments', 'message_sources', 'favorites'],
+                'tables' => ['conversations', 'conversation_collections', 'messages', 'message_attachments', 'message_sources', 'favorites', 'model_preferences'],
                 'operations' => ['listConversations', 'createConversation', 'getConversation', 'updateConversation', 'deleteConversation', 'listMessages', 'createMessage', 'regenerateMessage', 'rateMessage', 'createAttachment', 'deleteAttachment', 'downloadAttachment', 'addFavorite', 'removeFavorite'],
             ],
             'knowledge' => [
@@ -318,7 +331,7 @@ final class AiSchema
             'operation' => [
                 'purpose' => 'Betrieb und Freigabe von Modellen, Betriebsorten und Werkzeugen', 'basis' => $basis, 'scope' => 'organization',
                 'subjects' => 'Administration (wer geprüft und geändert hat)', 'recipients' => 'Administration', 'retention' => 'solange im Einsatz; Prüfungen der Verbindung 30 Tage',
-                'tables' => ['ai_settings', 'inference_endpoints', 'endpoint_checks', 'models', 'model_capabilities', 'model_deployments', 'default_models', 'tools', 'settings'],
+                'tables' => ['ai_settings', 'inference_endpoints', 'endpoint_checks', 'models', 'model_groups', 'model_capabilities', 'model_deployments', 'default_models', 'tools', 'settings'],
                 'operations' => ['listModels'],
             ],
             'accountability' => [

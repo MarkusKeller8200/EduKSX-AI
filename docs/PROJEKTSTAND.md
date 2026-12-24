@@ -8,6 +8,7 @@
 | Bereich | Stand | Status | Konzept |
 | --- | --- | --- | --- |
 | Chat, Schutzstufen, Gateway | AI-F-01 bis 07, 12, 13; AI-NF-01, 02 | Im Test | [KONZEPT-AI](KONZEPT-AI.md) |
+| Modellwahl | AI-F-24 bis 26: Modelle pro Gruppe, «Auto» und Zwecke, eigene Favoriten | Im Test | KONZEPT-AI |
 | Wissen und Assistenten | AI-F-08 bis 11 | Im Test | KONZEPT-AI |
 | Werkzeuge (MCP) | AI-F-14, nur lesend | Im Test | KONZEPT-AI |
 | Verwaltung | AI-F-15 bis 22 | Im Test | KONZEPT-AI |
@@ -27,4 +28,4 @@ Die offenen Punkte mit Issue und Status stehen in [KONZEPT-AI](KONZEPT-AI.md), A
 - `app/Chat`: Ablauf einer Nachricht, Aufbau der Eingabe, Erkennung möglicher Personendaten.
 - `app/Knowledge`: Text lesen, zerlegen, suchen. `app/Tools`: MCP und Websuche.
 - `app/Data/AiSchema.php`: Beschreibung und Datenklasse jeder Spalte; Tests prüfen, dass nichts fehlt.
-- Prüfen: `composer ci:check` (92 Tests, rund 15 Sekunden, braucht PostgreSQL mit der Datenbank `ai_test`).
+- Prüfen: `composer ci:check` (103 Tests, rund 20 Sekunden, braucht PostgreSQL mit der Datenbank `ai_test`).

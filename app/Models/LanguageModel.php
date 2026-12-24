@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Models\Concerns\IsMainTable;
 use EduKSX\Core\Data\RecordsDataChanges;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
@@ -24,6 +25,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $purpose
  * @property string|null $description
  * @property bool $is_enabled
+ * @property string $access_scope
  */
 class LanguageModel extends Model
 {
@@ -49,6 +51,12 @@ class LanguageModel extends Model
     public function deployments(): HasMany
     {
         return $this->hasMany(ModelDeployment::class, 'model_id')->orderBy('priority')->orderBy('id');
+    }
+
+    /** @return BelongsToMany<UserGroup, $this> Gruppen, die das Modell verwenden dürfen; gilt nur bei `access_scope` «groups» */
+    public function groups(): BelongsToMany
+    {
+        return $this->belongsToMany(UserGroup::class, 'model_groups', 'model_id', 'user_group_id')->withPivot(['organization_id', 'created_at', 'created_by_id']);
     }
 
     public function can(string $capability): bool

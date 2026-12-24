@@ -60,7 +60,9 @@ return new class extends Migration
         $this->chat();
         $this->checks();
         foreach (AiSchema::names() as $table) {
-            StrictSchema::comment($table);
+            if (Schema::hasTable($table)) {   // spätere Migrationen beschreiben ihre Tabellen selbst
+                StrictSchema::comment($table);
+            }
         }
     }
 

@@ -146,6 +146,14 @@ export function TextAreaField({
     );
 }
 
+type SelectOption = { value: string; label: string; disabled?: boolean };
+
+const toOption = (option: SelectOption) => (
+    <option key={option.value} value={option.value} disabled={option.disabled}>
+        {option.label}
+    </option>
+);
+
 export function SelectField({
     id,
     label,
@@ -156,9 +164,11 @@ export function SelectField({
     required,
     disabled,
     options,
+    groups = [],
     empty,
 }: TextProps & {
-    options: { value: string; label: string; disabled?: boolean }[];
+    options: SelectOption[];
+    groups?: { label: string; options: SelectOption[] }[];
     empty?: string;
 }) {
     return (
@@ -176,14 +186,11 @@ export function SelectField({
                 onChange={(event) => onChange(event.target.value)}
             >
                 {empty !== undefined ? <option value="">{empty}</option> : null}
-                {options.map((option) => (
-                    <option
-                        key={option.value}
-                        value={option.value}
-                        disabled={option.disabled}
-                    >
-                        {option.label}
-                    </option>
+                {options.map(toOption)}
+                {groups.map((group) => (
+                    <optgroup key={group.label} label={group.label}>
+                        {group.options.map(toOption)}
+                    </optgroup>
                 ))}
             </NativeSelect>
         </Field>

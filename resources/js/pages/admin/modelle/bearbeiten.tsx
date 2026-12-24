@@ -6,16 +6,21 @@ import {
     DeleteButton,
     FieldGroup,
     Input,
+    RadioGroup,
 } from '@eduksx/ui';
 import {
     EditForm,
+    PickMany,
     SelectField,
     TextAreaField,
     TextField,
+    toOptions,
 } from '@/components/form';
 import Page from '@/components/page';
 import { CAPABILITY_LABEL, PURPOSE_OPTIONS } from '@/lib/labels';
+import type { Option } from '@/types/shared';
 
+type Access = 'organization' | 'groups';
 type Deployment = {
     endpoint_id: string;
     remote_model_name: string | null;
@@ -33,15 +38,19 @@ type Model = {
     purpose: string;
     description: string | null;
     lock_version: number;
+    access_scope: Access;
+    group_ids: string[];
     capabilities: string[];
     deployments: Deployment[];
 };
 
 export default function EditModel({
     model,
+    groups,
     endpoints,
 }: {
     model: Model | null;
+    groups: Option[];
     endpoints: {
         id: string;
         name: string;
@@ -61,6 +70,8 @@ export default function EditModel({
         description: model?.description ?? '',
         capabilities: model?.capabilities ?? ['text'],
         deployments: model?.deployments ?? [],
+        access_scope: model?.access_scope ?? ('organization' as Access),
+        group_ids: model?.group_ids ?? [],
         lock_version: model?.lock_version ?? 1,
     });
     const { data, setData, errors } = form;
@@ -215,6 +226,54 @@ export default function EditModel({
                                 )}
                             </div>
                         </fieldset>
+                        {data.purpose === 'chat' ? (
+                            <FieldGroup
+                                title="Zugang"
+                                description="Gilt zusätzlich zur Schutzstufe und lockert sie nie."
+                            >
+                                <RadioGroup
+                                    legend="Wer darf das Modell verwenden?"
+                                    name="access_scope"
+                                    value={data.access_scope}
+                                    onChange={(value) =>
+                                        setData('access_scope', value as Access)
+                                    }
+                                    error={errors.access_scope}
+                                    options={[
+                                        {
+                                            value: 'organization',
+                                            label: 'Ganze Organisation',
+                                        },
+                                        {
+                                            value: 'groups',
+                                            label: 'Nur ausgewählte Gruppen',
+                                            hint: 'Bei mehreren Gruppen genügt eine. Alle anderen sehen das Modell gesperrt.',
+                                        },
+                                    ]}
+                                />
+                                {data.access_scope === 'groups' ? (
+                                    <div
+                                        id="group_ids"
+                                        className="flex flex-col gap-2"
+                                    >
+                                        <PickMany
+                                            label="Gruppen"
+                                            placeholder="Gruppe suchen"
+                                            options={toOptions(groups)}
+                                            value={data.group_ids}
+                                            onChange={(value) =>
+                                                setData('group_ids', value)
+                                            }
+                                        />
+                                        {errors.group_ids ? (
+                                            <p className="text-sm text-destructive">
+                                                {errors.group_ids}
+                                            </p>
+                                        ) : null}
+                                    </div>
+                                ) : null}
+                            </FieldGroup>
+                        ) : null}
                         <fieldset className="flex flex-col gap-3">
                             <legend className="mb-2 font-semibold">
                                 Betriebsorte

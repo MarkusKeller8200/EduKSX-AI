@@ -4,6 +4,7 @@ import type {
     ChatProps,
     Conversation,
     ConversationSummary,
+    ModelPurpose,
     Source,
     UploadedFile,
 } from '@/chat/types';
@@ -13,6 +14,7 @@ import type { Level } from '@/types/shared';
 export type Settings = {
     level: Level;
     modelId: string | null;
+    purpose: ModelPurpose | null;
     collectionIds: string[];
     webSearch: boolean;
 };
@@ -55,8 +57,8 @@ export function useChat(props: ChatProps) {
             props.conversation?.protection_level ??
             props.assistant?.protection_level ??
             props.defaultLevel,
-        modelId:
-            props.conversation?.model_id ?? props.assistant?.model_id ?? null,
+        modelId: props.conversation?.model_id ?? null,
+        purpose: props.conversation?.model_purpose ?? null,
         collectionIds: props.conversation?.collection_ids ?? [],
         webSearch:
             props.conversation?.web_search ??
@@ -96,6 +98,9 @@ export function useChat(props: ChatProps) {
                 {
                     ...(patch.level ? { protection_level: patch.level } : {}),
                     ...('modelId' in patch ? { model_id: patch.modelId } : {}),
+                    ...('purpose' in patch
+                        ? { model_purpose: patch.purpose }
+                        : {}),
                     ...(patch.collectionIds
                         ? { collection_ids: patch.collectionIds }
                         : {}),
@@ -122,6 +127,7 @@ export function useChat(props: ChatProps) {
             {
                 protection_level: level,
                 model_id: settings.modelId,
+                model_purpose: settings.purpose,
                 assistant_id: props.assistant?.id ?? null,
                 collection_ids: settings.collectionIds,
                 web_search: settings.webSearch && level === 'public',

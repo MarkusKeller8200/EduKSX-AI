@@ -14,6 +14,7 @@ use App\Http\Controllers\Auth\PasswordSetupController;
 use App\Http\Controllers\Auth\SecurityController;
 use App\Http\Controllers\ChatController;
 use App\Http\Controllers\KnowledgeController;
+use App\Http\Controllers\ModelPreferenceController;
 use App\Http\Controllers\PageController;
 use Illuminate\Support\Facades\Route;
 
@@ -68,6 +69,8 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/wissen/{collection}/dateien/{file}', [KnowledgeController::class, 'download']);
     Route::delete('/wissen/{collection}/dateien/{file}', [KnowledgeController::class, 'destroyFile']);
 
+    Route::get('/konto/modelle', [ModelPreferenceController::class, 'edit']);
+    Route::put('/konto/modelle', [ModelPreferenceController::class, 'update']);
     Route::get('/konto/sicherheit', [SecurityController::class, 'show']);
     Route::post('/konto/passkeys/optionen', [SecurityController::class, 'passkeyOptions'])->block();
     Route::post('/konto/passkeys', [SecurityController::class, 'storePasskey'])->block();
