@@ -1,6 +1,6 @@
 # Übergabe an einen neuen Chat – EduKSX-AI
 
-Stand: **2026-12-24** – Erste Fassung umgesetzt, Pull Request als Entwurf offen, noch kein Release.
+Stand: **2026-12-24** – Erste Fassung in `main` (#3), noch kein Release.
 [PROJEKTSTAND.md](PROJEKTSTAND.md) (aktuell), [PROJEKTSTAND-ARCHIV.md](PROJEKTSTAND-ARCHIV.md) (Verlauf), Konzepte in
 `docs/KONZEPT-*.md`. Bei jeder Übergabe nachführen, spätestens wenn in einem Chat oder Thread alles erledigt ist –
 danach wird er geschlossen.
@@ -11,7 +11,7 @@ danach wird er geschlossen.
 
 **Stand Code und CI**
 
-- `main` enthält nur das Konzept. Die Umsetzung liegt auf `claude/project-thread-v1xfw9`.
+- `main` enthält die erste Fassung (Pull Request #3, gemergt 2026-12-24).
 - Kein Release. Das erste nur auf ausdrückliche Freigabe.
 - Prüfen: `composer ci:check` (88 Tests). Die Pflichtprüfung heisst `ci`; `abbild` baut und startet das Docker-Image.
 
