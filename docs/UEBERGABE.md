@@ -20,7 +20,9 @@ danach wird er geschlossen.
 | Punkt | Status |
 | --- | --- |
 | Test der ersten Fassung durch Projektverantwortliche:r mit `docker-lokal.ps1` | Offen |
-| Repository-Einstellungen des Blueprints (Ruleset, Umgebungen, Actions) von Hand anwenden | Offen |
+| Einstellungen ohne API (Liste «Von Hand», Art «erledigen») im Browser gesetzt | Erledigt |
+| Secret `BLUEPRINT_ADMIN_TOKEN` eingetragen | Erledigt |
+| Repository-Einstellungen (Ruleset, Umgebungen, Actions) mit dem Workflow «Einstellungen anwenden» setzen; das Token braucht dafür Zugriff auf EduKSX-AI | In Arbeit |
 | Issue «Datenschutz: DSFA bzw. Vorabkontrolle klären» | Offen |
 | Übrige Punkte: PROJEKTSTAND › «Offen bzw. geplant» | Offen |
 
