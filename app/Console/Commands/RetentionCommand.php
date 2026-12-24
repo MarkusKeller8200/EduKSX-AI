@@ -1,0 +1,39 @@
+<?php
+
+namespace App\Console\Commands;
+
+use App\Models\AiSetting;
+use App\Models\Conversation;
+use App\Models\EndpointCheck;
+use App\Models\MessageAttachment;
+use App\Models\UsageEvent;
+use Illuminate\Console\Command;
+
+/** Löschfristen (AI-F-21, AI-NF-05): Unterhaltungen samt Anhängen, Anfragen, liegen gebliebene Anhänge, alte Messungen. */
+class RetentionCommand extends Command
+{
+    protected $signature = 'ai:loeschfristen {--vorschau : nur zählen, nichts löschen}';
+
+    protected $description = 'Daten nach Ablauf der Aufbewahrungsfrist löschen';
+
+    public function handle(): int
+    {
+        $limit = now()->subDays(AiSetting::current()->retention_days);
+        $conversations = Conversation::query()->where('is_pinned', false)->where('last_activity_at', '<', $limit);
+        $usage = UsageEvent::query()->where('occurred_at', '<', $limit);
+        $orphans = MessageAttachment::query()->whereNull('message_id')->where('created_at', '<', now()->subDay());
+        $checks = EndpointCheck::query()->where('checked_at', '<', now()->subDays(30));
+        $this->line("Unterhaltungen: {$conversations->count()}, Anfragen: {$usage->count()}, nicht gesendete Anhänge: {$orphans->count()}, Messungen: {$checks->count()}");
+        if ($this->option('vorschau')) {
+            return self::SUCCESS;
+        }
+        // einzeln, damit die Dateien der Anhänge mitgehen
+        $conversations->each(fn (Conversation $c) => $c->delete());
+        $orphans->each(fn (MessageAttachment $a) => $a->delete());
+        $usage->toBase()->delete();
+        $checks->toBase()->delete();
+        $this->info('Gelöscht.');
+
+        return self::SUCCESS;
+    }
+}
