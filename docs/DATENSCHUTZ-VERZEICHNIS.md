@@ -24,6 +24,7 @@ Die Rechtsgrundlage trägt die Schule ein.
 | Zweck | Betroffene | Daten | Tabellen | Operationen | Empfänger | Löschfrist | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Chat | Mitarbeitende; Personen, die in Texten vorkommen | Titel, Nachrichten, Anhänge, Quellen (bis besonders schützenswert, verschlüsselt) | `conversations`, `messages`, `message_attachments`, `message_sources` | `listConversations`, `createMessage`, `createAttachment` und weitere unter `/v1/me` | Betriebsort, der für die Stufe freigegeben ist | 1 bis 365 Tage ohne Aktivität; angeheftete ausgenommen | Im Test |
+| Transkription | Mitarbeitende; Teilnehmende von Sitzungen; Personen, über die gesprochen wird | Aufnahme und Text (verschlüsselt), Art, Schutzstufe, Zeitpunkt der bestätigten Einwilligung ohne Namen | `transcriptions` | nur Oberfläche | Betriebsort, der für die Stufe freigegeben ist; Gespräche über einzelne Personen nur eigener Server | Aufnahme sobald der Text vorliegt, spätestens nach 24 Stunden; Text 30 Tage; Bearbeitungen im Chat wie Unterhaltungen, nicht anheftbar | Im Test |
 | Wissenssammlungen | Personen, die in Dokumenten vorkommen | Dateien, Textabschnitte, Vektoren (verschlüsselt) | `knowledge_collections`, `knowledge_files`, `knowledge_chunks` | `listKnowledgeCollections` | freigegebene Gruppen; Betriebsort | mit der Datei bzw. Sammlung | Im Test |
 | Assistenten | Mitarbeitende | Verantwortliche Person, Anweisungen, Favoriten | `assistants`, `favorites` | `listAssistants`, `addFavorite` | freigegebene Gruppen | mit dem Assistenten | Im Test |
 | Eigene Modellwahl | Mitarbeitende | Favoriten und eigenes Standardmodell, keine Nutzungsdaten | `model_preferences` | Oberfläche, `listModels` (nur die eigenen) | keine, auch nicht die Administration | mit dem Konto | Im Test |
@@ -37,8 +38,8 @@ Die Rechtsgrundlage trägt die Schule ein.
 
 | Empfänger | Zweck | Daten | Ort | Grundlage | Status |
 | --- | --- | --- | --- | --- | --- |
-| Interner KI-Server | Antwort und Suchindex | alle Stufen | Schule | keine Bekanntgabe an Dritte | Offen |
-| Schweizer Anbieter | Antwort | bis zur freigegebenen Stufe, nie besonders schützenswert | Schweiz | Vertrag je Anbieter | Offen |
+| Interner KI-Server | Antwort, Suchindex und Transkription | alle Stufen | Schule | keine Bekanntgabe an Dritte | Offen |
+| Schweizer Anbieter | Antwort, Transkription | bis zur freigegebenen Stufe, nie besonders schützenswert | Schweiz | Vertrag je Anbieter | Offen |
 | Websuche, MCP-Werkzeuge | Suche | Suchbegriffe; Websuche nur bei «öffentlich» | je Werkzeug | Prüfung je Werkzeug | Offen |
 | EduKSX-Ident | Anmeldung | Kennung, Name, E-Mail | Schweiz | Plattform | Offen |
 
@@ -52,6 +53,7 @@ Die Rechtsgrundlage trägt die Schule ein.
 | Zweiter Faktor für die Administration und die Rolle «Datenschutz» | Im Test |
 | Einschränken und Verwalten getrennt, Aufheben zu zweit, Wartefrist von 7 Tagen für neue Konten | Im Test |
 | Export nur für das eigene Konto; kurz im Klartext in einem eigenen Ordner, danach gelöscht | Im Test |
+| Sitzungen nur mit bestätigter Einwilligung; Widerruf löscht Aufnahme, Text und Unterhaltungen | Im Test |
 | Protokolle ohne Inhalte | Im Test |
 | Sicherung und Wiederherstellung geübt | Offen |
 | Kopien für Entwicklung nur mit erfundenen Daten | Im Test |
@@ -62,11 +64,13 @@ Die Rechtsgrundlage trägt die Schule ein.
 | --- | --- | --- |
 | Auskunft, Datenherausgabe | Eigene Unterhaltungen sind sichtbar und über die API lesbar; «Meine Daten» lädt alles als ZIP herunter. Was fehlt, steht darin in `LIESMICH.txt` | Im Test |
 | Berichtigung | Konto durch die Administration | Im Test |
+| Widerruf der Einwilligung (Sitzungen) | bei der protokollführenden Person; sie löscht alles mit einem Knopf. Ist ihr Konto eingeschränkt, siehe Auflage 16 | In Arbeit |
 | Löschung | Unterhaltungen durch die Person, Konto durch die Administration, dazu die Löschfrist | Im Test |
 | Einschränkung der Bearbeitung | Rolle «Datenschutz» unter «Eingeschränkte Konten»; fehlt die zweite Person, hebt das Schulpräsidium auf (#29) | Im Test |
 
 ## 6. Verlauf
 
+- 2026-12-24: Transkription ergänzt.
 - 2026-12-24: Rolle «Schulpräsidium» ergänzt.
 - 2026-12-24: Datenexport, Einschränkung und Nutzungslimit ergänzt.
 - 2026-12-24: Entwurf aus der ersten Fassung angelegt.

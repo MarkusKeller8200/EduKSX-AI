@@ -109,12 +109,15 @@ class ConversationController extends Controller
                 $conversation->title = trim($data['title']);
             }
             if (isset($data['is_pinned'])) {
+                if ($data['is_pinned'] && $conversation->transcription_id !== null) {
+                    throw new ProblemException(422, 'transcription_not_pinnable', 'Unterhaltungen aus einer Transkription lassen sich nicht anheften, damit die Löschfrist gilt.');
+                }
                 $conversation->is_pinned = (bool) $data['is_pinned'];
             }
             if (isset($data['protection_level'])) {
                 $level = ProtectionLevel::from($data['protection_level']);
                 // Senken hiesse, Inhalte der höheren Stufe an tiefer eingestufte Orte zu senden
-                if (! $level->allows($conversation->protection_level) && $conversation->messages()->exists()) {
+                if (! $level->allows($conversation->protection_level) && ($conversation->transcription_id !== null || $conversation->messages()->exists())) {
                     throw new ProblemException(422, 'level_cannot_be_lowered', 'Die Schutzstufe lässt sich in einer begonnenen Unterhaltung nur erhöhen. Beginnen Sie für eine tiefere Stufe eine neue Unterhaltung.');
                 }
                 $conversation->protection_level = $level;

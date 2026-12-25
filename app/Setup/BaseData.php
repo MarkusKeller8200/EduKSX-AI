@@ -40,7 +40,7 @@ final class BaseData
         'moonshotai/Kimi-K3' => ['Kimi K3', 'Moonshot AI, China', null, '2,8 Bio.', 1000000, 'https://huggingface.co/moonshotai', 'chat', ['text', 'reasoning', 'code', 'tools'], 'Sehr grosses Modell, nur auf grosser Infrastruktur.'],
         'openai/gpt-oss-120b' => ['gpt-oss 120B', 'OpenAI, USA (offene Gewichte)', 'Apache 2.0', '117 Mrd.', 128000, 'https://huggingface.co/openai/gpt-oss-120b', 'chat', ['text', 'reasoning', 'tools'], 'Läuft auf einer einzelnen GPU mit 80 GB Speicher.'],
         'Qwen/Qwen3-Embedding-8B' => ['Qwen3 Embedding 8B', 'Qwen (Alibaba), China', 'Apache 2.0', '8 Mrd.', 32000, 'https://huggingface.co/Qwen', 'embedding', ['embedding'], 'Erzeugt den Suchindex der Wissenssammlungen, nicht für den Chat.'],
-        'openai/whisper-large-v3' => ['Whisper large-v3', 'OpenAI, USA (offene Gewichte)', 'MIT', '1,55 Mrd.', null, 'https://huggingface.co/openai/whisper-large-v3', 'transcription', ['speech'], 'Audio in Text umwandeln. Die Funktion ist noch nicht umgesetzt.'],
+        'openai/whisper-large-v3' => ['Whisper large-v3', 'OpenAI, USA (offene Gewichte)', 'MIT', '1,55 Mrd.', null, 'https://huggingface.co/openai/whisper-large-v3', 'transcription', ['speech'], 'Wandelt Aufnahmen in Text um, Seite «Transkription».'],
     ];
 
     /** Name => Art, Standort laut Anbieter, Website, Bemerkung */

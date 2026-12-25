@@ -20,6 +20,9 @@ Geprüft hat jeweils der `privacy-reviewer` in eigenem Kontext, nicht die Stelle
 | P1 | 2026-12-24 | Umsetzung #16 und #26 | nicht freigeben | 1 bis 6 |
 | P2 | 2026-12-24 | Nachprüfung #16 und #26 | unbedenklich mit Auflagen | 6 bis 9 |
 | P3 | 2026-12-24 | Umsetzung #29 | unbedenklich mit Auflagen | 10 bis 12 |
+| P4 | 2026-12-24 | Plan #18 | nicht freigeben | im Issue eingearbeitet |
+| P5 | 2026-12-24 | Umsetzung #18 | nicht freigeben | 13 bis 18 |
+| P6 | 2026-12-24 | Nachprüfung #18 | unbedenklich mit Auflagen | 16 bis 19 |
 
 Urteile: «unbedenklich», «unbedenklich mit Auflagen» oder «nicht freigeben». Ein Urteil über einen Plan gilt nicht für
 die Umsetzung.
@@ -42,5 +45,12 @@ die Umsetzung.
 | 10 | P3 | vor dem Echtbetrieb | Protokoll liess ableiten, dass eine Person mit der Rolle «Datenschutz» eingeschränkt wurde | Eintrag `account.privacy_withdrawn` ohne Konto | Im Test |
 | 11 | P3 | vor dem Echtbetrieb | Ein Konto mit der Rolle «Datenschutz», das niemand benutzt, zählt als zweite Person und blockiert das Schulpräsidium | Restrisiko; die Liste der Rolle zeigt jedes Konto | Offen |
 | 12 | P3 | Hinweis | Alter Antrag oder Antrag ohne Rolle liess sich bestätigen, wenn der tägliche Lauf ausfällt | `AccountRestrictions::authorityBlock` prüft beides | Im Test |
+| 13 | P5 | blockierend | Informationstext verschwieg, dass Bearbeitungen im Chat länger bleiben als der Text | `MeetingNotice`, Fristen und Sicherungen ergänzt | Im Test |
+| 14 | P5 | vor dem Echtbetrieb | Mögliche Personendaten im Text der Aufnahme wurden vor dem Senden nicht gemeldet | `ChatService::inspect`, bei der ersten Frage | Im Test |
+| 15 | P5 | vor dem Echtbetrieb | Einwilligung war nicht an den angezeigten Betriebsort gebunden | `TranscriptionController`, `Transcriber`, Vergleich beim Hochladen und beim Umwandeln | Im Test |
+| 16 | P5 | vor dem Echtbetrieb | Bei einem eingeschränkten Konto ruhen die Fristen, auch die 24 Stunden für Aufnahmen, und die Person kann einen Widerruf nicht umsetzen | Entscheid nötig: Ablauf der Rolle «Datenschutz» für Widerrufe Dritter; danach Informationstext angleichen, #33 | Offen |
+| 17 | P5 | vor dem Echtbetrieb | Rechtsgrundlage (§ 8 IDG), Vorabkontrolle, Vertrag für Audio, Regel für Aufnahmen auf Geräten | Schule, #2 und #14 | Offen |
+| 18 | P5 | Hinweis | Aufnahmen ohne Eintrag blieben liegen; Aufnahmen in Sicherungen | `Transcriber::sweepRecordings`; Sicherung in [Betrieb](BETRIEB.md) | In Arbeit |
+| 19 | P6 | Hinweis | Text kann bis 31 Tage bleiben (täglicher Lauf); die Version des Informationstextes belegt Ort und Chat-Frist nicht; Vergleich des Orts ohne Art und bei Diktaten nur beim Hochladen | `Transcriber`, `MeetingNotice` | Offen |
 
 Schwere: blockierend (vor dem Merge), vor dem Echtbetrieb, Hinweis. Nummern werden nicht neu vergeben.

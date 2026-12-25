@@ -122,22 +122,29 @@ export default function ConversationList({ chat }: { chat: Chat }) {
                                     <MoreMenu
                                         label={`Aktionen für «${entry.title}»`}
                                         items={[
-                                            {
-                                                id: 'anheften',
-                                                label: entry.is_pinned
-                                                    ? 'Loslösen'
-                                                    : 'Anheften',
-                                                icon: entry.is_pinned ? (
-                                                    <PinOff />
-                                                ) : (
-                                                    <Pin />
-                                                ),
-                                                onSelect: () =>
-                                                    void chat.edit(entry, {
-                                                        is_pinned:
-                                                            !entry.is_pinned,
-                                                    }),
-                                            },
+                                            ...(entry.is_pinnable
+                                                ? [
+                                                      {
+                                                          id: 'anheften',
+                                                          label: entry.is_pinned
+                                                              ? 'Loslösen'
+                                                              : 'Anheften',
+                                                          icon: entry.is_pinned ? (
+                                                              <PinOff />
+                                                          ) : (
+                                                              <Pin />
+                                                          ),
+                                                          onSelect: () =>
+                                                              void chat.edit(
+                                                                  entry,
+                                                                  {
+                                                                      is_pinned:
+                                                                          !entry.is_pinned,
+                                                                  },
+                                                              ),
+                                                      },
+                                                  ]
+                                                : []),
                                             {
                                                 id: 'umbenennen',
                                                 label: 'Umbenennen',

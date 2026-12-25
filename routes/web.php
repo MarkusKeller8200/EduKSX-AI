@@ -20,6 +20,7 @@ use App\Http\Controllers\ModelPreferenceController;
 use App\Http\Controllers\MyDataController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\RestrictionController;
+use App\Http\Controllers\TranscriptionController;
 use Illuminate\Support\Facades\Route;
 
 // Für alle, auch ohne Anmeldung (Modulvorlage MV8)
@@ -72,6 +73,13 @@ Route::middleware('auth')->group(function (): void {
     Route::post('/wissen/{collection}/indexieren', [KnowledgeController::class, 'reindex']);
     Route::get('/wissen/{collection}/dateien/{file}', [KnowledgeController::class, 'download']);
     Route::delete('/wissen/{collection}/dateien/{file}', [KnowledgeController::class, 'destroyFile']);
+
+    Route::get('/transkription', [TranscriptionController::class, 'index']);
+    Route::post('/transkription', [TranscriptionController::class, 'store'])->middleware('throttle:uploads');
+    Route::get('/transkription/{transcription}', [TranscriptionController::class, 'show']);
+    Route::get('/transkription/{transcription}/text', [TranscriptionController::class, 'download']);
+    Route::post('/transkription/{transcription}/unterhaltung', [TranscriptionController::class, 'converse']);
+    Route::delete('/transkription/{transcription}', [TranscriptionController::class, 'destroy']);
 
     Route::get('/konto/modelle', [ModelPreferenceController::class, 'edit']);
     Route::put('/konto/modelle', [ModelPreferenceController::class, 'update']);

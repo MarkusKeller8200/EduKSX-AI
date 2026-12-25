@@ -13,7 +13,7 @@ use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\Http;
 use Throwable;
 
-/** OpenAI-kompatible Schnittstelle eines Betriebsorts (AI-NF-01): Chat als Ereignisstrom, Einbettung, Prüfung. */
+/** OpenAI-kompatible Schnittstelle eines Betriebsorts (AI-NF-01): Chat als Ereignisstrom, Einbettung, Transkription, Prüfung. */
 class ChatClient
 {
     public function __construct(private readonly DemoModel $demo) {}
@@ -139,6 +139,35 @@ class ChatClient
         return $vectors;
     }
 
+    /** Aufnahme in Text umwandeln. Der Betriebsort erhält einen neutralen Dateinamen und liefert nur Text, keine Sprecher. */
+    public function transcribe(ModelDeployment $deployment, string $audio, string $extension, string $mimeType): string
+    {
+        if ($deployment->endpoint->api_style === 'demo') {
+            return $this->demo->transcribe();
+        }
+        $url = rtrim($deployment->endpoint->base_url, '/').'/audio/transcriptions';
+        // `php://memory` statt der Vorgabe `php://temp`: Der Versand legt die Aufnahme nie unverschlüsselt auf die Platte
+        $stream = fopen('php://memory', 'r+b');
+        if ($stream === false) {
+            throw new GatewayException('Die Aufnahme liess sich nicht lesen.');
+        }
+        fwrite($stream, $audio);
+        rewind($stream);
+        try {
+            $response = $this->request($deployment->endpoint, (int) config('ai.timeouts.transcription'), json: false)->asMultipart()->withOptions(UrlGuard::options($url))
+                ->attach('file', $stream, "aufnahme.{$extension}", ['Content-Type' => $mimeType])
+                ->post($url, ['model' => $deployment->remote_model_name ?: $deployment->model->model_identifier, 'response_format' => 'json']);
+        } catch (ConnectionException $e) {
+            throw new GatewayException('Der Betriebsort für die Transkription antwortet nicht.', previous: $e);
+        }
+        if (! $response->successful()) {
+            throw new GatewayException(self::describe($response->status()));
+        }
+        $text = $response->json('text');
+
+        return is_string($text) ? $text : throw new GatewayException('Der Betriebsort hat keinen Text geliefert.');
+    }
+
     /** Verbindung prüfen («Verbindung testen»): Liste der Modelle abrufen, keine Inhalte senden. */
     public function ping(InferenceEndpoint $endpoint): void
     {
@@ -156,9 +185,12 @@ class ChatClient
         }
     }
 
-    private function request(InferenceEndpoint $endpoint, int $timeout): PendingRequest
+    private function request(InferenceEndpoint $endpoint, int $timeout, bool $json = true): PendingRequest
     {
-        $request = Http::acceptJson()->asJson()->connectTimeout((int) config('ai.timeouts.connect'))->timeout($timeout)->withUserAgent('EduKSX-AI');
+        $request = Http::acceptJson()->connectTimeout((int) config('ai.timeouts.connect'))->timeout($timeout)->withUserAgent('EduKSX-AI');
+        if ($json) {
+            $request->asJson();   // setzt auch den Inhaltstyp, der bei Dateien vom HTTP-Client kommen muss
+        }
         $secret = SecretStore::get($endpoint->secret_reference);
 
         return $secret === null ? $request : $request->withToken($secret);

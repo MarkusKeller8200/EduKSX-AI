@@ -75,7 +75,7 @@ RUN apt-get update \
     && cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
     && printf '%s\n' \
         'expose_php=Off' \
-        'upload_max_filesize=10M' \
+        'upload_max_filesize=25M' \
         'post_max_size=55M' \
         'memory_limit=512M' \
         'opcache.enable=1' \
@@ -96,6 +96,7 @@ ENV AI_BUILD=$AI_BUILD \
     SESSION_SECURE_COOKIE=true \
     CACHE_STORE=database \
     QUEUE_CONNECTION=database \
+    DB_QUEUE_RETRY_AFTER=660 \
     DB_CONNECTION=pgsql
 
 EXPOSE 80

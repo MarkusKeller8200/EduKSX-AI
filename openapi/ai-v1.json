@@ -1652,6 +1652,10 @@
           "is_pinned": {
             "type": "boolean"
           },
+          "is_pinnable": {
+            "type": "boolean",
+            "description": "false bei Unterhaltungen aus einer Transkription, damit die Löschfrist gilt"
+          },
           "last_activity_at": {
             "type": "string",
             "format": "date-time"
@@ -1662,6 +1666,7 @@
           "title",
           "protection_level",
           "is_pinned",
+          "is_pinnable",
           "last_activity_at"
         ]
       },
@@ -1680,6 +1685,10 @@
           },
           "is_pinned": {
             "type": "boolean"
+          },
+          "is_pinnable": {
+            "type": "boolean",
+            "description": "false bei Unterhaltungen aus einer Transkription, damit die Löschfrist gilt"
           },
           "last_activity_at": {
             "type": "string",
@@ -1730,6 +1739,31 @@
               }
             }
           },
+          "transcription": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "Aufnahme, deren Text jede Frage begleitet",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "title": {
+                "type": "string"
+              },
+              "has_text": {
+                "type": "boolean",
+                "description": "false, sobald der Text nach 30 Tagen gelöscht ist"
+              }
+            },
+            "required": [
+              "id",
+              "title",
+              "has_text"
+            ]
+          },
           "collection_ids": {
             "type": "array",
             "items": {
@@ -1752,10 +1786,12 @@
           "title",
           "protection_level",
           "is_pinned",
+          "is_pinnable",
           "last_activity_at",
           "model_id",
           "model_purpose",
           "assistant",
+          "transcription",
           "collection_ids",
           "web_search",
           "has_messages",

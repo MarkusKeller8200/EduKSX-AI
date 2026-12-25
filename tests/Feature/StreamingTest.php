@@ -26,7 +26,7 @@ class StreamingTest extends TestCase
         $this->address = (string) stream_socket_get_name($socket, false);
         fclose($socket);
         config(['ai.internal_hosts' => [$this->address]]);
-        $this->server = new Process([(string) (new PhpExecutableFinder)->find(false), '-d', 'output_buffering=0', '-S', $this->address, base_path('tests/Fixtures/openai-server.php')]);
+        $this->server = new Process([(string) (new PhpExecutableFinder)->find(false), '-d', 'output_buffering=0', '-d', 'upload_max_filesize=30M', '-d', 'post_max_size=30M', '-S', $this->address, base_path('tests/Fixtures/openai-server.php')]);
         $this->server->start();
         for ($i = 0; $i < 100 && ! @fsockopen('tcp://'.$this->address); $i++) {
             usleep(50_000);
@@ -44,6 +44,13 @@ class StreamingTest extends TestCase
         return (new ModelDeployment)
             ->setRelation('endpoint', new InferenceEndpoint(['base_url' => "http://{$this->address}/v1", 'api_style' => 'openai', 'endpoint_kind' => 'internal']))
             ->setRelation('model', new LanguageModel(['model_identifier' => 'test']));
+    }
+
+    public function test_a_recording_arrives_complete(): void
+    {
+        $size = 5 * 1024 * 1024;
+        $text = app(ChatClient::class)->transcribe($this->deployment(), str_repeat('x', $size), 'mp3', 'audio/mpeg');
+        $this->assertSame("test aufnahme.mp3 {$size}", $text);
     }
 
     public function test_parts_arrive_while_the_model_is_still_writing(): void

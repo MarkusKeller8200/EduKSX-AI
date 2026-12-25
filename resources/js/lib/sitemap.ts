@@ -52,6 +52,13 @@ const PAGES: Record<string, SitemapPage[]> = {
             right: 'knowledge.write',
         },
     ],
+    '/transkription': [
+        {
+            path: '/transkription/{transcription}',
+            label: 'Text einer Aufnahme',
+            via: 'Transkription',
+        },
+    ],
     '/admin/benutzer': [
         { path: '/admin/benutzer/neu', label: 'Neues Konto' },
         { path: '/admin/benutzer/{user}', label: 'Konto', via: 'Benutzer' },

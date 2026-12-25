@@ -6,6 +6,7 @@ use App\Models\KnowledgeCollection;
 use App\Models\KnowledgeFile;
 use App\Models\Message;
 use App\Models\MessageAttachment;
+use App\Models\Transcription;
 use App\Models\User;
 use App\Support\EncryptedFiles;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -41,6 +42,7 @@ class DataExportTest extends TestCase
         $conversation = $this->conversation($user, ['title' => "Brief {$mark}"]);
         $message = Message::query()->create(['conversation_id' => $conversation->id, 'position' => 1, 'author_role' => 'user', 'content' => "Frage {$mark}", 'created_at' => now()]);
         MessageAttachment::query()->create(['user_id' => $user->id, 'message_id' => $message->id, 'file_name' => "../../Anhang {$mark}.txt", 'mime_type' => 'text/plain', 'size_bytes' => 5, 'storage_key' => EncryptedFiles::store('attachments', "Datei {$mark}"), 'created_at' => now()]);
+        Transcription::query()->create(['user_id' => $user->id, 'title' => "Sitzung {$mark}", 'recording_kind' => 'dictation', 'protection_level' => 'internal', 'status' => 'pending', 'mime_type' => 'audio/wav', 'size_bytes' => 5, 'content' => "Protokoll {$mark}", 'storage_key' => EncryptedFiles::store('recordings', "Tonspur {$mark}"), 'endpoint_label' => 'Server']);
         $collection = KnowledgeCollection::query()->create(['owner_id' => $user->id, 'name' => "Sammlung {$mark}", 'protection_level' => 'internal', 'sharing_scope' => 'organization']);
         KnowledgeFile::query()->create(['knowledge_collection_id' => $collection->id, 'file_name' => "Wissen {$mark}.md", 'mime_type' => 'text/markdown', 'size_bytes' => 5, 'storage_key' => EncryptedFiles::store('knowledge', "Wissen {$mark}"), 'content_hash' => $mark, 'index_status' => 'pending']);
     }
@@ -57,7 +59,7 @@ class DataExportTest extends TestCase
         $all = implode("\n", array_keys($files))."\n".implode("\n", $files);
         $this->assertStringNotContainsString('FREMD', $all);
         $this->assertStringNotContainsString('Fremde Person', $all);
-        foreach (['Frage EIGEN', 'Datei EIGEN', 'Wissen EIGEN', 'Sammlung EIGEN', 'Nina Muster'] as $text) {
+        foreach (['Frage EIGEN', 'Protokoll EIGEN', 'Tonspur EIGEN', 'Datei EIGEN', 'Wissen EIGEN', 'Sammlung EIGEN', 'Nina Muster'] as $text) {
             $this->assertStringContainsString($text, $all);
         }
         foreach ([(string) $user->password, (string) $user->two_factor_secret] as $secret) {

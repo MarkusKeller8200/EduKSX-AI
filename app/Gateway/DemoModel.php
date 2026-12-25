@@ -60,6 +60,11 @@ class DemoModel
         };
     }
 
+    public function transcribe(): string
+    {
+        return 'Das ist eine simulierte Transkription der Vorführung, Ihre Aufnahme wurde nicht ausgewertet. Traktandum eins, Ausflug: Wir gehen am Donnerstag in den Wald, bei Regen eine Woche später. Carla bestellt den Bus. Traktandum zwei, Bibliothek: Die neuen Regale kommen im März. Beat klärt, wer beim Einräumen hilft. Nächste Sitzung in zwei Wochen, wieder um vier.';
+    }
+
     /**
      * @param  list<string>  $texts
      * @return list<list<float>>

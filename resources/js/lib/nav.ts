@@ -5,6 +5,7 @@ import {
     BookOpen,
     Bot,
     Boxes,
+    AudioLines,
     Building2,
     CircleHelp,
     Gauge,
@@ -48,6 +49,9 @@ export function navigation(can: Can | undefined): NavGroup[] {
                     : []),
                 link('/assistenten', 'Assistenten', Bot),
                 link('/wissen', 'Wissen', BookOpen),
+                ...(can['transcriptions.write']
+                    ? [link('/transkription', 'Transkription', AudioLines)]
+                    : []),
             ],
         });
     }

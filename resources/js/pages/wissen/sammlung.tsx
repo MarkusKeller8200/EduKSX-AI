@@ -1,4 +1,4 @@
-import { router, usePage, usePoll } from '@inertiajs/react';
+import { router, usePage } from '@inertiajs/react';
 import {
     Alert,
     Button,
@@ -24,10 +24,11 @@ import {
     FileText,
     RefreshCw,
 } from '@eduksx/ui/lucide';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { LevelBadge, ScopeBadge, StatusBadge } from '@/components/badges';
 import Page, { LinkButton } from '@/components/page';
 import { formatDateTime } from '@/lib/labels';
+import { usePollWhile } from '@/lib/use-poll-while';
 import type { Level, Scope, SharedProps } from '@/types/shared';
 
 type Status = 'pending' | 'indexing' | 'indexed' | 'no_text' | 'failed';
@@ -73,20 +74,10 @@ export default function Collection({
     const running = files.some((file) =>
         ['pending', 'indexing'].includes(file.index_status),
     );
-    const poll = usePoll(3000, { only: ['files'] }, { autoStart: false });
+    usePollWhile(running, ['files']);
     const uploadError =
         errors.files ??
         Object.entries(errors).find(([key]) => key.startsWith('files.'))?.[1];
-
-    // Status nachladen, solange der Suchindex aufgebaut wird
-    useEffect(() => {
-        if (running) {
-            poll.start();
-        }
-
-        return () => poll.stop();
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [running]);
 
     return (
         <Page

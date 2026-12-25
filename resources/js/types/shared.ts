@@ -3,6 +3,7 @@ import type { AppFooterProps } from '@eduksx/ui';
 export type Ability =
     | 'conversations.write'
     | 'attachments.write'
+    | 'transcriptions.write'
     | 'web_search.use'
     | 'models.choose'
     | 'assistants.write'

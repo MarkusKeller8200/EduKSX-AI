@@ -48,6 +48,8 @@ Aktivieren lässt sich ein externer Betriebsort erst mit abgeschlossenem Vertrag
 | `AI_INTERNAL_HOSTS` | Erlaubte Adressen im eigenen Netz, mit Komma getrennt. Alle anderen internen Adressen sind gesperrt |
 | `AI_SECRET_<VERWEIS>` | Zugangsschlüssel eines Betriebsorts oder Werkzeugs |
 | `AI_LEGAL_OPERATOR`, `AI_LEGAL_CONTACT`, `AI_LEGAL_PRIVACY_CONTACT` | Angaben für Impressum und Datenschutzerklärung |
+| `DB_QUEUE_RETRY_AFTER` | Im Image 660. Länger als der längste Auftrag (600 Sekunden), sonst läuft er doppelt |
+| `AI_TIMEOUT_TRANSCRIPTION` | Höchstdauer einer Umwandlung in Sekunden, Vorgabe 540 |
 | `AI_DEMO` | Vorführung; in Produktion bricht der Start damit ab |
 
 `APP_KEY`, `DB_PASSWORD` und `AI_SECRET_…` lassen sich auch als Datei übergeben: Name mit `_FILE` und dem Pfad.
@@ -58,10 +60,17 @@ Aktivieren lässt sich ein externer Betriebsort erst mit abgeschlossenem Vertrag
 | --- | --- |
 | Suchindex neuer Dateien | sofort, Rolle `worker` |
 | Betriebsorte prüfen | alle 15 Minuten, Rolle `scheduler` |
+| Aufnahmen in Text umwandeln, danach Aufnahme löschen | sofort, Rolle `worker` |
+| Liegen gebliebene Aufnahmen löschen | stündlich, Rolle `scheduler` |
 | Löschfristen (`ai:loeschfristen`, mit `--vorschau` nur zählen) | täglich 03:15 |
 | Abgelaufene Zähler des Nutzungslimits und Reste abgebrochener Exporte löschen | stündlich |
 
 Erstes Konto der Administration: `php artisan ai:erster-admin name@schule.example`. Der Link gilt 72 Stunden und einmal.
+
+**Transkription:** Unter «Modelle» ein Modell mit dem Zweck «Transkription» (zum Beispiel Whisper) einem Betriebsort zuordnen
+und einschalten. Der Betriebsort braucht die OpenAI-kompatible Schnittstelle `/audio/transcriptions` und muss den Text
+direkt zurückgeben. Anbieter, die nur eine Auftragsnummer liefern, gehen noch nicht. Die Rollen `worker` und `scheduler`
+müssen laufen, sonst wird die Frist von 24 Stunden für Aufnahmen nicht eingehalten.
 
 **Rolle «Datenschutz»:** Zwei Personen die Rolle geben, bevor eine Einschränkung nötig wird. Neue Konten mit dieser Rolle
 können Konten sofort einschränken, aber erst nach 7 Tagen aufheben. Fehlt die zweite Person, bestätigt die Rolle «Schulpräsidium». Auch sie früh vergeben: Ein neues Konto wartet
@@ -71,7 +80,8 @@ können Konten sofort einschränken, aber erst nach 7 Tagen aufheben. Fehlt die 
 
 | Punkt | Status |
 | --- | --- |
-| Reverse Proxy mit TLS; Antworten dürfen dort nicht gepuffert werden | Offen |
+| Reverse Proxy mit TLS; Antworten dürfen dort nicht gepuffert werden, Uploads bis 55 MB zulassen | Offen |
 | Sicherung und Wiederherstellung von Datenbank, Dateien und `APP_KEY` üben | Offen |
+| Ordner `recordings` der Dateiablage von der Sicherung ausnehmen: Aufnahmen sind nach 24 Stunden gelöscht, in Sicherungen blieben sie länger | Offen |
 | Überwachung (`/up`) anbinden | Offen |
 | Server für die Modelle dimensionieren (AI-P-06) | Offen |

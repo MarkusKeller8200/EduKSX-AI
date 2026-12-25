@@ -45,6 +45,14 @@ export default function PrivacyNotice({
                         gespeichert.
                     </li>
                     <li>
+                        <strong>Transkriptionen:</strong> Aufnahmen eigener
+                        Diktate und Sitzungen, der daraus erstellte Text und bei
+                        Sitzungen, wann die Einwilligung der Teilnehmenden
+                        bestätigt wurde, ohne ihre Namen. Aufnahme und Text sind
+                        verschlüsselt gespeichert. Stimmen werden nicht erkannt
+                        oder Personen zugeordnet.
+                    </li>
+                    <li>
                         <strong>Wissen:</strong> Dateien, die jemand in eine
                         Sammlung lädt, und der daraus erstellte Suchindex.
                     </li>
@@ -63,20 +71,21 @@ export default function PrivacyNotice({
                 </ul>
                 <h2>Wer sieht was</h2>
                 <p>
-                    Unterhaltungen sieht nur die Person, die sie führt.
-                    EduKSX-AI hat für die Administration keine Ansicht fremder
-                    Unterhaltungen. Wer den Server betreibt, hat technisch
-                    Zugriff auf Datenbank und Schlüssel und untersteht dem
-                    Amtsgeheimnis und dem Vertrag.
+                    Unterhaltungen und Transkriptionen sieht nur die Person, der
+                    sie gehören. EduKSX-AI hat für die Administration keine
+                    Ansicht fremder Unterhaltungen. Wer den Server betreibt, hat
+                    technisch Zugriff auf Datenbank und Schlüssel und untersteht
+                    dem Amtsgeheimnis und dem Vertrag.
                 </p>
                 <h2>Wohin die Daten gehen</h2>
                 <p>
                     Eine Frage geht an den Betriebsort des gewählten Modells.
                     Die Schule legt für jeden Ort fest, bis zu welcher
                     Schutzstufe er zulässig ist. «Besonders schützenswert» läuft
-                    nur auf dem internen Server. Die Websuche gibt den Suchtext
-                    an den eingetragenen Suchdienst weiter und ist nur in der
-                    Stufe «Öffentlich» möglich.
+                    nur auf dem internen Server. Dazu gehören immer Aufnahmen
+                    von Gesprächen über einzelne Personen. Die Websuche gibt den
+                    Suchtext an den eingetragenen Suchdienst weiter und ist nur
+                    in der Stufe «Öffentlich» möglich.
                 </p>
                 <h2>Wie lange</h2>
                 <p>
@@ -85,6 +94,21 @@ export default function PrivacyNotice({
                     bis Sie sie löschen. Von Ihnen gelöschte Unterhaltungen sind
                     sofort weg und lassen sich nicht wiederherstellen.
                     Sicherungskopien folgen der Frist des Betriebs.
+                </p>
+                <p>
+                    Aufnahmen werden gelöscht, sobald der Text vorliegt,
+                    spätestens nach 24 Stunden. Der Text wird nach 30 Tagen
+                    gelöscht. Unterhaltungen, die daraus entstehen, folgen der
+                    Frist oben und lassen sich nicht anheften. Ist die
+                    Bearbeitung eines Kontos eingeschränkt, ruhen alle Fristen.
+                </p>
+                <h2>Einwilligung bei Sitzungen</h2>
+                <p>
+                    Eine Sitzung darf nur aufgenommen werden, wenn alle
+                    Teilnehmenden vorher informiert wurden und eingewilligt
+                    haben. Das ist freiwillig und lässt sich jederzeit
+                    widerrufen. Wenden Sie sich dafür an die Person, die das
+                    Protokoll führt, oder an die Datenschutzstelle.
                 </p>
                 <h2>Cookies</h2>
                 <p>

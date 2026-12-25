@@ -24,6 +24,10 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
   Fehlt sie, bestätigt das Schulpräsidium. Fällige Überprüfungen und offene Anträge stehen auf der Startseite (#29).
 - **Nutzungslimit** pro Person oder Gruppe in einem gleitenden Zeitfenster, mit Grund und Zeitpunkt, ab dem es
   weitergeht. Die Verwaltung sieht keinen Verbrauch (#26).
+- **Transkription:** Eigene Diktate und Sitzungen in Text umwandeln, prüfen, herunterladen oder im Chat weiterbearbeiten.
+  Sitzungen brauchen die bestätigte Einwilligung aller Teilnehmenden, eine Textvorlage dafür liegt bei. Gespräche über
+  einzelne Personen laufen nur auf dem eigenen Server. Die Aufnahme wird gelöscht, sobald der Text vorliegt, der Text
+  nach 30 Tagen (#18).
 - **Werkzeuge** über das Model Context Protocol und Websuche (nur bei Stufe «öffentlich»).
 - **Verwaltung** für Modelle, Betriebsorte, Werkzeuge, Rollen, Benutzer und Gruppen, Organisation, Datenschutz und
   Systemzustand.

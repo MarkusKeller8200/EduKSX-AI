@@ -7,6 +7,7 @@ export type ConversationSummary = {
     title: string;
     protection_level: Level;
     is_pinned: boolean;
+    is_pinnable: boolean;
     last_activity_at: string;
 };
 
@@ -19,6 +20,7 @@ export type Conversation = ConversationSummary & {
         symbol: string | null;
         protection_level: Level;
     } | null;
+    transcription: { id: string; title: string; has_text: boolean } | null;
     collection_ids: string[];
     web_search: boolean;
     has_messages: boolean;
