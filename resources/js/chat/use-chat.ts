@@ -19,7 +19,48 @@ export type Settings = {
     webSearch: boolean;
 };
 
-export type Suspicion = { findings: string[]; level: Level; text: string };
+/** Rückfrage vor dem Senden: zur eigenen Eingabe oder zu Abschnitten, die im Wissen gefunden wurden. */
+export type Suspicion = {
+    findings: string[];
+    level: Level;
+    text: string;
+    confirmed: boolean;
+    sources: { files: string[]; texts: string[]; endpoint: string } | null;
+    regenerate: boolean;
+};
+
+type SendOptions = {
+    confirmed?: boolean;
+    level?: Level;
+    flagged?: 'send' | 'omit';
+};
+
+const SUSPICIOUS = ['personal_data_suspected', 'personal_data_in_sources'];
+
+const suspicionFrom = (
+    error: ApiError,
+    text: string,
+    confirmed: boolean,
+    regenerate: boolean,
+): Suspicion => {
+    const list = (key: string) => (error.errors[key] as string[]) ?? [];
+
+    return {
+        findings: list('findings'),
+        level: (list('recommended_level')[0] as Level) ?? 'confidential',
+        text,
+        confirmed,
+        sources:
+            error.code === 'personal_data_in_sources'
+                ? {
+                      files: list('files'),
+                      texts: list('texts'),
+                      endpoint: list('endpoint')[0] ?? '',
+                  }
+                : null,
+        regenerate,
+    };
+};
 
 const API = '/api/v1/me';
 const RATING_CODES = ['wrong', 'incomplete', 'not_useful', 'tone', 'other'];
@@ -227,7 +268,7 @@ export function useChat(props: ChatProps, mayChoose: boolean) {
 
     const ask = async (
         text: string,
-        options: { confirmed?: boolean; level?: Level } = {},
+        options: SendOptions = {},
     ): Promise<void> => {
         const content = text.trim();
         if (busy || content === '' || uploading.length > 0) {
@@ -264,6 +305,7 @@ export function useChat(props: ChatProps, mayChoose: boolean) {
                     content,
                     attachment_ids: attached.map((file) => file.id),
                     personal_data_confirmed: options.confirmed ?? false,
+                    flagged_sources: options.flagged ?? null,
                 },
                 () => {
                     started = true;
@@ -277,18 +319,17 @@ export function useChat(props: ChatProps, mayChoose: boolean) {
                 await reload(current.id).catch(() => undefined);
             } else if (
                 reason instanceof ApiError &&
-                reason.code === 'personal_data_suspected'
+                SUSPICIOUS.includes(reason.code)
             ) {
                 setMessages(before);
-                setSuspicion({
-                    findings: (reason.errors.findings as string[]) ?? [],
-                    level: (
-                        (reason.errors.recommended_level as Level[]) ?? [
-                            'confidential',
-                        ]
-                    )[0],
-                    text: content,
-                });
+                setSuspicion(
+                    suspicionFrom(
+                        reason,
+                        content,
+                        options.confirmed ?? false,
+                        false,
+                    ),
+                );
             } else {
                 setError(message(reason));
                 if (started && current) {
@@ -302,13 +343,22 @@ export function useChat(props: ChatProps, mayChoose: boolean) {
         }
     };
 
-    const regenerate = async (): Promise<void> => {
+    const regenerate = async (options: SendOptions = {}): Promise<void> => {
         if (busy || !conversation) {
             return;
         }
         const before = messages;
+        setSuspicion(null);
         setError(null);
         setBusy(true);
+        if (options.level && options.level !== settings.level) {
+            if (!(await change({ level: options.level }))) {
+                setBusy(false);
+
+                return;
+            }
+            setSettings((all) => ({ ...all, webSearch: false }));
+        }
         setMessages([
             ...(before.at(-1)?.role === 'assistant'
                 ? before.slice(0, -1)
@@ -316,10 +366,20 @@ export function useChat(props: ChatProps, mayChoose: boolean) {
             pending('assistant', ''),
         ]);
         try {
-            await listen(conversation.id, 'regenerate', {}, () => undefined);
+            await listen(
+                conversation.id,
+                'regenerate',
+                { flagged_sources: options.flagged ?? null },
+                () => undefined,
+            );
             await reload(conversation.id);
         } catch (reason) {
-            if (!(reason instanceof DOMException)) {
+            if (
+                reason instanceof ApiError &&
+                SUSPICIOUS.includes(reason.code)
+            ) {
+                setSuspicion(suspicionFrom(reason, '', false, true));
+            } else if (!(reason instanceof DOMException)) {
                 setError(message(reason));
             }
             await reload(conversation.id).catch(() => setMessages(before));
@@ -327,6 +387,12 @@ export function useChat(props: ChatProps, mayChoose: boolean) {
             setBusy(false);
         }
     };
+
+    /** Nach der Rückfrage weiter, mit dem Entscheid der Person. */
+    const resume = (from: Suspicion, options: SendOptions): void =>
+        void (from.regenerate
+            ? regenerate(options)
+            : ask(from.text, { confirmed: from.confirmed, ...options }));
 
     const upload = async (list: File[]): Promise<void> => {
         setError(null);
@@ -441,6 +507,7 @@ export function useChat(props: ChatProps, mayChoose: boolean) {
         change,
         ask,
         regenerate,
+        resume,
         stop: () => abort.current?.abort(),
         upload,
         removeFile,

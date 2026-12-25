@@ -30,13 +30,14 @@ class MessageController extends Controller
             'attachment_ids' => ['array', 'max:'.config('ai.limits.attachments_per_message')],
             'attachment_ids.*' => ['uuid', 'distinct'],
             'personal_data_confirmed' => ['boolean'],
+            'flagged_sources' => ['nullable', 'in:send,omit'],
         ]);
         if (($data['attachment_ids'] ?? []) !== []) {
             Gate::authorize('attachments.write');
         }
         $lock = $this->lock($conversation);
         try {
-            $turn = $chat->ask($user, $conversation, trim((string) $data['content']), array_values($data['attachment_ids'] ?? []), (bool) ($data['personal_data_confirmed'] ?? false));
+            $turn = $chat->ask($user, $conversation, trim((string) $data['content']), array_values($data['attachment_ids'] ?? []), (bool) ($data['personal_data_confirmed'] ?? false), $data['flagged_sources'] ?? null);
         } catch (\Throwable $e) {
             $lock->release();
             throw $e;
@@ -50,9 +51,10 @@ class MessageController extends Controller
         Gate::authorize('conversations.write');
         $user = $this->user($request);
         $conversation = $this->own($user, $conversation);
+        $data = $request->validate(['flagged_sources' => ['nullable', 'in:send,omit']]);
         $lock = $this->lock($conversation);
         try {
-            $turn = $chat->again($user, $conversation);
+            $turn = $chat->again($user, $conversation, $data['flagged_sources'] ?? null);
         } catch (\Throwable $e) {
             $lock->release();
             throw $e;

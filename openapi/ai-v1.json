@@ -678,7 +678,7 @@
             }
           },
           "409": {
-            "description": "`personal_data_suspected` (errors.findings, errors.recommended_level) oder `answer_in_progress`",
+            "description": "`personal_data_suspected` (errors.findings, errors.recommended_level), `personal_data_in_sources` (zusätzlich errors.files, errors.texts, errors.endpoint) oder `answer_in_progress`",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -789,7 +789,7 @@
             }
           },
           "409": {
-            "description": "`personal_data_suspected` (errors.findings, errors.recommended_level) oder `answer_in_progress`",
+            "description": "`personal_data_in_sources` (errors.findings, errors.recommended_level, errors.files, errors.texts, errors.endpoint) oder `answer_in_progress`",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -831,7 +831,17 @@
             },
             "example": "0198c2a0-0000-7000-8000-000000000001"
           }
-        ]
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegenerateInput"
+              }
+            }
+          }
+        }
       }
     },
     "/v1/me/messages/{message}/feedback": {
@@ -1920,11 +1930,41 @@
           "personal_data_confirmed": {
             "type": "boolean",
             "description": "nach dem Hinweis auf mögliche Personendaten bewusst senden"
+          },
+          "flagged_sources": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "send",
+              "omit",
+              null
+            ],
+            "description": "Antwort auf `personal_data_in_sources`: gefundene Abschnitte mit möglichen Personendaten bewusst senden oder weglassen"
           }
         },
         "required": [
           "content"
         ]
+      },
+      "RegenerateInput": {
+        "type": "object",
+        "properties": {
+          "flagged_sources": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "send",
+              "omit",
+              null
+            ],
+            "description": "Antwort auf `personal_data_in_sources`: gefundene Abschnitte mit möglichen Personendaten bewusst senden oder weglassen"
+          }
+        },
+        "required": []
       },
       "FeedbackInput": {
         "type": "object",

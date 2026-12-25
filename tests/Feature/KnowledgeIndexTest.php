@@ -8,6 +8,7 @@ use App\Models\InferenceEndpoint;
 use App\Models\KnowledgeChunk;
 use App\Models\KnowledgeCollection;
 use App\Models\KnowledgeFile;
+use App\Models\LanguageModel;
 use App\Models\User;
 use App\Support\EncryptedFiles;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -159,5 +160,74 @@ class KnowledgeIndexTest extends TestCase
         $this->forget();
         $this->assertStringContainsString('haus.md', $this->ask($this->question($user, $collection), 'Wie lange dauert die grosse Pause?'));
         $this->assertCount(1, $this->embedded());
+    }
+
+    /** Sammlung mit einer Datei, die über der Stufe liegt, und einer ohne Personendaten */
+    private function mixed(User $user, InferenceEndpoint $provider): Conversation
+    {
+        $collection = $this->collection($user);
+        $this->upload($collection, $provider)->assertSessionHasNoErrors();
+        $this->post("/wissen/{$collection->id}/dateien", ['endpoint_id' => $provider->id, 'files' => [UploadedFile::fake()->createWithContent('absenzen.md', 'Hans Muster, geboren am 3.4.2015, fehlt in der grossen Pause.')]])->assertSessionHasNoErrors();
+        $this->forget();
+
+        return $this->question($user, $collection);
+    }
+
+    private function sentToChat(string $text): bool
+    {
+        return Http::recorded(fn (Request $r): bool => str_ends_with($r->url(), '/chat/completions') && str_contains((string) json_encode($r->data(), JSON_UNESCAPED_UNICODE), $text))->isNotEmpty();
+    }
+
+    public function test_found_personal_data_needs_a_decision_before_it_reaches_a_provider(): void
+    {
+        $provider = $this->provider();
+        $this->model($provider);
+        $conversation = $this->mixed($this->signIn(), $provider);
+        $url = "/api/v1/me/conversations/{$conversation->id}/messages";
+
+        $this->postJson($url, ['content' => 'Wer fehlt in der Pause?'])->assertStatus(409)->assertJsonPath('code', 'personal_data_in_sources')
+            ->assertJsonPath('errors.files', ['absenzen.md, Abschnitt 1'])->assertJsonPath('errors.texts.0', 'Hans Muster, geboren am 3.4.2015, fehlt in der grossen Pause.')->assertJsonPath('errors.findings', ['Geburtsdatum'])->assertJsonPath('errors.recommended_level.0', 'confidential');
+        $this->assertSame(0, $conversation->messages()->count());
+        $this->assertFalse($this->sentToChat(''));
+        $this->postJson($url, ['content' => 'Pause?', 'flagged_sources' => 'ja'])->assertStatus(422);
+
+        $this->ask($conversation, 'Wer fehlt in der Pause?', ['flagged_sources' => 'omit']);
+        $this->assertTrue($this->sentToChat('zwanzig'));
+        $this->assertFalse($this->sentToChat('Muster'));
+
+        // auch «Neu erzeugen» fragt nach und behält bis zum Entscheid die alte Antwort
+        $again = "/api/v1/me/conversations/{$conversation->id}/regenerate";
+        $this->postJson($again)->assertStatus(409)->assertJsonPath('code', 'personal_data_in_sources');
+        $this->assertSame(2, $conversation->messages()->count());
+        $this->assertFalse($this->sentToChat('Muster'));
+        $this->postJson($again, ['flagged_sources' => 'send'])->assertOk()->streamedContent();
+        $this->assertTrue($this->sentToChat('Muster'));
+    }
+
+    public function test_no_decision_on_the_own_server_or_at_the_matching_level(): void
+    {
+        $provider = $this->provider();
+        $this->model($provider);
+        $user = $this->signIn('admin');
+        $conversation = $this->mixed($user, $provider);
+        $conversation->forceFill(['protection_level' => 'confidential'])->save();
+        $this->ask($conversation, 'Wer fehlt in der Pause?');
+        $this->assertTrue($this->sentToChat('Muster'));
+
+        LanguageModel::query()->where('purpose', 'chat')->update(['is_enabled' => false]);
+        $this->model($this->endpoint(), 'Eigenes');
+        $this->forget();
+        $this->ask($this->question($user, KnowledgeCollection::query()->sole()), 'Wer fehlt in der Pause?');
+        $this->assertCount(1, Http::recorded(fn (Request $r): bool => $r->url() === self::LOCAL.'/chat/completions'));
+    }
+
+    public function test_a_question_with_personal_data_is_confirmed_before_any_search(): void
+    {
+        $provider = $this->provider();
+        $this->model($provider);
+        $conversation = $this->mixed($this->signIn(), $provider);
+        $before = count($this->embedded());
+        $this->postJson("/api/v1/me/conversations/{$conversation->id}/messages", ['content' => 'Pause von Tim, geboren am 3.4.2015?'])->assertStatus(409)->assertJsonPath('code', 'personal_data_suspected');
+        $this->assertCount($before, $this->embedded());
     }
 }

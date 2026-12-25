@@ -432,9 +432,10 @@ function Files({ chat }: { chat: Chat }) {
     );
 }
 
-/** Vor dem Senden: mögliche Personendaten gefunden (die Stufe erhöhen, bewusst senden oder zurück). */
+/** Vor dem Senden: mögliche Personendaten in der Eingabe oder in gefundenen Abschnitten. */
 function Suspicion({ chat, props }: { chat: Chat; props: ChatProps }) {
     const { suspicion } = chat;
+    const sources = suspicion?.sources;
     const available =
         suspicion !== null &&
         activeModel(
@@ -443,13 +444,18 @@ function Suspicion({ chat, props }: { chat: Chat; props: ChatProps }) {
             chat.settings,
             usesImages(chat, props),
         ) !== undefined;
+    const current = LEVEL_LABEL[chat.settings.level];
 
     return (
         <Dialog
             open={suspicion !== null}
             onOpenChange={(open) => !open && chat.setSuspicion(null)}
             title="Mögliche Personendaten"
-            description={`Ihre Eingabe ist als «${LEVEL_LABEL[chat.settings.level]}» eingestuft, enthält aber möglicherweise Personendaten.`}
+            description={
+                sources
+                    ? `Zu Ihrer Frage wurden Abschnitte im Wissen gefunden, die möglicherweise Personendaten enthalten. Die Unterhaltung ist als «${current}» eingestuft. Die Antwort schreibt: ${sources.endpoint}.`
+                    : `Ihre Eingabe ist als «${current}» eingestuft, enthält aber möglicherweise Personendaten.`
+            }
             footer={
                 suspicion ? (
                     <div className="flex w-full flex-col gap-2">
@@ -457,7 +463,7 @@ function Suspicion({ chat, props }: { chat: Chat; props: ChatProps }) {
                             <Button
                                 icon={<ShieldAlert />}
                                 onClick={() =>
-                                    void chat.ask(suspicion.text, {
+                                    chat.resume(suspicion, {
                                         level: suspicion.level,
                                     })
                                 }
@@ -465,15 +471,30 @@ function Suspicion({ chat, props }: { chat: Chat; props: ChatProps }) {
                                 Stufe erhöhen und senden
                             </Button>
                         ) : null}
+                        {sources ? (
+                            <Button
+                                variant={available ? 'outline' : 'default'}
+                                onClick={() =>
+                                    chat.resume(suspicion, { flagged: 'omit' })
+                                }
+                            >
+                                Ohne diese Abschnitte senden
+                            </Button>
+                        ) : null}
                         <Button
                             variant="outline"
                             onClick={() =>
-                                void chat.ask(suspicion.text, {
-                                    confirmed: true,
-                                })
+                                chat.resume(
+                                    suspicion,
+                                    sources
+                                        ? { flagged: 'send' }
+                                        : { confirmed: true },
+                                )
                             }
                         >
-                            Es sind keine, senden
+                            {sources
+                                ? 'Unbedenklich, mit den Abschnitten senden'
+                                : 'Es sind keine, senden'}
                         </Button>
                     </div>
                 ) : null
@@ -485,10 +506,26 @@ function Suspicion({ chat, props }: { chat: Chat; props: ChatProps }) {
                     <li key={finding}>{finding}</li>
                 ))}
             </ul>
+            {sources ? (
+                <ul
+                    aria-label="Gefundene Abschnitte"
+                    tabIndex={0}
+                    className="mt-3 flex max-h-56 flex-col gap-2 overflow-y-auto text-sm wrap-anywhere"
+                >
+                    {sources.files.map((file, index) => (
+                        <li key={index} className="rounded-md border p-2">
+                            <span className="block font-medium">{file}</span>
+                            <span className="whitespace-pre-line">
+                                {sources.texts[index]}
+                            </span>
+                        </li>
+                    ))}
+                </ul>
+            ) : null}
             <p className="mt-3 text-sm text-muted-foreground">
                 {available
-                    ? `Passend ist «${LEVEL_LABEL[suspicion.level]}». Damit geht die Eingabe nur an Orte, die dafür freigegeben sind.`
-                    : 'Für die passende Schutzstufe steht Ihnen kein Modell zur Verfügung. Entfernen Sie die Angaben aus dem Text.'}
+                    ? `Passend ist «${LEVEL_LABEL[suspicion.level]}». Damit geht ${sources ? 'alles' : 'die Eingabe'} nur an Orte, die dafür freigegeben sind.`
+                    : `Für die passende Schutzstufe steht Ihnen kein Modell zur Verfügung. ${sources ? 'Lassen Sie die Abschnitte weg, wenn es Personendaten sind.' : 'Entfernen Sie die Angaben aus dem Text.'}`}
             </p>
         </Dialog>
     );

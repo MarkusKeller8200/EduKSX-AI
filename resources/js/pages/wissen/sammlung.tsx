@@ -132,11 +132,12 @@ export default function Collection({
                         <p>
                             Prüfen Sie vorher die Schutzstufe. Abschnitte mit
                             erkannten Personendaten über dieser Stufe gehen für
-                            den Suchindex nicht an den Anbieter. Die Suche nach
-                            gleichen Wörtern kann sie trotzdem finden und als
-                            Quelle an den Ort der Antwort senden. Die Prüfung
-                            erkennt nicht alles, zum Beispiel keine Namen und
-                            keine Klassenlisten.
+                            den Suchindex nicht an den Anbieter. Findet die
+                            Suche sie über gleiche Wörter, fragt der Chat nach,
+                            bevor sie an einen Anbieter gehen, ausser die
+                            Administration hat diese Prüfung ausgeschaltet. Die
+                            Prüfung erkennt nicht alles, zum Beispiel keine
+                            Namen und keine Klassenlisten.
                         </p>
                     </div>
                 </Alert>

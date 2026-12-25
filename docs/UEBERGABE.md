@@ -33,7 +33,8 @@ danach wird er geschlossen.
 | Anbieter, die Aufnahmen zeitversetzt umwandeln (Infomaniak laut Angabe Dritter): #32 | Offen |
 | Anbieter wählen und prüfen (#13): Vergleich, Prüfliste und Anfrage in [ANBIETERPRUEFUNG](ANBIETERPRUEFUNG.md) | In Arbeit |
 | Suchindex beim Schweizer Anbieter (#35): bestehende Sammlungen brauchen danach einmal «Neu indexieren» | Im Test |
-| Gefundene Abschnitte mit Personendaten an einen Anbieter senden, weglassen oder nachfragen (#37) | Offen |
+| Rückfrage, bevor gefundene Abschnitte mit Personendaten an einen Anbieter gehen (#37) | Im Test |
+| Verlauf vor dem Wechsel vom eigenen Server zu einem Anbieter prüfen (#39) | Offen |
 | Übrige Punkte (#11, #12, #14, #15): KONZEPT-AI, Abschnitt 8 | Offen |
 
 **Abgelegte Dateien aus Chats:** keine
@@ -63,7 +64,7 @@ gelegentlich gekürzt nach `PROJEKTSTAND-ARCHIV.md` verschieben.
 
 - Per Kachel entschieden: #13 (Schweizer Anbieter nach Nutzung) und #17 (Vektoren bleiben verschlüsselt). Anbieter aus
   öffentlichen Angaben verglichen; angefragt ist noch keiner.
-- #35 umgesetzt: Suchindex beim freigegebenen Anbieter.
+- #35 umgesetzt: Suchindex beim freigegebenen Anbieter. #37 umgesetzt: Rückfrage bei gefundenen Personendaten.
 
 ### Sitzung 2026-12-24 – Transkription
 
@@ -119,6 +120,9 @@ Entscheid 2026-12-25: Die Vektoren der Wissenssammlungen bleiben verschlüsselt,
 
 Entscheid 2026-12-25: Der Suchindex darf bei einem für die Stufe freigegebenen Schweizer Anbieter entstehen, «besonders
 schützenswert» nie (#35).
+
+Entscheid 2026-12-25: Enthalten gefundene Abschnitte mögliche Personendaten über der Stufe, fragt der Chat nach, bevor sie an
+einen Anbieter gehen (#37).
 
 Beschlüsse mit Datum, damit sie nicht erneut diskutiert werden («Entscheid JJJJ-MM-TT: …»). Dauerhafte Regeln
 gehören zusätzlich in AGENTS.md.
