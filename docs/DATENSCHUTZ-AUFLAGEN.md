@@ -23,6 +23,8 @@ Geprüft hat jeweils der `privacy-reviewer` in eigenem Kontext, nicht die Stelle
 | P4 | 2026-12-24 | Plan #18 | nicht freigeben | im Issue eingearbeitet |
 | P5 | 2026-12-24 | Umsetzung #18 | nicht freigeben | 13 bis 18 |
 | P6 | 2026-12-24 | Nachprüfung #18 | unbedenklich mit Auflagen | 16 bis 19 |
+| P7 | 2026-12-25 | Umsetzung #35 | nicht freigeben | 20 bis 23 |
+| P8 | 2026-12-25 | Nachprüfung #35 | unbedenklich mit Auflagen | 21, 22 |
 
 Urteile: «unbedenklich», «unbedenklich mit Auflagen» oder «nicht freigeben». Ein Urteil über einen Plan gilt nicht für
 die Umsetzung.
@@ -52,5 +54,9 @@ die Umsetzung.
 | 17 | P5 | vor dem Echtbetrieb | Rechtsgrundlage (§ 8 IDG), Vorabkontrolle, Vertrag für Audio, Regel für Aufnahmen auf Geräten | Schule, #2 und #14 | Offen |
 | 18 | P5 | Hinweis | Aufnahmen ohne Eintrag blieben liegen; Aufnahmen in Sicherungen | `Transcriber::sweepRecordings`; Sicherung in [Betrieb](BETRIEB.md) | In Arbeit |
 | 19 | P6 | Hinweis | Text kann bis 31 Tage bleiben (täglicher Lauf); die Version des Informationstextes belegt Ort und Chat-Frist nicht; Vergleich des Orts ohne Art und bei Diktaten nur beim Hochladen | `Transcriber`, `MeetingNotice` | Offen |
+| 20 | P7 | blockierend | Hinweis versprach, dass erkannte Personendaten nicht zum Anbieter gehen; als gefundene Quelle gehen sie an den Ort der Antwort | Hinweis in der Sammlung und Datenschutzseite berichtigt; Verhalten: #37 | Im Test |
+| 21 | P7 | vor dem Echtbetrieb | Prüfung je Abschnitt übersieht Klassenlisten (Spalte «Geburtsdatum») und Folgeteile eines Kapitels | Hinweis nennt die Lücke; Schutzstufe setzt die verantwortliche Person | Offen |
+| 22 | P7 | vor dem Echtbetrieb | Kein Nachweis, welche Datei an welchen Anbieter ging | `KnowledgeIndex`, Eintrag `ai.index_at_provider` mit Kennungen im Serverprotokoll; Aufbewahrung oder dauerhafter Nachweis noch festzulegen | In Arbeit |
+| 23 | P7 | Hinweis | «Neu indexieren» sendet auch früher geladene Dateien | Hinweis in der Sammlung | Im Test |
 
 Schwere: blockierend (vor dem Merge), vor dem Echtbetrieb, Hinweis. Nummern werden nicht neu vergeben.

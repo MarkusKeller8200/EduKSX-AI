@@ -39,7 +39,7 @@ Die Rechtsgrundlage trägt die Schule ein.
 | Empfänger | Zweck | Daten | Ort | Grundlage | Status |
 | --- | --- | --- | --- | --- | --- |
 | Interner KI-Server | Antwort, Suchindex und Transkription | alle Stufen | Schule | keine Bekanntgabe an Dritte | Offen |
-| Schweizer Anbieter | Antwort, Transkription | bis zur freigegebenen Stufe, nie besonders schützenswert | Schweiz | Vertrag je Anbieter | Offen |
+| Schweizer Anbieter | Antwort, Suchindex, Transkription | bis zur freigegebenen Stufe, nie besonders schützenswert | Schweiz | Vertrag je Anbieter | Offen |
 | Websuche, MCP-Werkzeuge | Suche | Suchbegriffe; Websuche nur bei «öffentlich» | je Werkzeug | Prüfung je Werkzeug | Offen |
 | EduKSX-Ident | Anmeldung | Kennung, Name, E-Mail | Schweiz | Plattform | Offen |
 

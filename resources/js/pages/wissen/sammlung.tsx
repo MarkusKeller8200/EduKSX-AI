@@ -52,7 +52,7 @@ const STATUS = {
 export default function Collection({
     collection,
     files,
-    semanticSearch,
+    indexPlace,
     maxBytes,
 }: {
     collection: {
@@ -65,7 +65,11 @@ export default function Collection({
         editable: boolean;
     };
     files: FileEntry[];
-    semanticSearch: boolean;
+    indexPlace: {
+        id: string;
+        label: string;
+        internal: boolean;
+    } | null;
     maxBytes: number;
 }) {
     const { errors } = usePage<SharedProps>().props;
@@ -110,11 +114,36 @@ export default function Collection({
                 <ScopeBadge scope={collection.sharing_scope} />
                 <span>Verantwortlich: {collection.owner}</span>
             </div>
-            {!semanticSearch ? (
+            {indexPlace === null ? (
                 <Alert variant="info" title="Suche nur nach Wörtern">
                     Für diese Schutzstufe ist kein Modell für den Suchindex
                     freigegeben. Gefunden werden darum nur gleiche Wörter, keine
                     ähnlichen Bedeutungen.
+                </Alert>
+            ) : null}
+            {collection.editable && indexPlace && !indexPlace.internal ? (
+                <Alert variant="info" title="Suchindex bei einem Anbieter">
+                    <div className="flex flex-col gap-2">
+                        <p>
+                            Beim Hinzufügen geht der Text der neuen Dateien an{' '}
+                            <strong>{indexPlace.label}</strong>, bei «Neu
+                            indexieren» der Text aller Dateien.
+                        </p>
+                        <p>
+                            Prüfen Sie vorher die Schutzstufe. Abschnitte mit
+                            erkannten Personendaten über dieser Stufe gehen für
+                            den Suchindex nicht an den Anbieter. Die Suche nach
+                            gleichen Wörtern kann sie trotzdem finden und als
+                            Quelle an den Ort der Antwort senden. Die Prüfung
+                            erkennt nicht alles, zum Beispiel keine Namen und
+                            keine Klassenlisten.
+                        </p>
+                    </div>
+                </Alert>
+            ) : null}
+            {errors.endpoint_id ? (
+                <Alert variant="destructive" announce>
+                    {errors.endpoint_id}
                 </Alert>
             ) : null}
             {collection.editable ? (
@@ -147,7 +176,10 @@ export default function Collection({
                                 onClick={() =>
                                     router.post(
                                         `/wissen/${collection.id}/dateien`,
-                                        { files: selected },
+                                        {
+                                            files: selected,
+                                            endpoint_id: indexPlace?.id,
+                                        },
                                         {
                                             preserveScroll: true,
                                             onStart: () => setBusy(true),
@@ -180,7 +212,7 @@ export default function Collection({
                                 onClick={() =>
                                     router.post(
                                         `/wissen/${collection.id}/indexieren`,
-                                        {},
+                                        { endpoint_id: indexPlace?.id },
                                         { preserveScroll: true },
                                     )
                                 }

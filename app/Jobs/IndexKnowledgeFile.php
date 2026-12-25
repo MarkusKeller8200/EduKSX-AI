@@ -20,7 +20,7 @@ class IndexKnowledgeFile implements ShouldQueue
 
     public bool $failOnTimeout = true;
 
-    public function __construct(public readonly string $organizationId, public readonly string $fileId) {}
+    public function __construct(public readonly string $organizationId, public readonly string $fileId, public readonly ?string $providerId = null) {}
 
     /** @return list<int> */
     public function backoff(): array
@@ -33,7 +33,7 @@ class IndexKnowledgeFile implements ShouldQueue
         Organization::run($this->organizationId, function () use ($index): void {
             $file = KnowledgeFile::query()->with('collection')->find($this->fileId);
             if ($file !== null) {
-                $index->build($file);
+                $index->build($file, $this->providerId);
             }
         });
     }

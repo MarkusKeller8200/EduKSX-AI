@@ -32,7 +32,8 @@ danach wird er geschlossen.
 | Aufnehmen direkt im Browser: EduKSX-Core sperrt das Mikrofon, [EduKSX-Core #531](https://github.com/MarkusKeller8200/EduKSX-Core/issues/531) | Offen |
 | Anbieter, die Aufnahmen zeitversetzt umwandeln (Infomaniak laut Angabe Dritter): #32 | Offen |
 | Anbieter wählen und prüfen (#13): Vergleich, Prüfliste und Anfrage in [ANBIETERPRUEFUNG](ANBIETERPRUEFUNG.md) | In Arbeit |
-| Suchindex beim Schweizer Anbieter erlauben (#35): ohne eigenen Server findet die Suche nur gleiche Wörter | Offen |
+| Suchindex beim Schweizer Anbieter (#35): bestehende Sammlungen brauchen danach einmal «Neu indexieren» | Im Test |
+| Gefundene Abschnitte mit Personendaten an einen Anbieter senden, weglassen oder nachfragen (#37) | Offen |
 | Übrige Punkte (#11, #12, #14, #15): KONZEPT-AI, Abschnitt 8 | Offen |
 
 **Abgelegte Dateien aus Chats:** keine
@@ -62,6 +63,7 @@ gelegentlich gekürzt nach `PROJEKTSTAND-ARCHIV.md` verschieben.
 
 - Per Kachel entschieden: #13 (Schweizer Anbieter nach Nutzung) und #17 (Vektoren bleiben verschlüsselt). Anbieter aus
   öffentlichen Angaben verglichen; angefragt ist noch keiner.
+- #35 umgesetzt: Suchindex beim freigegebenen Anbieter.
 
 ### Sitzung 2026-12-24 – Transkription
 
@@ -114,6 +116,9 @@ Team-Sitzungen auch beim geprüften Schweizer Anbieter (#18).
 Entscheid 2026-12-25: EduKSX-AI startet mit einem Schweizer Anbieter nach Nutzung, zuerst ohne Personendaten (#13).
 
 Entscheid 2026-12-25: Die Vektoren der Wissenssammlungen bleiben verschlüsselt, kein pgvector (#17).
+
+Entscheid 2026-12-25: Der Suchindex darf bei einem für die Stufe freigegebenen Schweizer Anbieter entstehen, «besonders
+schützenswert» nie (#35).
 
 Beschlüsse mit Datum, damit sie nicht erneut diskutiert werden («Entscheid JJJJ-MM-TT: …»). Dauerhafte Regeln
 gehören zusätzlich in AGENTS.md.

@@ -55,6 +55,8 @@ class KnowledgeController extends Controller
         $user = $this->user($request);
         $collection = KnowledgeCollection::query()->with(['owner', 'files'])->visibleTo($user)->findOrFail($collection);
 
+        $index = $gateway->indexing($collection->protection_level)?->endpoint;
+
         return Inertia::render('wissen/sammlung', [
             'collection' => [
                 'id' => $collection->id, 'name' => $collection->name, 'description' => $collection->description, 'protection_level' => $collection->protection_level->value,
@@ -63,7 +65,7 @@ class KnowledgeController extends Controller
             'files' => $collection->files->sortBy('file_name', SORT_NATURAL | SORT_FLAG_CASE)->map(fn (KnowledgeFile $f): array => [
                 'id' => $f->id, 'file_name' => $f->file_name, 'size_bytes' => $f->size_bytes, 'index_status' => $f->index_status, 'chunk_count' => $f->chunk_count, 'indexed_at' => $f->indexed_at?->toIso8601ZuluString(),
             ])->values()->all(),
-            'semanticSearch' => $gateway->embedding($collection->protection_level) !== null,
+            'indexPlace' => $index !== null ? ['id' => $index->id, 'label' => $index->label(), 'internal' => $index->isInternal()] : null,
             'maxBytes' => config('ai.limits.attachment_bytes'),
         ]);
     }
@@ -97,10 +99,11 @@ class KnowledgeController extends Controller
         $keys->each(fn (string $key) => EncryptedFiles::delete($key));
     }
 
-    public function upload(Request $request, string $collection): RedirectResponse
+    public function upload(Request $request, Gateway $gateway, string $collection): RedirectResponse
     {
         $collection = $this->editable($request, $collection);
         $request->validate(['files' => ['required', 'array', 'max:20'], 'files.*' => ['file', 'max:'.intdiv((int) config('ai.limits.attachment_bytes'), 1024)]]);
+        $provider = $this->confirmedProvider($request, $gateway, $collection);
         $files = $request->file('files');
         if ($collection->files()->count() + count($files) > (int) config('ai.limits.knowledge_files_per_collection')) {
             throw ValidationException::withMessages(['files' => 'Eine Sammlung fasst höchstens '.config('ai.limits.knowledge_files_per_collection').' Dateien.']);
@@ -121,7 +124,7 @@ class KnowledgeController extends Controller
                     'knowledge_collection_id' => $collection->id, 'file_name' => $name, 'mime_type' => $mime, 'size_bytes' => strlen($contents),
                     'storage_key' => EncryptedFiles::store('knowledge', $contents), 'content_hash' => $hash, 'index_status' => 'pending',
                 ]);
-                IndexKnowledgeFile::dispatch($collection->organization_id, $entry->id);
+                IndexKnowledgeFile::dispatch($collection->organization_id, $entry->id, $provider);
                 $added++;
             }
         }
@@ -130,12 +133,13 @@ class KnowledgeController extends Controller
         return $skipped === [] ? $message : $message->with('error', 'Nicht hinzugefügt: '.implode(', ', $skipped).'.');
     }
 
-    public function reindex(Request $request, string $collection): RedirectResponse
+    public function reindex(Request $request, Gateway $gateway, string $collection): RedirectResponse
     {
         $collection = $this->editable($request, $collection);
+        $provider = $this->confirmedProvider($request, $gateway, $collection);
         foreach ($collection->files as $file) {
             $file->forceFill(['index_status' => 'pending'])->save();
-            IndexKnowledgeFile::dispatch($collection->organization_id, $file->id);
+            IndexKnowledgeFile::dispatch($collection->organization_id, $file->id, $provider);
         }
 
         return back()->with('status', 'Die Dateien werden neu indexiert.');
@@ -189,6 +193,20 @@ class KnowledgeController extends Controller
             $collection->fill(['name' => $data['name'], 'description' => $data['description'] ?? null, 'protection_level' => $level, 'sharing_scope' => $data['sharing_scope']])->save();
             Links::shareWith($collection, $groups);
         });
+    }
+
+    /** Anbieter für den Suchindex, falls es kein eigener Server ist: Die Seite muss genau diesen Ort gezeigt haben. */
+    private function confirmedProvider(Request $request, Gateway $gateway, KnowledgeCollection $collection): ?string
+    {
+        $endpoint = $gateway->indexing($collection->protection_level)?->endpoint;
+        if ($endpoint === null || $endpoint->isInternal()) {
+            return null;
+        }
+        if ($request->input('endpoint_id') !== $endpoint->id) {
+            throw ValidationException::withMessages(['endpoint_id' => 'Der Ort für den Suchindex hat gewechselt. Prüfen Sie den Hinweis und versuchen Sie es noch einmal.']);
+        }
+
+        return $endpoint->id;
     }
 
     private function editable(Request $request, string $id): KnowledgeCollection

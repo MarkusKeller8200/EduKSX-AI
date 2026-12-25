@@ -56,17 +56,26 @@ class Gateway
         return $model->groups->contains(fn ($group): bool => in_array($group->id, $mine, true));
     }
 
-    /** Einbettung für den Suchindex: immer auf einem internen Betriebsort (KONZEPT-AI §6), unabhängig von der Stufe. */
-    public function embedding(ProtectionLevel $level): ?ModelDeployment
+    /** Ort, an dem der Suchindex einer Sammlung dieser Stufe entsteht (#35): bevorzugt auf einem internen Betriebsort. */
+    public function indexing(ProtectionLevel $level): ?ModelDeployment
     {
-        foreach ($this->catalog()->where('purpose', 'embedding') as $model) {
-            $route = $this->route($model, $level);
-            if ($route !== null && $route->endpoint->isInternal()) {
-                return $route;
-            }
-        }
+        $routes = $this->catalog()->where('purpose', 'embedding')->toBase()->map(fn (LanguageModel $m): ?ModelDeployment => $this->route($m, $level))->filter();
 
-        return null;
+        return $routes->first(fn (ModelDeployment $d): bool => $d->endpoint->isInternal()) ?? $routes->first();
+    }
+
+    /**
+     * Einbettung auf einem internen Betriebsort, sonst nur beim genannten Anbieter: jenem, den die Person beim Hochladen
+     * gesehen hat oder der auch die Antwort schreibt. So geht nichts an einen Ort, den die Oberfläche nicht nennt.
+     */
+    public function embedding(ProtectionLevel $level, ?string $providerId, ?string $modelId = null): ?ModelDeployment
+    {
+        return $this->catalog()->where('purpose', 'embedding')->where('is_enabled', true)
+            ->filter(fn (LanguageModel $m): bool => $modelId === null || $m->id === $modelId)
+            ->toBase()->flatMap(fn (LanguageModel $m): array => $m->deployments->sortBy(['priority', 'id'])->values()->all())
+            ->filter(fn (ModelDeployment $d): bool => $d->endpoint->accepts($level) && ($d->endpoint->isInternal() || $d->inference_endpoint_id === $providerId))
+            ->sortBy(fn (ModelDeployment $d): int => $d->endpoint->isInternal() ? 0 : 1)
+            ->first();
     }
 
     /** Umwandlung von Aufnahmen (AI-F-23): bevorzugt auf einem internen Betriebsort. */

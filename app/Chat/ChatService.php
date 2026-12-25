@@ -115,7 +115,7 @@ class ChatService
         };
 
         try {
-            [$sources, $used] = $this->gather($user, $conversation, $turn->question);
+            [$sources, $used] = $this->gather($user, $conversation, $turn->question, $turn->deployment->inference_endpoint_id);
             if ($sources !== []) {
                 $emit('sources', ['sources' => array_map(fn (Source $s, int $i): array => self::source($i + 1, $s->title, $s->location, $s->url), $sources, array_keys($sources))]);
             }
@@ -262,7 +262,7 @@ class ChatService
     }
 
     /** @return array{0: list<Source>, 1: list<string>} */
-    private function gather(User $user, Conversation $conversation, Message $question): array
+    private function gather(User $user, Conversation $conversation, Message $question, string $endpointId): array
     {
         $sources = [];
         $used = [];
@@ -272,7 +272,7 @@ class ChatService
         if ($ids->isNotEmpty()) {
             $collections = KnowledgeCollection::query()->whereKey($ids->all())->visibleTo($user)->get()
                 ->filter(fn (KnowledgeCollection $c): bool => $level->allows($c->protection_level));
-            $sources = $this->knowledge->search(array_values($collections->modelKeys()), $question->content, $level);
+            $sources = $this->knowledge->search(array_values($collections->modelKeys()), $question->content, $level, $endpointId);
         }
         if ($conversation->web_search && $level === ProtectionLevel::Public && $user->can('web_search.use')) {
             $tool = Tool::query()->where('tool_kind', 'web_search')->where('is_enabled', true)->first();
