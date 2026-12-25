@@ -1,25 +1,24 @@
+import { buildSitemap } from '@eduksx/ui';
+import type { SitemapPage, SitemapSection } from '@eduksx/ui';
 import { navigation } from '@/lib/nav';
 import type { Can } from '@/types/shared';
 
 /**
  * Sitemap nach EduKSX-Architektur, KONZEPT-MODULVORLAGE §4.5 (S1–S7): aus den Menüdaten, dazu von Hand die Seiten ohne
- * eigenen Menüpunkt. Sobald EduKSX-UI den Baustein `Sitemap` veröffentlicht, kommt die Darstellung von dort.
- * Neue Seite? Hier eintragen, sonst scheitert tests/Feature/SitemapTest.php.
+ * eigenen Menüpunkt. Neue Seite? Hier eintragen, sonst scheitert tests/Feature/SitemapTest.php.
  */
-export type SitemapPage = {
+type Entry = {
     /** Adresse wie in routes/web.php; mit Platzhalter ist sie kein Link */
     path: string;
     label: string;
-    /** Seite, über die man hinkommt */
+    /** Weg zur Seite, falls anders als über den Menüpunkt */
     via?: string;
     /** Recht der Route, falls strenger als beim Menüpunkt */
-    right?: string;
+    right?: keyof Can;
 };
 
-export type SitemapGroup = { label: string; items: SitemapPage[] };
-
 /** Seiten ohne Menüpunkt je Menüadresse; sichtbar nur zusammen mit diesem Menüpunkt */
-const PAGES: Record<string, SitemapPage[]> = {
+const PAGES: Record<string, Entry[]> = {
     '/': [{ path: '/chat/{conversation}', label: 'Unterhaltung', via: 'Chat' }],
     '/assistenten': [
         {
@@ -85,44 +84,66 @@ const PAGES: Record<string, SitemapPage[]> = {
     ],
 };
 
-const PUBLIC_PAGES: SitemapPage[] = [
+const PUBLIC_PAGES: Entry[] = [
     { path: '/impressum', label: 'Impressum' },
     { path: '/versionen', label: 'Versionen' },
     { path: '/entwickler', label: 'Entwicklung' },
     { path: '/api/docs', label: 'API' },
 ];
 
-export function sitemap(can: Can | undefined): SitemapGroup[] {
-    const groups = navigation(can).map((group) => ({
-        label: String(group.label),
-        items: (group.items ?? []).flatMap((item): SitemapPage[] => {
-            const path = item.href ?? '/';
+const page = (entry: Entry, via: string, can?: Can): SitemapPage => ({
+    path: entry.path,
+    label: entry.label,
+    reach: 'link',
+    via: entry.via ?? via,
+    hidden: entry.right !== undefined && !can?.[entry.right],
+});
 
-            return [
-                { path, label: String(item.label) },
-                ...(PAGES[path] ?? []).filter(
-                    (page) => !page.right || can?.[page.right as keyof Can],
+export function sitemap(can: Can | undefined): SitemapSection[] {
+    const groups = navigation(can);
+    const pages = Object.fromEntries(
+        groups
+            .flatMap((group) => group.items ?? [])
+            .map((item) => [
+                item.id,
+                (PAGES[item.href ?? ''] ?? []).map((entry) =>
+                    page(entry, String(item.label), can),
                 ),
-            ];
-        }),
-    }));
+            ]),
+    );
+    const more: Entry[] = [
+        ...(can?.['models.choose']
+            ? [{ path: '/konto/modelle', label: 'Meine Modelle' }]
+            : []),
+        ...(can
+            ? [
+                  { path: '/konto/daten', label: 'Meine Daten' },
+                  { path: '/konto/rechte', label: 'Meine Rollen und Rechte' },
+                  { path: '/konto/sicherheit', label: 'Konto und Sicherheit' },
+              ]
+            : [{ path: '/anmelden', label: 'Anmelden' }]),
+    ];
+    const section = (
+        id: string,
+        label: string,
+        via: string,
+        entries: Entry[],
+    ): SitemapSection => ({
+        id,
+        label,
+        nodes: entries.map((entry) => ({
+            id: entry.path,
+            label: entry.label,
+            href: entry.path,
+            reach: 'link',
+            via,
+            children: [],
+        })),
+    });
 
     return [
-        ...groups,
-        {
-            label: 'Weitere Seiten',
-            items: [
-                ...(can?.['models.choose']
-                    ? [{ path: '/konto/modelle', label: 'Meine Modelle' }]
-                    : []),
-                ...(can
-                    ? [{ path: '/konto/daten', label: 'Meine Daten' }]
-                    : []),
-                can
-                    ? { path: '/konto/sicherheit', label: 'Eigene Anmeldung' }
-                    : { path: '/anmelden', label: 'Anmelden' },
-                ...PUBLIC_PAGES,
-            ],
-        },
+        ...buildSitemap(groups, pages),
+        section('konto', can ? 'Konto' : 'Anmeldung', 'Menü der Person', more),
+        section('oeffentlich', 'Öffentliche Seiten', 'Fusszeile', PUBLIC_PAGES),
     ];
 }

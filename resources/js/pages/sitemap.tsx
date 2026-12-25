@@ -1,6 +1,6 @@
 import { Link, usePage } from '@inertiajs/react';
-import { SearchField } from '@eduksx/ui';
-import { useMemo, useState } from 'react';
+import { Sitemap as SitemapList } from '@eduksx/ui';
+import { useMemo } from 'react';
 import Page from '@/components/page';
 import { sitemap } from '@/lib/sitemap';
 import type { SharedProps } from '@/types/shared';
@@ -8,62 +8,11 @@ import type { SharedProps } from '@/types/shared';
 /** Alle Seiten nach dem Menü, nur was die Person öffnen darf; dazu die Seiten ohne eigenen Menüpunkt. */
 export default function Sitemap() {
     const { auth } = usePage<SharedProps>().props;
-    const [query, setQuery] = useState('');
-    const groups = useMemo(() => sitemap(auth?.can), [auth?.can]);
-    const needle = query.trim().toLocaleLowerCase('de-CH');
-    const shown = groups
-        .map((group) => ({
-            ...group,
-            items: group.items.filter((item) =>
-                item.label.toLocaleLowerCase('de-CH').includes(needle),
-            ),
-        }))
-        .filter((group) => group.items.length > 0);
+    const sections = useMemo(() => sitemap(auth?.can), [auth?.can]);
 
     return (
         <Page title="Sitemap" description="Alle Seiten, die Sie öffnen können">
-            <div className="max-w-md">
-                <SearchField
-                    value={query}
-                    onValueChange={setQuery}
-                    aria-label="Seite suchen"
-                    placeholder="Seite suchen"
-                />
-            </div>
-            <p role="status" className="sr-only">
-                {shown.reduce((sum, group) => sum + group.items.length, 0)}{' '}
-                Seiten
-            </p>
-            {shown.length === 0 ? <p>Keine Seite gefunden.</p> : null}
-            <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-                {shown.map((group) => (
-                    <section key={group.label}>
-                        <h2 className="mb-2 font-semibold">{group.label}</h2>
-                        <ul className="flex flex-col gap-1">
-                            {group.items.map((item) => (
-                                <li key={item.path}>
-                                    {item.path.includes('{') ? (
-                                        <span className="inline-block py-1">
-                                            {item.label}{' '}
-                                            <span className="text-sm text-muted-foreground">
-                                                (ohne Menüpunkt, über {item.via}
-                                                )
-                                            </span>
-                                        </span>
-                                    ) : (
-                                        <Link
-                                            href={item.path}
-                                            className="inline-block py-1 underline underline-offset-4"
-                                        >
-                                            {item.label}
-                                        </Link>
-                                    )}
-                                </li>
-                            ))}
-                        </ul>
-                    </section>
-                ))}
-            </div>
+            <SitemapList sections={sections} linkComponent={Link} />
         </Page>
     );
 }

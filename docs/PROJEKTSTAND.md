@@ -17,6 +17,7 @@
 | Transkription | AI-F-23: Diktate und Sitzungen als Datei, nur mit simuliertem Modell geprüft | Im Test | KONZEPT-AI |
 | Anmeldung | Passkey, Passwort mit zweitem Faktor; EduKSX-Ident vorbereitet | Im Test | KONZEPT-ANMELDUNG (Architektur) |
 | API v1 | 12 Pfade, `openapi/ai-v1.json` | Im Test | API-Standard (Architektur) |
+| Eigene Rollen und Rechte | `/konto/rechte` (RO29) | Im Test | KONZEPT-ROLLEN (Architektur) |
 | Sitemap | `/sitemap`, `sitemap.xml`, `robots.txt` (Regeln S1 bis S7) | Im Test | KONZEPT-MODULVORLAGE (Architektur) |
 | Docker | Image, `docker-lokal.ps1` | Im Test | [BETRIEB](BETRIEB.md) |
 

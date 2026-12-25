@@ -22,7 +22,7 @@ final class BaseData
     private const NO_ADDRESS = 'https://bitte-eintragen.invalid/v1';
 
     private const ROLES = [
-        'admin' => ['Administration', 'Betreibt die Plattform und hat immer alle Rechte.', 'admin'],
+        'admin' => ['Administration', 'Betreibt die Plattform und hat alle Rechte, ausser Konten einzuschränken und das Aufheben zu bestätigen.', 'admin'],
         'editor' => ['Wissensredaktion', 'Pflegt Wissenssammlungen und Assistenten für die Organisation.', 'editor'],
         'staff' => ['Mitarbeitende', 'Alle Mitarbeitenden der Schule.', 'staff'],
         'privacy' => ['Datenschutz', 'Schränkt die Bearbeitung einzelner Konten ein. Das Aufheben braucht zwei Personen mit dieser Rolle.', 'privacy'],

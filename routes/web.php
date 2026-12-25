@@ -18,6 +18,7 @@ use App\Http\Controllers\KnowledgeController;
 use App\Http\Controllers\LiftController;
 use App\Http\Controllers\ModelPreferenceController;
 use App\Http\Controllers\MyDataController;
+use App\Http\Controllers\MyRightsController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\RestrictionController;
 use App\Http\Controllers\TranscriptionController;
@@ -83,6 +84,7 @@ Route::middleware('auth')->group(function (): void {
 
     Route::get('/konto/modelle', [ModelPreferenceController::class, 'edit']);
     Route::put('/konto/modelle', [ModelPreferenceController::class, 'update']);
+    Route::get('/konto/rechte', MyRightsController::class);
     Route::get('/konto/daten', [MyDataController::class, 'show']);
     Route::get('/konto/daten/export', [MyDataController::class, 'download'])->middleware('throttle:5,10');
     Route::get('/konto/sicherheit', [SecurityController::class, 'show']);

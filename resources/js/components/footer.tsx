@@ -1,4 +1,4 @@
-import { usePage } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import {
     AppFooter,
     useViewAlign,
@@ -18,6 +18,7 @@ export default function Footer({ centered = false }: { centered?: boolean }) {
         <AppFooter
             {...page.props.footer}
             stage={stageLabel(page.props.footer.stage) ?? 'stabil'}
+            linkComponent={Link}
             widthClassName={pageWidthClass(view, page.component)}
             alignClassName={centered ? 'mx-auto' : viewAlignClass(align, true)}
         />
