@@ -13,7 +13,7 @@ weiterer Betriebsort ergänzen.
 | Öffentlich, intern (ohne Personendaten) | Start, sobald Vertrag und Freigabe eingetragen sind | Offen |
 | Vertraulich (Personendaten) | erst nach Prüfung nach Abschnitt 3 und Vorabkontrolle (#2) | Offen |
 | Besonders schützenswert | nicht möglich, nur auf einem eigenen Server. Damit gibt es vorerst auch keine Transkription von Gesprächen über einzelne Personen | Offen |
-| Suchindex der Wissenssammlungen | rechnet heute nur intern; ohne eigenen Server findet die Suche nur gleiche Wörter (#35) | Offen |
+| Suchindex der Wissenssammlungen | beim Anbieter bis zu seiner freigegebenen Stufe, wenn dort ein Modell für den Suchindex zugeordnet ist (#35) | Im Test |
 
 ## 2. Vergleich
 
@@ -87,7 +87,8 @@ Zürich und ihren Angaben zur [Auslagerung in der Volksschule](https://www.daten
 | Konto beim Anbieter eröffnen, Kostenobergrenze setzen, falls möglich | Schule | Offen |
 | Zugangsschlüssel als `AI_SECRET_INFOMANIAK` hinterlegen ([Betrieb](BETRIEB.md), Abschnitt 2) | Betrieb | Offen |
 | Adresse der Schnittstelle eintragen, Vertrag und Freigabe erfassen, «Zulässig bis» höchstens «intern» | Administration | Offen |
-| Ein Chat-Modell zuordnen und einschalten, «Verbindung testen» (#11) | Administration | Offen |
+| Ein Chat-Modell und ein Modell für den Suchindex beim **gleichen** Betriebsort zuordnen und einschalten, sonst findet die Suche nur gleiche Wörter; «Verbindung testen» (#11) | Administration | Offen |
+| Bestehende Sammlungen: Schutzstufe prüfen, dann «Neu indexieren» | Verantwortliche der Sammlung | Offen |
 
 ## 6. Verlauf
 

@@ -54,7 +54,12 @@ export default function PrivacyNotice({
                     </li>
                     <li>
                         <strong>Wissen:</strong> Dateien, die jemand in eine
-                        Sammlung lädt, und der daraus erstellte Suchindex.
+                        Sammlung lädt, und der daraus erstellte Suchindex. Er
+                        entsteht auf dem eigenen Server oder bei einem
+                        freigegebenen Schweizer Anbieter, je nach Schutzstufe.
+                        Die Sammlung nennt den Anbieter vor dem Hochladen. Ihre
+                        Frage und die gefundenen Abschnitte gehen an den Ort,
+                        der die Antwort schreibt.
                     </li>
                     <li>
                         <strong>Nutzung:</strong> Zeitpunkt, Modell,

@@ -2,6 +2,7 @@
 
 namespace App\Knowledge;
 
+use App\Chat\PersonalDataCheck;
 use App\Gateway\ChatClient;
 use App\Gateway\Gateway;
 use App\Models\KnowledgeChunk;
@@ -10,6 +11,7 @@ use App\Support\EncryptedFiles;
 use App\Support\Organization;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
 /** Baut den Suchindex einer Datei auf: Text lesen, zerlegen, einbetten, verschlüsselt ablegen. */
@@ -19,7 +21,8 @@ class KnowledgeIndex
 
     public function __construct(private readonly Gateway $gateway, private readonly ChatClient $client) {}
 
-    public function build(KnowledgeFile $file): void
+    /** @param string|null $providerId Anbieter, den die Person beim Hochladen gesehen hat; ohne ihn nur intern */
+    public function build(KnowledgeFile $file, ?string $providerId = null): void
     {
         $file->forceFill(['index_status' => 'indexing'])->save();
         $path = (string) tempnam(sys_get_temp_dir(), 'ai');
@@ -30,10 +33,16 @@ class KnowledgeIndex
             @unlink($path);
         }
         // Ohne freigegebenes Einbettungsmodell bleibt die Stichwortsuche; «Neu indexieren» ergänzt die Vektoren später
-        $route = $this->gateway->embedding($file->collection->protection_level);
+        $level = $file->collection->protection_level;
+        $route = $this->gateway->embedding($level, $providerId);
+        if ($route !== null && ! $route->endpoint->isInternal()) {
+            Log::info('ai.index_at_provider', ['file_id' => $file->id, 'endpoint_id' => $route->inference_endpoint_id]);   // Nachweis der Bekanntgabe, ohne Inhalt
+        }
         $rows = [];
         foreach (array_chunk($chunks, self::BATCH) as $batch) {
-            $vectors = $route !== null ? $this->client->embed($route, array_column($batch, 'text')) : [];
+            // Abschnitte mit möglichen Personendaten über der Stufe der Sammlung kommen bei einem Anbieter nicht in den Suchindex
+            $texts = $route === null ? [] : array_filter(array_column($batch, 'text'), fn (string $text): bool => $route->endpoint->isInternal() || PersonalDataCheck::inspect($text, $level) === null);
+            $vectors = $route !== null && $texts !== [] ? array_combine(array_keys($texts), $this->client->embed($route, array_values($texts))) : [];
             foreach ($batch as $i => $chunk) {
                 $rows[] = [
                     'id' => (string) Str::uuid7(), 'organization_id' => Organization::id(), 'knowledge_file_id' => $file->id, 'position' => count($rows) + 1,

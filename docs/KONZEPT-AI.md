@@ -128,7 +128,11 @@ und Glossary werden in EduKSX-AI als Werkzeuge über MCP genutzt.
 - **Weiterleitung:** erster aktiver, freigegebener Betriebsort des Modells mit `max_protection_level ≥ Schutzstufe`, interner
   Server zuerst. Der Server erzwingt die Regel, nicht nur die Oberfläche. Für Werkzeuge gilt dieselbe Regel.
 - **Interner Server:** Inferenz mit vLLM, Schnittstelle wie bei OpenAI.
-- **Wissen:** Dateien in Abschnitte zerlegen, Einbettung auf dem internen Server, Suche in PostgreSQL.
+- **Wissen:** Dateien in Abschnitte zerlegen, Einbettung auf dem internen Server, Suche in PostgreSQL. Ohne internen Server
+  darf ein Schweizer Anbieter den Suchindex rechnen, der für die Schutzstufe der Sammlung freigegeben ist (#35, BESCHLOSSEN
+  25.12.2026); «besonders schützenswert» bleibt intern. Die Sammlung nennt den Anbieter vor dem Hochladen. Abschnitte mit
+  möglichen Personendaten über der Stufe kommen dort nicht in den Suchindex; als gefundene Quelle können sie an den Ort der
+  Antwort gehen (#37, OFFEN). Die Frage geht nur an den Ort, der auch die Antwort schreibt.
 - **Antworten** als Ereignisstrom (`delta`, `sources`, `done`).
 - **Tabellen** (Schema `ai`): `ai_settings`, `roles`, `role_permissions`, `user_accounts`, `user_groups`, `user_group_members`,
   `inference_endpoints`, `endpoint_checks`, `models`, `model_groups`, `model_preferences`, `model_capabilities`, `model_deployments`, `default_models`, `tools`,
@@ -268,7 +272,8 @@ Gemeinsame Prüfpunkte aller Module:
 | Rechteübersicht, Sitemap und Modulwechsel aus EduKSX-UI | [#15](https://github.com/MarkusKeller8200/EduKSX-AI/issues/15) | BESCHLOSSEN (Architektur) | Offen |
 | Datenexport und Einschränkung der Bearbeitung | [#16](https://github.com/MarkusKeller8200/EduKSX-AI/issues/16) | BESCHLOSSEN (Architektur) | Im Test |
 | pgvector für grosse Bestände (AI7) | [#17](https://github.com/MarkusKeller8200/EduKSX-AI/issues/17) | BESCHLOSSEN 25.12.2026: nein, Vektoren bleiben verschlüsselt | Erledigt 🟢 |
-| Suchindex beim Schweizer Anbieter | [#35](https://github.com/MarkusKeller8200/EduKSX-AI/issues/35) | ZU PRÜFEN | Offen |
+| Suchindex beim Schweizer Anbieter | [#35](https://github.com/MarkusKeller8200/EduKSX-AI/issues/35) | BESCHLOSSEN 25.12.2026 (Kachel) | Im Test |
+| Gefundene Abschnitte mit Personendaten bei einem Anbieter | [#37](https://github.com/MarkusKeller8200/EduKSX-AI/issues/37) | OFFEN | Offen |
 | Transkription (AI-F-23) | [#18](https://github.com/MarkusKeller8200/EduKSX-AI/issues/18) | BESCHLOSSEN 24.12.2026, Ausgestaltung EMPFOHLEN | Im Test |
 | Zugang für Lernende (AI8) | [#19](https://github.com/MarkusKeller8200/EduKSX-AI/issues/19) | BESCHLOSSEN 24.12.2026: vorerst nein | Erledigt 🟢 |
 | Modelle pro Gruppe freigeben | [#23](https://github.com/MarkusKeller8200/EduKSX-AI/issues/23) | EMPFOHLEN | Im Test |
@@ -296,6 +301,7 @@ die Chats des Projekts «EduKSX-Prototyp» bis 15.12.2026.
 
 ## 10. Verlauf
 
+- 2026-12-25: Suchindex auch beim freigegebenen Schweizer Anbieter (#35).
 - 2026-12-25: Entscheide per Kachel: Start mit Schweizer Anbieter nach Nutzung (AI6, #13), Vektoren bleiben verschlüsselt (AI7, #17).
 - 2026-12-24: Transkription umgesetzt (AI-F-23, #18). Entscheide per Kachel: Diktate und Sitzungen, Sitzungen nach Inhalt getrennt; Lernende vorerst ohne Zugang (AI8, #19).
 - 2026-12-24: Aufheben durch das Schulpräsidium und Hinweis auf fällige Überprüfungen umgesetzt (AI-F-30, #29), Vorschlag per Kachel freigegeben.
