@@ -58,17 +58,7 @@ class HandleInertiaRequests extends Middleware
         $repository = rtrim((string) config('ai.footer.repository'), '/');
         $build = strtolower(trim((string) config('ai.footer.build')));
         $source = $repository.(preg_match('/^[0-9a-f]{7,40}$/', $build) === 1 ? '/tree/'.$build : '');
-        $links = [
-            ['label' => 'KI-Hinweise', 'href' => '/ki-hinweise'],
-            ['label' => 'Impressum', 'href' => '/impressum'],
-            ['label' => 'API', 'href' => '/api/docs'],
-            ['label' => 'Entwicklung', 'href' => '/entwickler'],
-        ];
-        foreach (['data_license' => 'Datenlizenz', 'pages' => 'Dokumentation', 'support' => 'Unterstützen'] as $key => $label) {
-            if ((string) config('ai.footer.'.$key) !== '') {
-                $links[] = ['label' => $label, 'href' => (string) config('ai.footer.'.$key), 'external' => true];
-            }
-        }
+        $optional = fn (string $key): ?string => (string) config('ai.footer.'.$key) !== '' ? (string) config('ai.footer.'.$key) : null;
 
         return [
             'version' => AppVersion::version(),
@@ -78,10 +68,17 @@ class HandleInertiaRequests extends Middleware
             'helpHref' => '/hilfe',
             'privacyHref' => '/datenschutz',
             'legalHref' => '/rechtliches',
+            'imprintHref' => '/impressum',
+            'apiHref' => '/api/docs',
+            'developerHref' => '/entwickler',
+            'aiHref' => '/ki-hinweise',
+            'dataLicense' => $optional('data_license') !== null ? 'Datenlizenz' : null,
+            'dataLicenseUrl' => $optional('data_license'),
+            'pagesUrl' => $optional('pages'),
+            'sponsorUrl' => $optional('support'),
             'sourceUrl' => $source,
             'sourceLicense' => 'AGPL-3.0',
-            'issuesUrl' => (string) config('ai.footer.issues') !== '' ? (string) config('ai.footer.issues') : null,
-            'links' => $links,
+            'issuesUrl' => $optional('issues'),
         ];
     }
 }

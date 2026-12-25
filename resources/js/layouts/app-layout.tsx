@@ -200,6 +200,7 @@ const guestItems = [
 const myModels = visit('modelle', 'Meine Modelle', '/konto/modelle');
 const accountItems = [
     visit('daten', 'Meine Daten', '/konto/daten'),
+    visit('rechte', 'Meine Rollen und Rechte', '/konto/rechte'),
     visit('sicherheit', 'Konto und Sicherheit', '/konto/sicherheit'),
     visit('hilfe', 'Hilfe', '/hilfe'),
     visit('sitemap', 'Sitemap', '/sitemap'),

@@ -35,7 +35,8 @@ danach wird er geschlossen.
 | Suchindex beim Schweizer Anbieter (#35): bestehende Sammlungen brauchen danach einmal «Neu indexieren» | Im Test |
 | Rückfrage, bevor gefundene Abschnitte mit Personendaten an einen Anbieter gehen (#37) | Im Test |
 | Verlauf vor dem Wechsel vom eigenen Server zu einem Anbieter prüfen (#39) | Offen |
-| Übrige Punkte (#11, #12, #14, #15): KONZEPT-AI, Abschnitt 8 | Offen |
+| Rechteübersicht und Sitemap (#15); offen bleiben der Modulwechsel (Adressen der Module) und die Daten aus dem Core | Im Test |
+| Übrige Punkte (#11, #12, #14): KONZEPT-AI, Abschnitt 8 | Offen |
 
 **Abgelegte Dateien aus Chats:** keine
 
@@ -65,6 +66,7 @@ gelegentlich gekürzt nach `PROJEKTSTAND-ARCHIV.md` verschieben.
 - Per Kachel entschieden: #13 (Schweizer Anbieter nach Nutzung) und #17 (Vektoren bleiben verschlüsselt). Anbieter aus
   öffentlichen Angaben verglichen; angefragt ist noch keiner.
 - #35 umgesetzt: Suchindex beim freigegebenen Anbieter. #37 umgesetzt: Rückfrage bei gefundenen Personendaten.
+- #15 teilweise umgesetzt: Rechteübersicht und Sitemap, EduKSX-UI 0.15.0. #17 und #19 geschlossen.
 
 ### Sitzung 2026-12-24 – Transkription
 

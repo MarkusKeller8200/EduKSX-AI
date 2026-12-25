@@ -270,7 +270,7 @@ Gemeinsame Prüfpunkte aller Module:
 | Betriebsmodell und Kosten (AI6), Anbieterprüfung: Vertrag, Standort, kein Training, CLOUD Act | [#13](https://github.com/MarkusKeller8200/EduKSX-AI/issues/13) | Betriebsmodell BESCHLOSSEN 25.12.2026, Anbieter OFFEN | In Arbeit |
 | Prüfpunkte vor dem Echtbetrieb (Abschnitt 7) | [#14](https://github.com/MarkusKeller8200/EduKSX-AI/issues/14) | OFFEN | Offen |
 | Folgenabschätzung bzw. Vorabkontrolle nach IDG vor dem Echtbetrieb (DZ8) | [#2](https://github.com/MarkusKeller8200/EduKSX-AI/issues/2) | BESCHLOSSEN (Architektur) | In Arbeit |
-| Rechteübersicht, Sitemap und Modulwechsel aus EduKSX-UI | [#15](https://github.com/MarkusKeller8200/EduKSX-AI/issues/15) | BESCHLOSSEN (Architektur) | Offen |
+| Rechteübersicht, Sitemap und Modulwechsel aus EduKSX-UI | [#15](https://github.com/MarkusKeller8200/EduKSX-AI/issues/15) | BESCHLOSSEN (Architektur); Rechteübersicht und Sitemap umgesetzt, Modulwechsel wartet auf die Adressen der Module | Im Test |
 | Datenexport und Einschränkung der Bearbeitung | [#16](https://github.com/MarkusKeller8200/EduKSX-AI/issues/16) | BESCHLOSSEN (Architektur) | Im Test |
 | pgvector für grosse Bestände (AI7) | [#17](https://github.com/MarkusKeller8200/EduKSX-AI/issues/17) | BESCHLOSSEN 25.12.2026: nein, Vektoren bleiben verschlüsselt | Erledigt 🟢 |
 | Suchindex beim Schweizer Anbieter | [#35](https://github.com/MarkusKeller8200/EduKSX-AI/issues/35) | BESCHLOSSEN 25.12.2026 (Kachel) | Im Test |
@@ -303,6 +303,8 @@ die Chats des Projekts «EduKSX-Prototyp» bis 15.12.2026.
 
 ## 10. Verlauf
 
+- 2026-12-25: Rechteübersicht und Sitemap aus EduKSX-UI 0.15.0 (#15). Die Daten der Rechteübersicht entstehen im Modul, bis der
+  EduKSX-Core seinen Baustein veröffentlicht und die in EduKSX-AI änderbaren Rechte kennt.
 - 2026-12-25: Rückfrage, bevor gefundene Personendaten an einen Anbieter gehen (#37).
 - 2026-12-25: Suchindex auch beim freigegebenen Schweizer Anbieter (#35).
 - 2026-12-25: Entscheide per Kachel: Start mit Schweizer Anbieter nach Nutzung (AI6, #13), Vektoren bleiben verschlüsselt (AI7, #17).
