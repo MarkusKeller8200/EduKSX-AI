@@ -30,7 +30,7 @@ Preise in CHF ohne MWST, je Million Tokens (Eingabe / Antwort).
 | Unterauftragnehmer | je Dienst in den Bedingungen, Widerspruch innert 30 Tagen | Everyware AG, Phoenix Technologies AG | nicht gefunden |
 | Lücke im Vertrag | KI, kantonales Recht und Amtsgeheimnis nicht erwähnt; Übermittlung in die EU nicht ausgeschlossen | kantonales Recht und Amtsgeheimnis nicht erwähnt | Vertrag anfordern |
 | Transkription | Whisper, Text kommt [zeitversetzt](https://github.com/jleonor/InfomaniakAiTools) (Angabe Dritter), geht erst nach #32 | Whisper, 0.007 pro Minute; direkte Antwort zu testen | vorhanden, auch Schweizerdeutsch; Schnittstelle zu testen |
-| Suchindex | Modell vorhanden, Preis nicht geprüft | ja | ja |
+| Suchindex | [Qwen3 Embedding 8B](https://www.infomaniak.com/en/hosting/ai-services/prices), 0.07 | ja | ja |
 | Status | Offen | Offen | Offen |
 
 **Swisscom** ist nicht weiter verglichen: Die gefundenen Preise sind Monatspauschalen ab CHF 1'000 und stammen von August 2025.
@@ -80,16 +80,28 @@ Zürich und ihren Angaben zur [Auslagerung in der Volksschule](https://www.daten
 >
 > Freundliche Grüsse
 
-## 5. Einrichten für den Probebetrieb
+## 5. Einrichten für den Probebetrieb mit Infomaniak (#11)
 
-| Schritt | Wer | Status |
-| --- | --- | --- |
-| Konto beim Anbieter eröffnen, Kostenobergrenze setzen, falls möglich | Schule | Offen |
-| Zugangsschlüssel als `AI_SECRET_INFOMANIAK` hinterlegen ([Betrieb](BETRIEB.md), Abschnitt 2) | Betrieb | Offen |
-| Adresse der Schnittstelle eintragen, Vertrag und Freigabe erfassen, «Zulässig bis» höchstens «intern» | Administration | Offen |
-| Ein Chat-Modell und ein Modell für den Suchindex beim **gleichen** Betriebsort zuordnen und einschalten, sonst findet die Suche nur gleiche Wörter; «Verbindung testen» (#11) | Administration | Offen |
-| Bestehende Sammlungen: Schutzstufe prüfen, dann «Neu indexieren» | Verantwortliche der Sammlung | Offen |
+Nur erfundene Texte verwenden. Angaben aus öffentlichen Quellen vom 2026-12-25; gegen das echte Konto noch nicht geprüft.
+
+| Nr. | Schritt | Wer | Status |
+| --- | --- | --- | --- |
+| 1 | Im [Infomaniak Manager](https://manager.infomaniak.com) «AI Services» eröffnen. Eine Kreditkarte ist nötig; [im ersten Monat ist eine Million Credits gratis](https://www.infomaniak.com/en/support/faq/2845/ai-services-discover-the-sovereign-ai-platform-and-its-usage-modes) | Schule | Offen |
+| 2 | [Ausgabenlimite des Produkts setzen](https://infomaniak.com/en/support/faq/2845/quick-start-guide-llm-api) (braucht Rechte für die Abrechnung) und die Produktnummer (Product ID) notieren | Schule | Offen |
+| 3 | [API-Token erstellen](https://www.infomaniak.com/en/support/faq/2582/manager-create-and-manage-authentication-tokens-for-the-infomaniak-api), Bereich «ai-tools», mit kurzer Gültigkeit. Er wird nur einmal angezeigt; nie in ein Issue, einen Chat oder die Verwaltung schreiben | Schule | Offen |
+| 4 | In `%LOCALAPPDATA%\eduksx-ai-docker\einstellungen.env` die Zeile `AI_SECRET_INFOMANIAK=…` ergänzen und das Skript mit `-OhneDemo` neu starten ([Betrieb](BETRIEB.md)). So antwortet sicher kein simuliertes Modell | Betrieb | Offen |
+| 5 | «Betriebsorte» › «Infomaniak»: Adresse `https://api.infomaniak.com/2/ai/PRODUKTNUMMER/openai/v1` (Nummer einsetzen), Verweis `INFOMANIAK`, Schutzstufe höchstens «Intern» | Administration | Offen |
+| 6 | Dort den Vertrag auf «Abgeschlossen» stellen, sobald die Schule ihn gelesen hat: Die [Vereinbarung zur Datenverarbeitung](https://www.infomaniak.com/documents/privacy/DPA/Vereinbarung_zur_Datenverarbeitung_(DPA).pdf) ist Teil der Nutzungsbedingungen. Freigabe «Freigegeben», «Aktiv» einschalten, speichern, «Verbindung testen». Für Personendaten genügt das nicht, siehe Abschnitt 3 | Administration | Offen |
+| 7 | «Modelle»: «Apertus 1.5 70B» und «Qwen3 Embedding 8B» je dem Betriebsort «Infomaniak» zuordnen, speichern und in der Liste einschalten. Beide beim **gleichen** Betriebsort, sonst findet die Suche nur gleiche Wörter | Administration | Offen |
+| 8 | «Standardmodell je Schutzstufe»: Apertus für «Öffentlich» und «Intern» wählen | Administration | Offen |
+| 9 | Testliste in #11 durchgehen, dazu eine neue Sammlung mit einem erfundenen Dokument anlegen | Administration | Offen |
+| 10 | Bestehende Sammlungen: Schutzstufe prüfen, dann «Neu indexieren» | Verantwortliche der Sammlung | Offen |
+
+Die Kennungen `swiss-ai/Apertus-v1.5-70B` und `Qwen/Qwen3-Embedding-8B` stehen so in der
+[Preisliste](https://www.infomaniak.com/en/hosting/ai-services/prices) (0.70 / 2.50 und 0.07). Wer stattdessen Qwen3.5 397B
+nimmt, trägt beim Betriebsort den Namen `Qwen/Qwen3.5-397B-A17B-FP8` ein.
 
 ## 6. Verlauf
 
 - 2026-12-25: Entscheid zum Betriebsmodell, Vergleich aus öffentlichen Angaben angelegt.
+- 2026-12-25: Schritte für den Probebetrieb mit Infomaniak ergänzt (Adresse, Token, Modelle).
