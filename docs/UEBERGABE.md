@@ -1,11 +1,11 @@
 # Übergabe an einen neuen Chat – EduKSX-AI
 
-Stand: **2026-12-24** – Erste Fassung in `main` (#3), noch kein Release.
+Stand: **2026-12-25** – Erste Fassung in `main` (#3), noch kein Release.
 [PROJEKTSTAND.md](PROJEKTSTAND.md) (aktuell), [PROJEKTSTAND-ARCHIV.md](PROJEKTSTAND-ARCHIV.md) (Verlauf), Konzepte in
 `docs/KONZEPT-*.md`. Bei jeder Übergabe nachführen, spätestens wenn in einem Chat oder Thread alles erledigt ist –
 danach wird er geschlossen.
 
-## Start nächster Chat (Übergabe 2026-12-24)
+## Start nächster Chat (Übergabe 2026-12-25)
 
 **Zuerst lesen:** CLAUDE.md → AGENTS.md → dieser Abschnitt → PROJEKTSTAND.md → passende `KONZEPT-*.md`.
 
@@ -30,8 +30,9 @@ danach wird er geschlossen.
 | Aufheben durch das Schulpräsidium, Hinweis auf fällige Überprüfungen (#29) | Im Test |
 | Transkription (#18): Diktate und Sitzungen; Ausgestaltung nach dem Vorschlag im Issue | Im Test |
 | Aufnehmen direkt im Browser: EduKSX-Core sperrt das Mikrofon, [EduKSX-Core #531](https://github.com/MarkusKeller8200/EduKSX-Core/issues/531) | Offen |
-| Anbieter, die Aufnahmen zeitversetzt umwandeln (Infomaniak ist zu prüfen): #32 | Offen |
-| Betriebsmodell (#13) und Suche mit pgvector (#17): Kacheln warten auf Antwort | Offen |
+| Anbieter, die Aufnahmen zeitversetzt umwandeln (Infomaniak laut Angabe Dritter): #32 | Offen |
+| Anbieter wählen und prüfen (#13): Vergleich, Prüfliste und Anfrage in [ANBIETERPRUEFUNG](ANBIETERPRUEFUNG.md) | In Arbeit |
+| Suchindex beim Schweizer Anbieter erlauben (#35): ohne eigenen Server findet die Suche nur gleiche Wörter | Offen |
 | Übrige Punkte (#11, #12, #14, #15): KONZEPT-AI, Abschnitt 8 | Offen |
 
 **Abgelegte Dateien aus Chats:** keine
@@ -56,6 +57,11 @@ danach wird er geschlossen.
 
 Neueste oben. Je Sitzung: Datum und Zeit, Thema, umgesetzte Issues, Entscheide (mit Datum), Offenes. Ältere Sitzungen
 gelegentlich gekürzt nach `PROJEKTSTAND-ARCHIV.md` verschieben.
+
+### Sitzung 2026-12-25 – Betriebsmodell und Suche
+
+- Per Kachel entschieden: #13 (Schweizer Anbieter nach Nutzung) und #17 (Vektoren bleiben verschlüsselt). Anbieter aus
+  öffentlichen Angaben verglichen; angefragt ist noch keiner.
 
 ### Sitzung 2026-12-24 – Transkription
 
@@ -104,6 +110,10 @@ Entscheid 2026-12-24: Lernende erhalten vorerst keinen Zugang; später prüfen (
 
 Entscheid 2026-12-24: Transkription für Diktate und Sitzungen. Gespräche über einzelne Personen nur auf dem eigenen Server,
 Team-Sitzungen auch beim geprüften Schweizer Anbieter (#18).
+
+Entscheid 2026-12-25: EduKSX-AI startet mit einem Schweizer Anbieter nach Nutzung, zuerst ohne Personendaten (#13).
+
+Entscheid 2026-12-25: Die Vektoren der Wissenssammlungen bleiben verschlüsselt, kein pgvector (#17).
 
 Beschlüsse mit Datum, damit sie nicht erneut diskutiert werden («Entscheid JJJJ-MM-TT: …»). Dauerhafte Regeln
 gehören zusätzlich in AGENTS.md.

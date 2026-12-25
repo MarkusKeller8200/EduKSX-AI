@@ -50,8 +50,8 @@ Zugangsdaten und Schlüssel gehören in keine Stufe und nie in den Chat.
 | AI3 | Namen im Produkt | Modelle und öffentlich angebotene Schweizer Anbieter dürfen genannt und verlinkt werden | BESCHLOSSEN 23.11.2026 | Erledigt 🟢 |
 | AI4 | Schutzstufen | vier Stufen wie im Prototyp, Zuordnung nach Abschnitt 2 | BESCHLOSSEN 24.12.2026 (Kachel); Zuordnung EMPFOHLEN | Erledigt 🟢 |
 | AI5 | Anbindung externer KI-Anbieter | eigenes Gateway in EduKSX-AI als Ausnahme zur Regel «Fremdsysteme mit Personendaten nur über Connectors» (#134), weil Antworten laufend übertragen und die Schutzstufe je Anfrage geprüft wird; in EduKSX-Architektur nachzuführen | BESCHLOSSEN 24.12.2026 (Kachel) | Offen |
-| AI6 | Betriebsmodell | eigener Server, gemietete GPU in der Schweiz oder Inferenz-API | OFFEN (Kosten, Aufwand) | Offen |
-| AI7 | Technik | umgesetzt: eigenes Gateway in PHP (OpenAI-kompatibel, ohne weiteren Dienst); Suche ohne pgvector, weil die Vektoren verschlüsselt sind (trägt einige Tausend Abschnitte). Offen: vLLM auf dem Server, pgvector für grosse Bestände | ZU PRÜFEN | In Arbeit |
+| AI6 | Betriebsmodell | Start mit einem Schweizer Anbieter nach Nutzung, zuerst ohne Personendaten; ein eigener Server kann später dazukommen und bleibt für «besonders schützenswert» nötig. Vergleich und Prüfliste: [ANBIETERPRUEFUNG](ANBIETERPRUEFUNG.md) | BESCHLOSSEN 25.12.2026 (Kachel) | In Arbeit |
+| AI7 | Technik | umgesetzt: eigenes Gateway in PHP (OpenAI-kompatibel, ohne weiteren Dienst); Suche ohne pgvector, weil die Vektoren verschlüsselt sind (trägt einige Tausend Abschnitte). Die Vektoren bleiben verschlüsselt, pgvector kommt nicht: 2'000 Abschnitte brauchen rund 0,4 bis 1,1 Sekunden. vLLM erst mit einem eigenen Server | BESCHLOSSEN 25.12.2026 (Kachel, Verschlüsselung) | Im Test |
 | AI8 | Zugang für Lernende | vorerst nein, später prüfen; die Rolle bleibt vorbereitet und gesperrt. Vor einer Prüfung nötig: Betrieb für Mitarbeitende erprobt, eigenes Konzept (Alter, Aufsicht, Lehrmittel), eigene Folgenabschätzung und Vorabkontrolle, Information der Eltern ([Datenschutzbeauftragte ZH](https://www.datenschutz.ch/tb/2023/einsatz-von-ki-in-schulen)) | BESCHLOSSEN 24.12.2026 (Kachel) | Erledigt 🟢 |
 | AI9 | Icon | EduKSX-UI enthält ab 0.13.0 ein eigenes Icon «ai»; EduKSX-AI verwendet es | EMPFOHLEN | Im Test |
 
@@ -231,7 +231,7 @@ Der Auftrag vom 24.12.2026 im Chat gilt als Freigabe für die Umsetzung. Diese P
 | AI-P-07 | Protokoll enthält keine Inhalte (Stichprobe Gateway-, Server- und Anbieterprotokolle). | Datenschutz | In Arbeit |
 | AI-P-08 | Löschung nach Aufbewahrungsfrist inkl. Anhängen und Suchindex nachgewiesen. | Datenschutz | In Arbeit |
 | AI-P-09 | Werkzeuge (MCP) nur mit Rechten der angemeldeten Person; Anweisungen aus Dokumenten und Websuche können keine Werkzeuge auslösen (Prompt-Injection-Test). | Sicherheit | In Arbeit |
-| AI-P-10 | Gateway, vLLM, pgvector und Oberflächen-Komponenten in `third-party.json` mit Lizenz und Pflege eingetragen. | Betrieb | In Arbeit |
+| AI-P-10 | Gateway, vLLM und Oberflächen-Komponenten in `third-party.json` mit Lizenz und Pflege eingetragen. | Betrieb | In Arbeit |
 
 Gemeinsame Prüfpunkte aller Module:
 
@@ -262,12 +262,13 @@ Gemeinsame Prüfpunkte aller Module:
 | Erste Fassung testen | [#10](https://github.com/MarkusKeller8200/EduKSX-AI/issues/10) | Auftrag 24.12.2026 | Im Test |
 | Echtes Sprachmodell anbinden und testen | [#11](https://github.com/MarkusKeller8200/EduKSX-AI/issues/11) | ZU PRÜFEN | Offen |
 | Anmeldung mit EduKSX-Ident testen | [#12](https://github.com/MarkusKeller8200/EduKSX-AI/issues/12) | ZU PRÜFEN | Offen |
-| Betriebsmodell und Kosten (AI6), Anbieterprüfung: Vertrag, Standort, kein Training, CLOUD Act | [#13](https://github.com/MarkusKeller8200/EduKSX-AI/issues/13) | OFFEN | Offen |
+| Betriebsmodell und Kosten (AI6), Anbieterprüfung: Vertrag, Standort, kein Training, CLOUD Act | [#13](https://github.com/MarkusKeller8200/EduKSX-AI/issues/13) | Betriebsmodell BESCHLOSSEN 25.12.2026, Anbieter OFFEN | In Arbeit |
 | Prüfpunkte vor dem Echtbetrieb (Abschnitt 7) | [#14](https://github.com/MarkusKeller8200/EduKSX-AI/issues/14) | OFFEN | Offen |
 | Folgenabschätzung bzw. Vorabkontrolle nach IDG vor dem Echtbetrieb (DZ8) | [#2](https://github.com/MarkusKeller8200/EduKSX-AI/issues/2) | BESCHLOSSEN (Architektur) | In Arbeit |
 | Rechteübersicht, Sitemap und Modulwechsel aus EduKSX-UI | [#15](https://github.com/MarkusKeller8200/EduKSX-AI/issues/15) | BESCHLOSSEN (Architektur) | Offen |
 | Datenexport und Einschränkung der Bearbeitung | [#16](https://github.com/MarkusKeller8200/EduKSX-AI/issues/16) | BESCHLOSSEN (Architektur) | Im Test |
-| pgvector für grosse Bestände (AI7) | [#17](https://github.com/MarkusKeller8200/EduKSX-AI/issues/17) | ZU PRÜFEN | Offen |
+| pgvector für grosse Bestände (AI7) | [#17](https://github.com/MarkusKeller8200/EduKSX-AI/issues/17) | BESCHLOSSEN 25.12.2026: nein, Vektoren bleiben verschlüsselt | Erledigt 🟢 |
+| Suchindex beim Schweizer Anbieter | [#35](https://github.com/MarkusKeller8200/EduKSX-AI/issues/35) | ZU PRÜFEN | Offen |
 | Transkription (AI-F-23) | [#18](https://github.com/MarkusKeller8200/EduKSX-AI/issues/18) | BESCHLOSSEN 24.12.2026, Ausgestaltung EMPFOHLEN | Im Test |
 | Zugang für Lernende (AI8) | [#19](https://github.com/MarkusKeller8200/EduKSX-AI/issues/19) | BESCHLOSSEN 24.12.2026: vorerst nein | Erledigt 🟢 |
 | Modelle pro Gruppe freigeben | [#23](https://github.com/MarkusKeller8200/EduKSX-AI/issues/23) | EMPFOHLEN | Im Test |
@@ -295,6 +296,7 @@ die Chats des Projekts «EduKSX-Prototyp» bis 15.12.2026.
 
 ## 10. Verlauf
 
+- 2026-12-25: Entscheide per Kachel: Start mit Schweizer Anbieter nach Nutzung (AI6, #13), Vektoren bleiben verschlüsselt (AI7, #17).
 - 2026-12-24: Transkription umgesetzt (AI-F-23, #18). Entscheide per Kachel: Diktate und Sitzungen, Sitzungen nach Inhalt getrennt; Lernende vorerst ohne Zugang (AI8, #19).
 - 2026-12-24: Aufheben durch das Schulpräsidium und Hinweis auf fällige Überprüfungen umgesetzt (AI-F-30, #29), Vorschlag per Kachel freigegeben.
 - 2026-12-24: Datenexport, Einschränkung und Nutzungslimit umgesetzt (AI-F-27 bis 29). Entscheid per Kachel: eigene Rolle «Datenschutz»; die übrigen Vorschläge sind noch zu bestätigen.
