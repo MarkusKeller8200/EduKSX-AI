@@ -70,7 +70,7 @@ export default function Privacy({ settings }: { settings: Settings }) {
                                     setData('personal_data_check', v)
                                 }
                                 label="Vor dem Senden auf Personendaten prüfen"
-                                hint="Findet zum Beispiel AHV-Nummern, Geburtsdaten und Hinweise auf Gesundheit. Die Prüfung läuft auf diesem Server und findet nicht alles."
+                                hint="Findet zum Beispiel AHV-Nummern, Geburtsdaten und Hinweise auf Gesundheit, in der Frage, in Anhängen und bei einem Anbieter auch in gefundenen Abschnitten. Die Prüfung läuft auf diesem Server und findet nicht alles."
                             />
                             <Switch
                                 checked={data.show_error_notice}

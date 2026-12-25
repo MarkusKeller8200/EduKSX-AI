@@ -41,8 +41,11 @@ class ChatService
         private readonly McpClient $mcp,
     ) {}
 
-    /** @param list<string> $attachmentIds */
-    public function ask(User $user, Conversation $conversation, string $content, array $attachmentIds, bool $confirmed): ChatTurn
+    /**
+     * @param  list<string>  $attachmentIds
+     * @param  string|null  $flagged  Antwort auf die Rückfrage zu gefundenen Abschnitten: `send`, `omit` oder noch keine
+     */
+    public function ask(User $user, Conversation $conversation, string $content, array $attachmentIds, bool $confirmed, ?string $flagged = null): ChatTurn
     {
         UsageLimits::assertAvailable($user);
         $attachments = MessageAttachment::query()->whereKey($attachmentIds)->where('user_id', $user->id)->whereNull('message_id')->get();
@@ -58,6 +61,7 @@ class ChatService
         }
         // vor dem Speichern prüfen: Eine abgewiesene Frage bleibt nicht liegen
         $deployment = $this->resolve($user, $conversation, $attachments, $hint !== null);
+        [$knowledge, $sent] = $this->knowledge($user, $conversation, $content, $deployment, $flagged);
 
         $question = DB::transaction(function () use ($conversation, $content, $attachments): Message {
             $locked = Conversation::query()->lockForUpdate()->findOrFail($conversation->id);
@@ -72,11 +76,11 @@ class ChatService
             return $question;
         });
 
-        return new ChatTurn($conversation, $question, $deployment, $hint !== null);
+        return new ChatTurn($conversation, $question, $deployment, $hint !== null || $sent, $knowledge);
     }
 
     /** Letzte Antwort verwerfen und die letzte Frage nochmals stellen (AI-F-01). */
-    public function again(User $user, Conversation $conversation): ChatTurn
+    public function again(User $user, Conversation $conversation, ?string $flagged = null): ChatTurn
     {
         UsageLimits::assertAvailable($user);
         $this->assertLevel($user, $conversation);
@@ -88,9 +92,10 @@ class ChatService
             throw new ProblemException(422, 'nothing_to_regenerate', 'In dieser Unterhaltung gibt es noch keine Frage.');
         }
         $deployment = $this->resolve($user, $conversation, $question->attachments, false);
+        [$knowledge, $sent] = $this->knowledge($user, $conversation, $question->content, $deployment, $flagged);
         $conversation->messages()->where('position', '>', $question->position)->delete();
 
-        return new ChatTurn($conversation, $question->unsetRelations(), $deployment, false);
+        return new ChatTurn($conversation, $question->unsetRelations(), $deployment, $sent, $knowledge);
     }
 
     /**
@@ -115,7 +120,7 @@ class ChatService
         };
 
         try {
-            [$sources, $used] = $this->gather($user, $conversation, $turn->question, $turn->deployment->inference_endpoint_id);
+            [$sources, $used] = $this->gather($user, $conversation, $turn);
             if ($sources !== []) {
                 $emit('sources', ['sources' => array_map(fn (Source $s, int $i): array => self::source($i + 1, $s->title, $s->location, $s->url), $sources, array_keys($sources))]);
             }
@@ -261,23 +266,55 @@ class ChatService
         return PersonalDataCheck::inspect($content."\n".$transcript."\n".$attachments->map(fn (MessageAttachment $a): string => $a->file_name."\n".$a->extracted_text)->implode("\n"), $conversation->protection_level);
     }
 
-    /** @return array{0: list<Source>, 1: list<string>} */
-    private function gather(User $user, Conversation $conversation, Message $question, string $endpointId): array
+    /**
+     * Abschnitte aus dem Wissen. Enthalten sie mögliche Personendaten über der Stufe der Unterhaltung und schreibt ein Anbieter
+     * die Antwort, entscheidet vorher die Person (#37). Auf dem eigenen Server verlassen sie die Schule nicht.
+     *
+     * @return array{0: list<Source>, 1: bool} Abschnitte und ob beanstandete bewusst mitgehen
+     */
+    private function knowledge(User $user, Conversation $conversation, string $question, ModelDeployment $deployment, ?string $flagged): array
     {
-        $sources = [];
-        $used = [];
         $level = $conversation->protection_level;
         // nur Sammlungen, welche die Person heute noch sehen darf, auch wenn der Assistent mehr kennt
         $ids = $conversation->collections()->allRelatedIds()->merge($conversation->assistant?->collections()->allRelatedIds() ?? [])->unique();
-        if ($ids->isNotEmpty()) {
-            $collections = KnowledgeCollection::query()->whereKey($ids->all())->visibleTo($user)->get()
-                ->filter(fn (KnowledgeCollection $c): bool => $level->allows($c->protection_level));
-            $sources = $this->knowledge->search(array_values($collections->modelKeys()), $question->content, $level, $endpointId);
+        if ($ids->isEmpty()) {
+            return [[], false];
         }
-        if ($conversation->web_search && $level === ProtectionLevel::Public && $user->can('web_search.use')) {
+        $collections = KnowledgeCollection::query()->whereKey($ids->all())->visibleTo($user)->get()
+            ->filter(fn (KnowledgeCollection $c): bool => $level->allows($c->protection_level));
+        $sources = $this->knowledge->search(array_values($collections->modelKeys()), $question, $level, $deployment->inference_endpoint_id);
+        if ($deployment->endpoint->isInternal() || ! AiSetting::current()->personal_data_check) {
+            return [$sources, false];
+        }
+        $hints = array_filter(array_map(fn (Source $s): ?array => PersonalDataCheck::inspect($s->title."\n".$s->content, $level), $sources));
+        if ($hints === [] || $flagged === 'send') {
+            return [$sources, $hints !== []];
+        }
+        if ($flagged === 'omit') {
+            return [array_values(array_diff_key($sources, $hints)), false];
+        }
+        $sensitive = in_array(ProtectionLevel::Sensitive, array_column($hints, 'level'), true);
+
+        $shown = array_values(array_intersect_key($sources, $hints));
+
+        throw new ProblemException(409, 'personal_data_in_sources', 'Gefundene Abschnitte enthalten möglicherweise Personendaten.', ['Cache-Control' => 'no-store, private'], errors: [
+            'findings' => array_values(array_unique(array_merge(...array_column($hints, 'findings')))),
+            'recommended_level' => [($sensitive ? ProtectionLevel::Sensitive : ProtectionLevel::Confidential)->value],
+            'files' => array_map(fn (Source $s): string => implode(', ', array_filter([$s->title, $s->location])), $shown),
+            'texts' => array_map(fn (Source $s): string => $s->content, $shown),   // die Person darf die Sammlung lesen und muss die Stelle beurteilen können
+            'endpoint' => [$deployment->endpoint->label()],
+        ]);
+    }
+
+    /** @return array{0: list<Source>, 1: list<string>} Abschnitte aus dem Wissen und Treffer der Websuche */
+    private function gather(User $user, Conversation $conversation, ChatTurn $turn): array
+    {
+        $sources = $turn->knowledge;
+        $used = [];
+        if ($conversation->web_search && $conversation->protection_level === ProtectionLevel::Public && $user->can('web_search.use')) {
             $tool = Tool::query()->where('tool_kind', 'web_search')->where('is_enabled', true)->first();
             if ($tool !== null) {
-                $sources = [...$sources, ...$this->web->search($tool, $question->content)];
+                $sources = [...$sources, ...$this->web->search($tool, $turn->question->content)];
                 $used[] = $tool->name;
             }
         }

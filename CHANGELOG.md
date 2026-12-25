@@ -14,7 +14,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
   Personendaten werden vor dem Senden gemeldet.
 - **Assistenten** mit Anweisungen, Modell, Wissen, Gesprächsanfängen, Freigabe, Export und Import.
 - **Wissenssammlungen** mit Indexierung im Hintergrund und Quellenangaben in der Antwort. Der Suchindex entsteht auf dem
-  eigenen Server oder bei einem Schweizer Anbieter, der für die Schutzstufe freigegeben ist (#35).
+  eigenen Server oder bei einem Schweizer Anbieter, der für die Schutzstufe freigegeben ist (#35). Bevor gefundene Abschnitte
+  mit möglichen Personendaten an einen Anbieter gehen, fragt der Chat nach (#37).
 - **Modellwahl:** «Auto», nach Zweck (Text, Denken, Programmieren, Schnell) oder ein bestimmtes Modell. Eigene Favoriten
   mit Reihenfolge und ein eigenes Standardmodell unter «Meine Modelle» (#24, #25).
 - **Modelle pro Gruppe:** Die Verwaltung kann ein Modell auf ausgewählte Gruppen beschränken. Alle anderen sehen es
