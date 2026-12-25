@@ -36,7 +36,8 @@ danach wird er geschlossen.
 | Rückfrage, bevor gefundene Abschnitte mit Personendaten an einen Anbieter gehen (#37) | Im Test |
 | Verlauf vor dem Wechsel vom eigenen Server zu einem Anbieter prüfen (#39) | Offen |
 | Rechteübersicht und Sitemap (#15); offen bleiben der Modulwechsel (Adressen der Module) und die Daten aus dem Core | Im Test |
-| Übrige Punkte (#11, #12, #14): KONZEPT-AI, Abschnitt 8 | Offen |
+| Echtes Modell testen (#11): Schritte in [ANBIETERPRUEFUNG](ANBIETERPRUEFUNG.md), Abschnitt 5; wartet auf Konto und Schlüssel | Offen |
+| Übrige Punkte (#12, #14): KONZEPT-AI, Abschnitt 8 | Offen |
 
 **Abgelegte Dateien aus Chats:** keine
 
