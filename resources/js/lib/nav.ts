@@ -9,6 +9,7 @@ import {
     Building2,
     CircleHelp,
     Gauge,
+    Landmark,
     LockOpen,
     MessageSquareText,
     Plug,
@@ -79,6 +80,7 @@ export function navigation(can: Can | undefined): NavGroup[] {
         groups.push({
             id: 'datenschutzstelle',
             label: 'Datenschutzstelle',
+            short: 'Datenschutz',
             icon: icon(ShieldCheck),
             color: 'var(--chart-4)',
             items: [link('/einschraenkungen', 'Eingeschränkte Konten', Ban)],
@@ -88,7 +90,8 @@ export function navigation(can: Can | undefined): NavGroup[] {
         groups.push({
             id: 'schulpraesidium',
             label: 'Schulpräsidium',
-            icon: icon(ShieldCheck),
+            short: 'Präsidium',
+            icon: icon(Landmark),
             color: 'var(--chart-4)',
             items: [link('/aufhebungen', 'Aufhebungen', LockOpen)],
         });
