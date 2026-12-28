@@ -1,6 +1,6 @@
 # Konzept: EduKSX-AI – Interne KI
 
-Stand: 2026-12-24 · Modulschlüssel `ai` (noch im Modulregister einzutragen) · Status: **ENTWURF, erste Fassung umgesetzt (Im Test)** · Verantwortlich: Markus Keller
+Stand: 2026-12-28 · Modulschlüssel `ai` (noch im Modulregister einzutragen) · Status: **ENTWURF, erste Fassung veröffentlicht (0.1.0)** · Verantwortlich: Markus Keller
 
 **Verbindlichkeit** (nach [KONZEPT-VORLAGE](https://github.com/MarkusKeller8200/EduKSX-Architektur/blob/main/docs/KONZEPT-VORLAGE.md)): **BESCHLOSSEN** = Vorgabe von Markus Keller mit Datum,
 **EMPFOHLEN** = Vorschlag, **OFFEN** = vor der Umsetzung zu entscheiden, **ZU PRÜFEN** = Recht, Technik, Lizenz oder Kosten klären.
@@ -77,36 +77,36 @@ und Glossary werden in EduKSX-AI als Werkzeuge über MCP genutzt.
 
 | ID | Anforderung | Priorität | Herkunft im Prototyp | Status |
 | --- | --- | --- | --- | --- |
-| AI-F-01 | Chat mit fortlaufender Antwort (Ereignisstrom), Abbrechen, Neu erzeugen, Kopieren; Antworten mit Markdown. | MUSS | Chat | Im Test |
-| AI-F-02 | Unterhaltungen: Liste nach Zeit gruppiert, Suche im Titel und Inhalt, Anheften, Umbenennen, Löschen. | MUSS | Chat › Liste | Im Test |
-| AI-F-03 | Modellwahl je Unterhaltung; nur Modelle mit zulässigem Betriebsort wählbar, gesperrte mit Grund. | MUSS | Chat › Modell | Im Test |
-| AI-F-04 | Schutzstufe je Unterhaltung (öffentlich, intern, vertraulich, besonders schützenswert); Wechsel prüft Modell und Wissen. | MUSS (BESCHLOSSEN, AI4) | Chat › Schutzbedarf | Im Test |
-| AI-F-05 | Anzeige des Betriebsorts bei jeder Unterhaltung und Antwort (intern bzw. Anbieter und Standort). | MUSS | Chat › Betriebsort | Im Test |
-| AI-F-06 | Prüfung auf mögliche Personendaten vor dem Senden mit Vorschlag, den Schutzbedarf zu erhöhen. | MUSS | Dialog «Mögliche Personendaten», auch für gefundene Abschnitte bei einem Anbieter (#37) | Im Test |
-| AI-F-07 | Dateien anhängen (PDF, Word, Excel, Text, Bild bei Modellen mit Bildverständnis). | MUSS | Anhang | Im Test |
-| AI-F-08 | Wissenssammlungen: Dateien hochladen, Indexierung im Hintergrund, Status je Datei, Schutzbedarf, Freigabe. | MUSS | Wissen | Im Test |
-| AI-F-09 | Antworten mit Wissen nennen ihre Quellen (Datei und Stelle). | MUSS | Quellen | Im Test |
-| AI-F-10 | Assistenten mit Anweisungen, Modell, Wissen, Schutzbedarf, Gesprächsanfängen und Freigabe (nur ich, Gruppen, Organisation). | MUSS | Assistenten | Im Test |
-| AI-F-11 | Assistenten exportieren und importieren (JSON «eduksx-ai-assistant/1», ohne Wissen und Freigabe). | SOLL | Exportieren/Importieren | Im Test |
-| AI-F-12 | Rückmeldung je Antwort (hilfreich/nicht hilfreich mit Grund und freiwilliger Bemerkung). | SOLL | Daumen | Im Test |
-| AI-F-13 | Websuche nur bei Schutzbedarf «öffentlich» und wenn eingeschaltet. | MUSS | Websuche | Im Test |
-| AI-F-14 | Werkzeuge über das Model Context Protocol, u. a. EduKSX-Codex (Rechtssammlung) und EduKSX-Glossary; je Werkzeug «zulässig bis». | SOLL | Werkzeuge | Im Test |
-| AI-F-15 | Modellkatalog: Kennung, Herkunft, Lizenz, Grösse, Kontext, Fähigkeiten, Betriebsorte; neue Modelle ausgeschaltet. | MUSS | Verwaltung › Modelle | Im Test |
-| AI-F-16 | Standardmodell je Schutzbedarf. | MUSS | Verwaltung › Modelle | Im Test |
-| AI-F-17 | Betriebsorte mit Art, Standort, Schnittstelle, Nachweisen, CLOUD Act, Vertrag (ADV), Freigabe und «zulässig bis»; Verbindung testen. | MUSS | Verwaltung › Betriebsorte | Im Test |
-| AI-F-18 | Rollen mit Rechtematrix; Administration fest. | MUSS | Verwaltung › Rollen & Rechte | Im Test |
-| AI-F-19 | Personen (aus EduKSX-Ident) mit Rolle, Gruppen und Sperre; Gruppen für Freigaben. | MUSS | Verwaltung › Benutzer & Gruppen | Im Test |
-| AI-F-20 | Organisationsangaben und Hinweis an das Modell (Ton, Schreibweise), jeder Unterhaltung vorangestellt. | SOLL | Verwaltung › Organisation | Im Test |
-| AI-F-21 | Datenschutzregeln: Aufbewahrung 1–365 Tage, Schutzbedarf neuer Unterhaltungen, Protokollierung nur Metadaten, Personendaten-Prüfung. | MUSS | Verwaltung › Datenschutz | Im Test |
-| AI-F-22 | Systemzustand: Erreichbarkeit und Antwortzeit je Betriebsort, GPU-Auslastung eigener Hardware, Suchindex, Nutzung je Modell, Rückmeldungen. | SOLL | Verwaltung › Systemzustand | Im Test |
-| AI-F-24 | Modelle auf Gruppen beschränken, zusätzlich zur Schutzstufe (#23). | SOLL (EMPFOHLEN) | neu, Vergleich Mammouth AI | Im Test |
-| AI-F-25 | Wahl nach Zweck oder «Auto» nach festen Regeln (#24). | SOLL (EMPFOHLEN) | neu, Vergleich Mammouth AI | Im Test |
-| AI-F-26 | Eigene Favoriten und eigenes Standardmodell (#25). | SOLL (EMPFOHLEN) | neu, Vergleich Mammouth AI | Im Test |
-| AI-F-27 | Eigene Daten als ZIP herunterladen (#16). | MUSS (Architektur) | neu | Im Test |
-| AI-F-28 | Bearbeitung eines Kontos einschränken, Rolle «Datenschutz», Aufheben zu zweit (#16). | MUSS (Architektur, E84) | neu | Im Test |
-| AI-F-29 | Nutzungslimit pro Person oder Gruppe im gleitenden Zeitfenster (#26). | SOLL (EMPFOHLEN) | neu, Vergleich Mammouth AI | Im Test |
-| AI-F-30 | Aufheben durch das Schulpräsidium, wenn die zweite Person fehlt; Hinweis auf fällige Überprüfungen (#29). | MUSS (Architektur, E84 h) | neu | Im Test |
-| AI-F-23 | Transkription (Sprache zu Text) für Sitzungen und Diktate. | SOLL (Entscheid 24.12.2026) | Seite «Transkription» | Im Test |
+| AI-F-01 | Chat mit fortlaufender Antwort (Ereignisstrom), Abbrechen, Neu erzeugen, Kopieren; Antworten mit Markdown. | MUSS | Chat | Erledigt 🟢 |
+| AI-F-02 | Unterhaltungen: Liste nach Zeit gruppiert, Suche im Titel und Inhalt, Anheften, Umbenennen, Löschen. | MUSS | Chat › Liste | Erledigt 🟢 |
+| AI-F-03 | Modellwahl je Unterhaltung; nur Modelle mit zulässigem Betriebsort wählbar, gesperrte mit Grund. | MUSS | Chat › Modell | Erledigt 🟢 |
+| AI-F-04 | Schutzstufe je Unterhaltung (öffentlich, intern, vertraulich, besonders schützenswert); Wechsel prüft Modell und Wissen. | MUSS (BESCHLOSSEN, AI4) | Chat › Schutzbedarf | Erledigt 🟢 |
+| AI-F-05 | Anzeige des Betriebsorts bei jeder Unterhaltung und Antwort (intern bzw. Anbieter und Standort). | MUSS | Chat › Betriebsort | Erledigt 🟢 |
+| AI-F-06 | Prüfung auf mögliche Personendaten vor dem Senden mit Vorschlag, den Schutzbedarf zu erhöhen. | MUSS | Dialog «Mögliche Personendaten», auch für gefundene Abschnitte bei einem Anbieter (#37) | Erledigt 🟢 |
+| AI-F-07 | Dateien anhängen (PDF, Word, Excel, Text, Bild bei Modellen mit Bildverständnis). | MUSS | Anhang | Erledigt 🟢 |
+| AI-F-08 | Wissenssammlungen: Dateien hochladen, Indexierung im Hintergrund, Status je Datei, Schutzbedarf, Freigabe. | MUSS | Wissen | Erledigt 🟢 |
+| AI-F-09 | Antworten mit Wissen nennen ihre Quellen (Datei und Stelle). | MUSS | Quellen | Erledigt 🟢 |
+| AI-F-10 | Assistenten mit Anweisungen, Modell, Wissen, Schutzbedarf, Gesprächsanfängen und Freigabe (nur ich, Gruppen, Organisation). | MUSS | Assistenten | Erledigt 🟢 |
+| AI-F-11 | Assistenten exportieren und importieren (JSON «eduksx-ai-assistant/1», ohne Wissen und Freigabe). | SOLL | Exportieren/Importieren | Erledigt 🟢 |
+| AI-F-12 | Rückmeldung je Antwort (hilfreich/nicht hilfreich mit Grund und freiwilliger Bemerkung). | SOLL | Daumen | Erledigt 🟢 |
+| AI-F-13 | Websuche nur bei Schutzbedarf «öffentlich» und wenn eingeschaltet. | MUSS | Websuche | Erledigt 🟢 |
+| AI-F-14 | Werkzeuge über das Model Context Protocol, u. a. EduKSX-Codex (Rechtssammlung) und EduKSX-Glossary; je Werkzeug «zulässig bis». | SOLL | Werkzeuge | Erledigt 🟢 |
+| AI-F-15 | Modellkatalog: Kennung, Herkunft, Lizenz, Grösse, Kontext, Fähigkeiten, Betriebsorte; neue Modelle ausgeschaltet. | MUSS | Verwaltung › Modelle | Erledigt 🟢 |
+| AI-F-16 | Standardmodell je Schutzbedarf. | MUSS | Verwaltung › Modelle | Erledigt 🟢 |
+| AI-F-17 | Betriebsorte mit Art, Standort, Schnittstelle, Nachweisen, CLOUD Act, Vertrag (ADV), Freigabe und «zulässig bis»; Verbindung testen. | MUSS | Verwaltung › Betriebsorte | Erledigt 🟢 |
+| AI-F-18 | Rollen mit Rechtematrix; Administration fest. | MUSS | Verwaltung › Rollen & Rechte | Erledigt 🟢 |
+| AI-F-19 | Personen (aus EduKSX-Ident) mit Rolle, Gruppen und Sperre; Gruppen für Freigaben. | MUSS | Verwaltung › Benutzer & Gruppen | Erledigt 🟢 |
+| AI-F-20 | Organisationsangaben und Hinweis an das Modell (Ton, Schreibweise), jeder Unterhaltung vorangestellt. | SOLL | Verwaltung › Organisation | Erledigt 🟢 |
+| AI-F-21 | Datenschutzregeln: Aufbewahrung 1–365 Tage, Schutzbedarf neuer Unterhaltungen, Protokollierung nur Metadaten, Personendaten-Prüfung. | MUSS | Verwaltung › Datenschutz | Erledigt 🟢 |
+| AI-F-22 | Systemzustand: Erreichbarkeit und Antwortzeit je Betriebsort, GPU-Auslastung eigener Hardware, Suchindex, Nutzung je Modell, Rückmeldungen. | SOLL | Verwaltung › Systemzustand | Erledigt 🟢 |
+| AI-F-24 | Modelle auf Gruppen beschränken, zusätzlich zur Schutzstufe (#23). | SOLL (EMPFOHLEN) | neu, Vergleich Mammouth AI | Erledigt 🟢 |
+| AI-F-25 | Wahl nach Zweck oder «Auto» nach festen Regeln (#24). | SOLL (EMPFOHLEN) | neu, Vergleich Mammouth AI | Erledigt 🟢 |
+| AI-F-26 | Eigene Favoriten und eigenes Standardmodell (#25). | SOLL (EMPFOHLEN) | neu, Vergleich Mammouth AI | Erledigt 🟢 |
+| AI-F-27 | Eigene Daten als ZIP herunterladen (#16). | MUSS (Architektur) | neu | Erledigt 🟢 |
+| AI-F-28 | Bearbeitung eines Kontos einschränken, Rolle «Datenschutz», Aufheben zu zweit (#16). | MUSS (Architektur, E84) | neu | Erledigt 🟢 |
+| AI-F-29 | Nutzungslimit pro Person oder Gruppe im gleitenden Zeitfenster (#26). | SOLL (EMPFOHLEN) | neu, Vergleich Mammouth AI | Erledigt 🟢 |
+| AI-F-30 | Aufheben durch das Schulpräsidium, wenn die zweite Person fehlt; Hinweis auf fällige Überprüfungen (#29). | MUSS (Architektur, E84 h) | neu | Erledigt 🟢 |
+| AI-F-23 | Transkription (Sprache zu Text) für Sitzungen und Diktate. | SOLL (Entscheid 24.12.2026) | Seite «Transkription» | Erledigt 🟢 |
 
 ### 5.2 Nicht fachlich
 
@@ -264,26 +264,26 @@ Gemeinsame Prüfpunkte aller Module:
 
 | Punkt | Issue | Verbindlichkeit | Status |
 | --- | --- | --- | --- |
-| Erste Fassung testen | [#10](https://github.com/MarkusKeller8200/EduKSX-AI/issues/10) | Auftrag 24.12.2026 | Im Test |
+| Erste Fassung testen | [#10](https://github.com/MarkusKeller8200/EduKSX-AI/issues/10) | Auftrag 24.12.2026 | Erledigt 🟢 |
 | Echtes Sprachmodell anbinden und testen | [#11](https://github.com/MarkusKeller8200/EduKSX-AI/issues/11) | ZU PRÜFEN | Offen |
 | Anmeldung mit EduKSX-Ident testen | [#12](https://github.com/MarkusKeller8200/EduKSX-AI/issues/12) | ZU PRÜFEN | Offen |
 | Betriebsmodell und Kosten (AI6), Anbieterprüfung: Vertrag, Standort, kein Training, CLOUD Act | [#13](https://github.com/MarkusKeller8200/EduKSX-AI/issues/13) | Betriebsmodell BESCHLOSSEN 25.12.2026, Anbieter OFFEN | In Arbeit |
 | Prüfpunkte vor dem Echtbetrieb (Abschnitt 7) | [#14](https://github.com/MarkusKeller8200/EduKSX-AI/issues/14) | OFFEN | Offen |
 | Folgenabschätzung bzw. Vorabkontrolle nach IDG vor dem Echtbetrieb (DZ8) | [#2](https://github.com/MarkusKeller8200/EduKSX-AI/issues/2) | BESCHLOSSEN (Architektur) | In Arbeit |
-| Rechteübersicht, Sitemap und Modulwechsel aus EduKSX-UI | [#15](https://github.com/MarkusKeller8200/EduKSX-AI/issues/15) | BESCHLOSSEN (Architektur); Rechteübersicht und Sitemap umgesetzt, Modulwechsel wartet auf die Adressen der Module | Im Test |
-| Datenexport und Einschränkung der Bearbeitung | [#16](https://github.com/MarkusKeller8200/EduKSX-AI/issues/16) | BESCHLOSSEN (Architektur) | Im Test |
+| Rechteübersicht, Sitemap und Modulwechsel aus EduKSX-UI | [#15](https://github.com/MarkusKeller8200/EduKSX-AI/issues/15) | BESCHLOSSEN (Architektur); Rechteübersicht und Sitemap umgesetzt, Modulwechsel wartet auf die Adressen der Module | In Arbeit |
+| Datenexport und Einschränkung der Bearbeitung | [#16](https://github.com/MarkusKeller8200/EduKSX-AI/issues/16) | BESCHLOSSEN (Architektur) | Erledigt 🟢 |
 | pgvector für grosse Bestände (AI7) | [#17](https://github.com/MarkusKeller8200/EduKSX-AI/issues/17) | BESCHLOSSEN 25.12.2026: nein, Vektoren bleiben verschlüsselt | Erledigt 🟢 |
-| Suchindex beim Schweizer Anbieter | [#35](https://github.com/MarkusKeller8200/EduKSX-AI/issues/35) | BESCHLOSSEN 25.12.2026 (Kachel) | Im Test |
-| Gefundene Abschnitte mit Personendaten bei einem Anbieter | [#37](https://github.com/MarkusKeller8200/EduKSX-AI/issues/37) | BESCHLOSSEN 25.12.2026 (Kachel): nachfragen | Im Test |
+| Suchindex beim Schweizer Anbieter | [#35](https://github.com/MarkusKeller8200/EduKSX-AI/issues/35) | BESCHLOSSEN 25.12.2026 (Kachel) | Erledigt 🟢 |
+| Gefundene Abschnitte mit Personendaten bei einem Anbieter | [#37](https://github.com/MarkusKeller8200/EduKSX-AI/issues/37) | BESCHLOSSEN 25.12.2026 (Kachel): nachfragen | Erledigt 🟢 |
 | Verlauf vor dem Wechsel zu einem Anbieter prüfen | [#39](https://github.com/MarkusKeller8200/EduKSX-AI/issues/39) | ZU PRÜFEN | Offen |
-| Transkription (AI-F-23) | [#18](https://github.com/MarkusKeller8200/EduKSX-AI/issues/18) | BESCHLOSSEN 24.12.2026, Ausgestaltung EMPFOHLEN | Im Test |
+| Transkription (AI-F-23) | [#18](https://github.com/MarkusKeller8200/EduKSX-AI/issues/18) | BESCHLOSSEN 24.12.2026, Ausgestaltung EMPFOHLEN | Erledigt 🟢 |
 | Zugang für Lernende (AI8) | [#19](https://github.com/MarkusKeller8200/EduKSX-AI/issues/19) | BESCHLOSSEN 24.12.2026: vorerst nein | Erledigt 🟢 |
-| Modelle pro Gruppe freigeben | [#23](https://github.com/MarkusKeller8200/EduKSX-AI/issues/23) | EMPFOHLEN | Im Test |
-| Modell nach Zweck wählen, mit «Auto» als Vorgabe | [#24](https://github.com/MarkusKeller8200/EduKSX-AI/issues/24) | EMPFOHLEN | Im Test |
-| Eigene Favoriten und Standardmodell im Chat | [#25](https://github.com/MarkusKeller8200/EduKSX-AI/issues/25) | EMPFOHLEN | Im Test |
-| Nutzungslimit pro Person oder Gruppe | [#26](https://github.com/MarkusKeller8200/EduKSX-AI/issues/26) | EMPFOHLEN | Im Test |
-| Skript merkt sich den Port | [#9](https://github.com/MarkusKeller8200/EduKSX-AI/issues/9) | EMPFOHLEN | Im Test |
-| Einschränkung ohne zweite Person aufheben, fällige Überprüfung melden | [#29](https://github.com/MarkusKeller8200/EduKSX-AI/issues/29) | BESCHLOSSEN (Architektur, E84) | Im Test |
+| Modelle pro Gruppe freigeben | [#23](https://github.com/MarkusKeller8200/EduKSX-AI/issues/23) | EMPFOHLEN | Erledigt 🟢 |
+| Modell nach Zweck wählen, mit «Auto» als Vorgabe | [#24](https://github.com/MarkusKeller8200/EduKSX-AI/issues/24) | EMPFOHLEN | Erledigt 🟢 |
+| Eigene Favoriten und Standardmodell im Chat | [#25](https://github.com/MarkusKeller8200/EduKSX-AI/issues/25) | EMPFOHLEN | Erledigt 🟢 |
+| Nutzungslimit pro Person oder Gruppe | [#26](https://github.com/MarkusKeller8200/EduKSX-AI/issues/26) | EMPFOHLEN | Erledigt 🟢 |
+| Skript merkt sich den Port | [#9](https://github.com/MarkusKeller8200/EduKSX-AI/issues/9) | EMPFOHLEN | Erledigt 🟢 |
+| Einschränkung ohne zweite Person aufheben, fällige Überprüfung melden | [#29](https://github.com/MarkusKeller8200/EduKSX-AI/issues/29) | BESCHLOSSEN (Architektur, E84) | Erledigt 🟢 |
 | Modulschlüssel `ai` ins Register, Betriebsart (Vorschlag: isoliert) und Gateway-Ausnahme (AI5) nachführen | in EduKSX-Architektur | OFFEN | Offen |
 
 ## 9. Quellen
@@ -303,6 +303,8 @@ die Chats des Projekts «EduKSX-Prototyp» bis 15.12.2026.
 
 ## 10. Verlauf
 
+- 2026-12-28: Version 0.1.0. Projektverantwortliche:r hat die Issues der ersten Fassung abgenommen (#10 und Folge-Issues); Offenes ist in
+  0.2.0 eingeplant.
 - 2026-12-28: EduKSX-UI 0.18.0 übernommen (#15): Stile und Modul-Symbole wählbar, Vorgabe Klassisch; Space Grotesk selbst gehostet.
 - 2026-12-25: Rechteübersicht und Sitemap aus EduKSX-UI 0.15.0 (#15). Die Daten der Rechteübersicht entstehen im Modul, bis der
   EduKSX-Core seinen Baustein veröffentlicht und die in EduKSX-AI änderbaren Rechte kennt.
