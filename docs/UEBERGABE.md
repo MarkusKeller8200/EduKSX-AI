@@ -1,11 +1,11 @@
 # Übergabe an einen neuen Chat – EduKSX-AI
 
-Stand: **2026-12-25** – Erste Fassung in `main` (#3), noch kein Release.
+Stand: **2026-12-28** – Erste Fassung in `main` (#3), noch kein Release.
 [PROJEKTSTAND.md](PROJEKTSTAND.md) (aktuell), [PROJEKTSTAND-ARCHIV.md](PROJEKTSTAND-ARCHIV.md) (Verlauf), Konzepte in
 `docs/KONZEPT-*.md`. Bei jeder Übergabe nachführen, spätestens wenn in einem Chat oder Thread alles erledigt ist –
 danach wird er geschlossen.
 
-## Start nächster Chat (Übergabe 2026-12-25)
+## Start nächster Chat (Übergabe 2026-12-28)
 
 **Zuerst lesen:** CLAUDE.md → AGENTS.md → dieser Abschnitt → PROJEKTSTAND.md → passende `KONZEPT-*.md`.
 
@@ -37,6 +37,7 @@ danach wird er geschlossen.
 | Verlauf vor dem Wechsel vom eigenen Server zu einem Anbieter prüfen (#39) | Offen |
 | Rechteübersicht und Sitemap (#15); offen bleiben der Modulwechsel (Adressen der Module) und die Daten aus dem Core | Im Test |
 | Echtes Modell testen (#11): Schritte in [ANBIETERPRUEFUNG](ANBIETERPRUEFUNG.md), Abschnitt 5; wartet auf Konto und Schlüssel | Offen |
+| EduKSX-UI 0.18.0 (#15): Stile, Modul-Symbole, eingeklappte Seitenleiste mit Kurzwort, «Speichern» erst nach einer Änderung | Im Test |
 | Übrige Punkte (#12, #14): KONZEPT-AI, Abschnitt 8 | Offen |
 
 **Abgelegte Dateien aus Chats:** keine
@@ -61,6 +62,12 @@ danach wird er geschlossen.
 
 Neueste oben. Je Sitzung: Datum und Zeit, Thema, umgesetzte Issues, Entscheide (mit Datum), Offenes. Ältere Sitzungen
 gelegentlich gekürzt nach `PROJEKTSTAND-ARCHIV.md` verschieben.
+
+### Sitzung 2026-12-28 – Blueprint und EduKSX-UI
+
+- Blueprint 0.17.0 kommt mit dem Update-PR #46. EduKSX-UI von 0.15.0 auf 0.18.0 angehoben (#15); die Pull Requests #42, #44
+  und #45 des Workflows «Pakete aus Releases» sind damit überholt.
+- Alle vier Stile sind freigegeben, Vorgabe Klassisch. Wer sie einschränken will, übergibt `styles` an `AppearanceButton`.
 
 ### Sitzung 2026-12-25 – Betriebsmodell und Suche
 

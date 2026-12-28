@@ -303,6 +303,7 @@ die Chats des Projekts «EduKSX-Prototyp» bis 15.12.2026.
 
 ## 10. Verlauf
 
+- 2026-12-28: EduKSX-UI 0.18.0 übernommen (#15): Stile und Modul-Symbole wählbar, Vorgabe Klassisch; Space Grotesk selbst gehostet.
 - 2026-12-25: Rechteübersicht und Sitemap aus EduKSX-UI 0.15.0 (#15). Die Daten der Rechteübersicht entstehen im Modul, bis der
   EduKSX-Core seinen Baustein veröffentlicht und die in EduKSX-AI änderbaren Rechte kennt.
 - 2026-12-25: Rückfrage, bevor gefundene Personendaten an einen Anbieter gehen (#37).

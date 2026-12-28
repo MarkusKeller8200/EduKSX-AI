@@ -5,7 +5,6 @@ import {
     Breadcrumbs,
     Button,
     cn,
-    EduksxIcon,
     SidebarLayout,
     SideNav,
     SideNavHeader,
@@ -59,7 +58,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                             brand={
                                 <BrandWordmark brand="education" suffix="AI" />
                             }
-                            mark={<EduksxIcon name="ai" size={28} />}
+                            module="ai"
                             organization={organization ?? undefined}
                             homeHref={auth ? '/' : '/hilfe'}
                         />
