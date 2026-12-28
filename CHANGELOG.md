@@ -6,6 +6,12 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 
 ## [Unveröffentlicht]
 
+### In Kürze
+
+EduKSX-AI ist ein KI-Assistent für die Schule. Sie können damit chatten, Dokumente befragen und Aufnahmen in Text umwandeln.
+Die Schutzstufe bestimmt, wohin eine Anfrage gehen darf. Diese Version ist zum Ausprobieren: Verwenden Sie noch keine echten
+Personendaten. Mit einem echten Sprachmodell ist sie noch nicht geprüft.
+
 ### Neu
 
 - **Chat** mit laufend erscheinender Antwort, Abbrechen, neu erzeugen, Anhängen (PDF, Word, Excel, Text, Bild), Suche,

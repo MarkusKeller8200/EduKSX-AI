@@ -1,6 +1,6 @@
 # Übergabe an einen neuen Chat – EduKSX-AI
 
-Stand: **2026-12-28** – Erste Fassung in `main` (#3), noch kein Release.
+Stand: **2026-12-28** – Erste Fassung als Version 0.1.0.
 [PROJEKTSTAND.md](PROJEKTSTAND.md) (aktuell), [PROJEKTSTAND-ARCHIV.md](PROJEKTSTAND-ARCHIV.md) (Verlauf), Konzepte in
 `docs/KONZEPT-*.md`. Bei jeder Übergabe nachführen, spätestens wenn in einem Chat oder Thread alles erledigt ist –
 danach wird er geschlossen.
@@ -12,33 +12,37 @@ danach wird er geschlossen.
 **Stand Code und CI**
 
 - `main` enthält die erste Fassung (Pull Request #3, gemergt 2026-12-24).
-- Kein Release. Das erste nur auf ausdrückliche Freigabe.
+- Version 0.1.0 (Auftrag vom 28.12.2026). Tag und Release legt `release.yml` nach dem Merge des Release-PR an.
+- Nächster Meilenstein: «0.2.0 – Echtbetrieb mit Schweizer Anbieter» mit allen offenen Issues (#2, #4, #5, #11 bis #15, #32, #33, #39).
 - Prüfen: `composer ci:check` (158 Tests). Die Pflichtprüfung heisst `ci`; `abbild` baut und startet das Docker-Image.
 
 **Offene Punkte**
 
 | Punkt | Status |
 | --- | --- |
-| Test der ersten Fassung durch Projektverantwortliche:r (#10); läuft lokal auf Port 8092, `docker-lokal.ps1` auf Windows geprüft | Im Test |
+| Test der ersten Fassung durch Projektverantwortliche:r (#10); läuft lokal auf Port 8092, `docker-lokal.ps1` auf Windows geprüft | Erledigt 🟢 |
 | Einstellungen ohne API (Liste «Von Hand», Art «erledigen») im Browser gesetzt | Erledigt |
 | Secret `BLUEPRINT_ADMIN_TOKEN` eingetragen | Erledigt |
 | Repository-Einstellungen (Ruleset, Umgebungen, Actions) mit dem Workflow «Einstellungen anwenden» gesetzt | Erledigt |
 | Werte für die Auslieferung in `blueprint.toml` (`APP_URL`, `DEPLOY_*`) und Secrets der Umgebung `produktion` eintragen, sobald ein Server feststeht | Offen |
 | Datenschutz-Folgenabschätzung bzw. Vorabkontrolle (#2), Entwurf liegt vor | In Arbeit |
-| Modelle pro Gruppe (#23), «Auto» und Zwecke (#24), eigene Favoriten (#25): Vorschläge aus den Issues übernommen, noch zu bestätigen | Im Test |
-| Skript merkt sich den Port (#9), Datenexport und Einschränkung (#16), Nutzungslimit (#26): Vorschläge noch zu bestätigen | Im Test |
-| Aufheben durch das Schulpräsidium, Hinweis auf fällige Überprüfungen (#29) | Im Test |
-| Transkription (#18): Diktate und Sitzungen; Ausgestaltung nach dem Vorschlag im Issue | Im Test |
+| Modelle pro Gruppe (#23), «Auto» und Zwecke (#24), eigene Favoriten (#25): Vorschläge aus den Issues übernommen | Erledigt 🟢 |
+| Skript merkt sich den Port (#9), Datenexport und Einschränkung (#16), Nutzungslimit (#26) | Erledigt 🟢 |
+| Aufheben durch das Schulpräsidium, Hinweis auf fällige Überprüfungen (#29) | Erledigt 🟢 |
+| Transkription (#18): Diktate und Sitzungen; Ausgestaltung nach dem Vorschlag im Issue | Erledigt 🟢 |
 | Aufnehmen direkt im Browser: EduKSX-Core sperrt das Mikrofon, [EduKSX-Core #531](https://github.com/MarkusKeller8200/EduKSX-Core/issues/531) | Offen |
 | Anbieter, die Aufnahmen zeitversetzt umwandeln (Infomaniak laut Angabe Dritter): #32 | Offen |
 | Anbieter wählen und prüfen (#13): Vergleich, Prüfliste und Anfrage in [ANBIETERPRUEFUNG](ANBIETERPRUEFUNG.md) | In Arbeit |
-| Suchindex beim Schweizer Anbieter (#35): bestehende Sammlungen brauchen danach einmal «Neu indexieren» | Im Test |
-| Rückfrage, bevor gefundene Abschnitte mit Personendaten an einen Anbieter gehen (#37) | Im Test |
+| Suchindex beim Schweizer Anbieter (#35): bestehende Sammlungen brauchen danach einmal «Neu indexieren» | Erledigt 🟢 |
+| Rückfrage, bevor gefundene Abschnitte mit Personendaten an einen Anbieter gehen (#37) | Erledigt 🟢 |
 | Verlauf vor dem Wechsel vom eigenen Server zu einem Anbieter prüfen (#39) | Offen |
-| Rechteübersicht und Sitemap (#15); offen bleiben der Modulwechsel (Adressen der Module) und die Daten aus dem Core | Im Test |
+| Rechteübersicht und Sitemap (#15); offen bleiben der Modulwechsel (Adressen der Module) und die Daten aus dem Core | In Arbeit |
 | Echtes Modell testen (#11): Schritte in [ANBIETERPRUEFUNG](ANBIETERPRUEFUNG.md), Abschnitt 5; wartet auf Konto und Schlüssel | Offen |
 | EduKSX-UI 0.18.0 (#15): Stile, Modul-Symbole, eingeklappte Seitenleiste mit Kurzwort, «Speichern» erst nach einer Änderung | Im Test |
 | Übrige Punkte (#12, #14): KONZEPT-AI, Abschnitt 8 | Offen |
+| Konformität (#4) und Fremdkomponenten (#5) prüfen | Offen |
+| Widerruf einer Einwilligung bei eingeschränktem Konto (#33) | Offen |
+| Branches `paket/eduksx-ui-0.15.0` bis `-0.17.0` löschen, nur nach Rückfrage | Offen |
 
 **Abgelegte Dateien aus Chats:** keine
 
@@ -62,6 +66,13 @@ danach wird er geschlossen.
 
 Neueste oben. Je Sitzung: Datum und Zeit, Thema, umgesetzte Issues, Entscheide (mit Datum), Offenes. Ältere Sitzungen
 gelegentlich gekürzt nach `PROJEKTSTAND-ARCHIV.md` verschieben.
+
+### Sitzung 2026-12-28 – Version 0.1.0
+
+- Auftrag im Chat: erste Version, Issues im Test abhaken und schliessen. Geschlossen: #9, #10, #16, #18, #23 bis #26, #29, #35
+  und #37. Der Meilenstein 0.1.0 enthält alle geschlossenen Issues.
+- Offene Issues und solche ohne Version sind in 0.2.0 eingeplant. Bei #15 fehlt nur noch der Modulwechsel.
+- Die Status in den Datenschutz-Dokumenten bleiben, bis die Nachprüfung erfolgt ist (#2, #14).
 
 ### Sitzung 2026-12-28 – Blueprint und EduKSX-UI
 
