@@ -6,6 +6,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 
 ## [Unveröffentlicht]
 
+## [0.1.0] – 2026-12-28
+
 ### In Kürze
 
 EduKSX-AI ist ein KI-Assistent für die Schule. Sie können damit chatten, Dokumente befragen und Aufnahmen in Text umwandeln.
