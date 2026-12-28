@@ -106,7 +106,7 @@ export default function Login({
             ) : null}
             {ident ? (
                 <a
-                    href="/anmelden/ident"
+                    href="/anmelden/extern/ident"
                     className="text-center text-sm underline underline-offset-4"
                 >
                     Mit EduKSX-Ident anmelden

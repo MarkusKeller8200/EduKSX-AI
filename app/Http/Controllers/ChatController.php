@@ -31,7 +31,7 @@ class ChatController extends Controller
             ? Assistant::query()->visibleTo($user)->find($assistantId) : $current?->assistant;
 
         return Inertia::render('chat', [
-            'conversations' => Conversation::query()->where('user_id', $user->id)->orderByDesc('last_activity_at')->limit(200)->get()->map(fn (Conversation $c): array => ConversationData::summary($c))->all(),
+            'conversations' => Conversation::query()->where('user_id', $user->id)->orderByDesc('is_pinned')->orderByDesc('last_activity_at')->limit(200)->get()->map(fn (Conversation $c): array => ConversationData::summary($c))->all(),
             'conversation' => $current !== null ? ConversationData::detail($current) : null,
             'messages' => $current !== null
                 ? $current->messages()->with(['attachments', 'sources'])->get()->map(fn (Message $m): array => MessageData::from($m))->values()->all() : [],

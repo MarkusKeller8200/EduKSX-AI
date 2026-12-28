@@ -95,10 +95,12 @@ export default function PrivacyNotice({
                 <h2>Wie lange</h2>
                 <p>
                     Unterhaltungen werden nach {retentionDays} Tagen ohne
-                    Änderung mit ihren Anhängen gelöscht. Angeheftete bleiben,
-                    bis Sie sie löschen. Von Ihnen gelöschte Unterhaltungen sind
-                    sofort weg und lassen sich nicht wiederherstellen.
-                    Sicherungskopien folgen der Frist des Betriebs.
+                    Änderung mit ihren Anhängen gelöscht. Angeheftete bleiben
+                    höchstens ein Jahr nach der letzten Nachricht. Die Liste
+                    zeigt das Datum 30 Tage vorher. Von Ihnen gelöschte
+                    Unterhaltungen sind sofort weg und lassen sich nicht
+                    wiederherstellen. Sicherungskopien folgen der Frist des
+                    Betriebs.
                 </p>
                 <p>
                     Aufnahmen werden gelöscht, sobald der Text vorliegt,
@@ -106,6 +108,9 @@ export default function PrivacyNotice({
                     gelöscht. Unterhaltungen, die daraus entstehen, folgen der
                     Frist oben und lassen sich nicht anheften. Ist die
                     Bearbeitung eines Kontos eingeschränkt, ruhen alle Fristen.
+                    Widerruft jemand die Einwilligung zu einer Sitzung, löscht
+                    die Datenschutzstelle die Aufnahme und alles daraus
+                    trotzdem.
                 </p>
                 <h2>Einwilligung bei Sitzungen</h2>
                 <p>

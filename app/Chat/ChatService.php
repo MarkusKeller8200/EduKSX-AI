@@ -33,6 +33,9 @@ class ChatService
 {
     private const MAX_TOOL_CALLS = 3;
 
+    /** So viele Nachrichten gehen höchstens mit, die aktuelle Frage eingerechnet. */
+    private const HISTORY = 40;
+
     public function __construct(
         private readonly Gateway $gateway,
         private readonly ChatClient $client,
@@ -44,8 +47,9 @@ class ChatService
     /**
      * @param  list<string>  $attachmentIds
      * @param  string|null  $flagged  Antwort auf die Rückfrage zu gefundenen Abschnitten: `send`, `omit` oder noch keine
+     * @param  string|null  $historyFor  Betriebsort, an den der Verlauf mit möglichen Personendaten bewusst geht
      */
-    public function ask(User $user, Conversation $conversation, string $content, array $attachmentIds, bool $confirmed, ?string $flagged = null): ChatTurn
+    public function ask(User $user, Conversation $conversation, string $content, array $attachmentIds, bool $confirmed, ?string $flagged = null, ?string $historyFor = null): ChatTurn
     {
         UsageLimits::assertAvailable($user);
         $attachments = MessageAttachment::query()->whereKey($attachmentIds)->where('user_id', $user->id)->whereNull('message_id')->get();
@@ -61,6 +65,7 @@ class ChatService
         }
         // vor dem Speichern prüfen: Eine abgewiesene Frage bleibt nicht liegen
         $deployment = $this->resolve($user, $conversation, $attachments, $hint !== null);
+        $history = $this->history($conversation, $deployment, $historyFor);
         [$knowledge, $sent] = $this->knowledge($user, $conversation, $content, $deployment, $flagged);
 
         $question = DB::transaction(function () use ($conversation, $content, $attachments): Message {
@@ -76,11 +81,11 @@ class ChatService
             return $question;
         });
 
-        return new ChatTurn($conversation, $question, $deployment, $hint !== null || $sent, $knowledge);
+        return new ChatTurn($conversation, $question, $deployment, $hint !== null || $history || $sent, $knowledge);
     }
 
     /** Letzte Antwort verwerfen und die letzte Frage nochmals stellen (AI-F-01). */
-    public function again(User $user, Conversation $conversation, ?string $flagged = null): ChatTurn
+    public function again(User $user, Conversation $conversation, ?string $flagged = null, ?string $historyFor = null): ChatTurn
     {
         UsageLimits::assertAvailable($user);
         $this->assertLevel($user, $conversation);
@@ -92,10 +97,11 @@ class ChatService
             throw new ProblemException(422, 'nothing_to_regenerate', 'In dieser Unterhaltung gibt es noch keine Frage.');
         }
         $deployment = $this->resolve($user, $conversation, $question->attachments, false);
+        $history = $this->history($conversation, $deployment, $historyFor, $question->position);
         [$knowledge, $sent] = $this->knowledge($user, $conversation, $question->content, $deployment, $flagged);
         $conversation->messages()->where('position', '>', $question->position)->delete();
 
-        return new ChatTurn($conversation, $question->unsetRelations(), $deployment, $sent, $knowledge);
+        return new ChatTurn($conversation, $question->unsetRelations(), $deployment, $history || $sent, $knowledge);
     }
 
     /**
@@ -126,7 +132,7 @@ class ChatService
             }
             $model = $turn->deployment->model;
             /** @var Collection<int, Message> $history */
-            $history = $conversation->messages()->with('attachments')->where('position', '<=', $turn->question->position)->reorder('position', 'desc')->limit(40)->get()->reverse()->values();
+            $history = $conversation->messages()->with('attachments')->where('position', '<=', $turn->question->position)->reorder('position', 'desc')->limit(self::HISTORY)->get()->reverse()->values();
             $prompt = PromptBuilder::build($conversation, $history, $sources, $model->context_tokens, $model->can('vision'));
 
             $tools = $this->tools($conversation, $history, $sources, $model->can('tools'));
@@ -267,6 +273,68 @@ class ChatService
     }
 
     /**
+     * Verlauf prüfen, den dieser Anbieter noch nicht erhalten hat (#39), etwa nach dem Wechsel vom eigenen Server. Was vor
+     * seiner letzten Antwort steht, kennt er schon.
+     *
+     * @param  int|null  $until  letzte Nachricht, die mitgeht; null = alle
+     * @return bool ob Beanstandetes bewusst mitgeht
+     */
+    private function history(Conversation $conversation, ModelDeployment $deployment, ?string $confirmedFor, ?int $until = null): bool
+    {
+        if ($deployment->endpoint->isInternal() || ! AiSetting::current()->personal_data_check || ! $conversation->messages()->exists()) {
+            return false;
+        }
+        $known = (int) $conversation->messages()->reorder()->where('inference_endpoint_id', $deployment->inference_endpoint_id)->max('position');
+        $messages = $conversation->messages()->with('attachments')->where('position', '>', $known)->when($until !== null, fn ($q) => $q->where('position', '<=', $until))
+            ->reorder('position', 'desc')->limit(self::HISTORY)->get()->reverse();
+        $level = $conversation->protection_level;
+        $passages = $messages->map(fn (Message $m): array => [
+            ($m->author_role === 'user' ? 'Frage' : 'Antwort').' vom '.$m->created_at->setTimezone('Europe/Zurich')->format('d.m.Y, H.i').' Uhr',
+            $m->content.$m->attachments->map(fn (MessageAttachment $a): string => "\n\n".$a->file_name."\n".$a->extracted_text)->implode(''),
+        ])->values()->all();
+        // der Text einer Aufnahme begleitet jede Frage
+        $recording = $conversation->transcription;
+        if ($known === 0 && $recording !== null && (string) $recording->content !== '') {
+            array_unshift($passages, ['Text der Aufnahme', (string) $recording->content]);
+        }
+        $found = [];
+        $hints = [];
+        foreach ($passages as [$label, $text]) {
+            $hint = PersonalDataCheck::inspect($text, $level);
+            if ($hint !== null) {
+                $hints[] = $hint;
+                $found[] = new Source($label, $text);
+            }
+        }
+        // die Zustimmung gilt nur für den angezeigten Anbieter, nicht für einen, der inzwischen an der Reihe ist
+        if ($hints !== [] && $confirmedFor !== $deployment->inference_endpoint_id) {
+            throw self::question('personal_data_in_history', 'Der bisherige Verlauf enthält möglicherweise Personendaten.', $hints, $found, $deployment);
+        }
+
+        return $hints !== [];
+    }
+
+    /**
+     * Rückfrage an die Person mit den beanstandeten Stellen: Nur mit dem Text kann sie entscheiden.
+     *
+     * @param  array<int, array{level: ProtectionLevel, findings: list<string>}>  $hints
+     * @param  list<Source>  $shown
+     */
+    private static function question(string $code, string $message, array $hints, array $shown, ModelDeployment $deployment): ProblemException
+    {
+        $sensitive = in_array(ProtectionLevel::Sensitive, array_column($hints, 'level'), true);
+
+        return new ProblemException(409, $code, $message, ['Cache-Control' => 'no-store, private'], errors: [
+            'findings' => array_values(array_unique(array_merge(...array_column($hints, 'findings')))),
+            'recommended_level' => [($sensitive ? ProtectionLevel::Sensitive : ProtectionLevel::Confidential)->value],
+            'files' => array_map(fn (Source $s): string => implode(', ', array_filter([$s->title, $s->location])), $shown),
+            'texts' => array_map(fn (Source $s): string => $s->content, $shown),
+            'endpoint' => [$deployment->endpoint->label()],
+            'endpoint_id' => [$deployment->inference_endpoint_id],
+        ]);
+    }
+
+    /**
      * Abschnitte aus dem Wissen. Enthalten sie mögliche Personendaten über der Stufe der Unterhaltung und schreibt ein Anbieter
      * die Antwort, entscheidet vorher die Person (#37). Auf dem eigenen Server verlassen sie die Schule nicht.
      *
@@ -293,17 +361,8 @@ class ChatService
         if ($flagged === 'omit') {
             return [array_values(array_diff_key($sources, $hints)), false];
         }
-        $sensitive = in_array(ProtectionLevel::Sensitive, array_column($hints, 'level'), true);
-
-        $shown = array_values(array_intersect_key($sources, $hints));
-
-        throw new ProblemException(409, 'personal_data_in_sources', 'Gefundene Abschnitte enthalten möglicherweise Personendaten.', ['Cache-Control' => 'no-store, private'], errors: [
-            'findings' => array_values(array_unique(array_merge(...array_column($hints, 'findings')))),
-            'recommended_level' => [($sensitive ? ProtectionLevel::Sensitive : ProtectionLevel::Confidential)->value],
-            'files' => array_map(fn (Source $s): string => implode(', ', array_filter([$s->title, $s->location])), $shown),
-            'texts' => array_map(fn (Source $s): string => $s->content, $shown),   // die Person darf die Sammlung lesen und muss die Stelle beurteilen können
-            'endpoint' => [$deployment->endpoint->label()],
-        ]);
+        // die Person darf die Sammlung lesen
+        throw self::question('personal_data_in_sources', 'Gefundene Abschnitte enthalten möglicherweise Personendaten.', $hints, array_values(array_intersect_key($sources, $hints)), $deployment);
     }
 
     /** @return array{0: list<Source>, 1: list<string>} Abschnitte aus dem Wissen und Treffer der Websuche */

@@ -103,13 +103,16 @@ class OperationTest extends TestCase
         $this->ask($old, 'x', ['attachment_ids' => [$id]]);
         $old->refresh()->forceFill(['last_activity_at' => now()->subDays(31)])->save();
         UsageEvent::query()->update(['occurred_at' => now()->subDays(31)]);
-        $pinned = $this->conversation($user, ['is_pinned' => true, 'last_activity_at' => now()->subYear()]);
+        $pinned = $this->conversation($user, ['is_pinned' => true, 'last_activity_at' => now()->subDays(364)]);
+        $this->conversation($user, ['is_pinned' => true, 'last_activity_at' => now()->subDays(366)]);
+        $this->getJson("/api/v1/me/conversations/{$pinned->id}")->assertJsonPath('data.pinned_until', now()->addDay()->toIso8601ZuluString());
+        $this->getJson("/api/v1/me/conversations/{$old->id}")->assertJsonPath('data.pinned_until', null);
         $recent = $this->conversation($user, ['last_activity_at' => now()->subDays(29)]);
         $orphan = $this->postJson('/api/v1/me/attachments', ['file' => UploadedFile::fake()->createWithContent('b.txt', 'Text')])->json('data.id');
         MessageAttachment::query()->whereKey($orphan)->update(['created_at' => now()->subDays(2)]);
 
         $this->artisan('ai:loeschfristen --vorschau')->assertSuccessful();
-        $this->assertSame(3, Conversation::query()->count());
+        $this->assertSame(4, Conversation::query()->count());
         $this->artisan('ai:loeschfristen')->assertSuccessful();
 
         $this->assertEqualsCanonicalizing([$pinned->id, $recent->id], Conversation::query()->pluck('id')->all());

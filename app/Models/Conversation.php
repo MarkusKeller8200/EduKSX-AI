@@ -36,6 +36,9 @@ use Illuminate\Support\Carbon;
  */
 class Conversation extends Model
 {
+    /** Angeheftete bleiben höchstens ein Jahr nach der letzten Nachricht (Entscheid 28.12.2026). */
+    public const PINNED_DAYS = 365;
+
     use IsMainTable;
 
     protected $guarded = [];

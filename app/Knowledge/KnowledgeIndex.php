@@ -9,9 +9,9 @@ use App\Models\KnowledgeChunk;
 use App\Models\KnowledgeFile;
 use App\Support\EncryptedFiles;
 use App\Support\Organization;
+use EduKSX\Core\Security\SecurityLog;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
 /** Baut den Suchindex einer Datei auf: Text lesen, zerlegen, einbetten, verschlüsselt ablegen. */
@@ -35,13 +35,18 @@ class KnowledgeIndex
         // Ohne freigegebenes Einbettungsmodell bleibt die Stichwortsuche; «Neu indexieren» ergänzt die Vektoren später
         $level = $file->collection->protection_level;
         $route = $this->gateway->embedding($level, $providerId);
-        if ($route !== null && ! $route->endpoint->isInternal()) {
-            Log::info('ai.index_at_provider', ['file_id' => $file->id, 'endpoint_id' => $route->inference_endpoint_id]);   // Nachweis der Bekanntgabe, ohne Inhalt
-        }
+        $recorded = $route === null || $route->endpoint->isInternal();
         $rows = [];
         foreach (array_chunk($chunks, self::BATCH) as $batch) {
             // Abschnitte mit möglichen Personendaten über der Stufe der Sammlung kommen bei einem Anbieter nicht in den Suchindex
             $texts = $route === null ? [] : array_filter(array_column($batch, 'text'), fn (string $text): bool => $route->endpoint->isInternal() || PersonalDataCheck::inspect($text, $level) === null);
+            if (! $recorded && $texts !== []) {
+                // vor dem Senden: Der Nachweis gilt auch, wenn der Anbieter danach nicht antwortet (Auflage 22)
+                SecurityLog::step('knowledge.sent_to_provider', ['type' => 'knowledge_file', 'id' => $file->id], 'ok', $file->organization_id, [
+                    'endpoint_id' => $route->inference_endpoint_id, 'endpoint' => $route->endpoint->label(), 'level' => $level->value,
+                ]);
+                $recorded = true;
+            }
             $vectors = $route !== null && $texts !== [] ? array_combine(array_keys($texts), $this->client->embed($route, array_values($texts))) : [];
             foreach ($batch as $i => $chunk) {
                 $rows[] = [

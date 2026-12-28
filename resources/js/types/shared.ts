@@ -1,4 +1,4 @@
-import type { AppFooterProps } from '@eduksx/ui';
+import type { AppFooterProps, ModuleLink } from '@eduksx/ui';
 
 export type Ability =
     | 'conversations.write'
@@ -28,6 +28,8 @@ export type SharedProps = {
         href: string;
     } | null;
     organization: string | null;
+    /** Module für den Wechsel in der Kopfzeile; leer = kein Knopf */
+    modules: ModuleLink[];
     demo: boolean;
     flash: { status: string | null; error: string | null };
     footer: Omit<AppFooterProps, 'widthClassName' | 'className'>;

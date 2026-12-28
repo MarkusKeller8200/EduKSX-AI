@@ -13,7 +13,7 @@ return [
 
     'manifest' => [
         'name' => 'EduKSX-AI',
-        'operation_mode' => 'isolated',   // Vorschlag KONZEPT-AI §8, OFFEN
+        'operation_mode' => 'isolated',   // eine Schule je Instanz (Entscheid 28.12.2026)
         'api_versions' => ['v1'],
         'scopes_offered' => [],
         'scopes_required' => [],
@@ -89,7 +89,7 @@ return [
         'table' => 'security_events',
         'retention_days' => 365,
         'retention' => ['roles' => 1825, 'approvals' => 1825, 'sensitive' => 1825, 'emergency' => 1825, 'holds' => 365],
-        'categories' => ['account.' => 'roles', 'endpoint.' => 'approvals'],
+        'categories' => ['account.' => 'roles', 'endpoint.' => 'approvals', 'knowledge.sent_to_provider' => 'sensitive'],
         'end_actions' => [],
         'max_days' => 3650,
         'denied_window_minutes' => 60,
@@ -122,6 +122,10 @@ return [
             'origins' => array_values(array_filter(explode(',', (string) env('EDUKSX_PASSKEYS_ORIGINS', '')))),
         ],
     ],
+
+    // Modulwechsel in der Kopfzeile (#15): Liste aus Ident bei der Anmeldung, sonst EDUKSX_MODULES als JSON. Nur https-Adressen
+    'modules_from_ident' => ['url' => $ident ? (env('EDUKSX_IDENT_URL') ?: env('EDUKSX_IDENT_ISSUER')) : null, 'timeout' => 2],
+    'modules' => (array) json_decode((string) env('EDUKSX_MODULES', '[]'), true),
 
     'federation' => [
         'routes' => $ident,

@@ -16,7 +16,7 @@ import { TextField } from '@/components/form';
 import { LinkButton } from '@/components/page';
 import { getJson } from '@/lib/api';
 import { FOCUS_RING } from '@/lib/focus';
-import { LEVEL_LABEL } from '@/lib/labels';
+import { formatDate, LEVEL_LABEL } from '@/lib/labels';
 
 /** Unterhaltungen nach Zeit gruppiert, mit Suche in Titel und Inhalt. */
 export default function ConversationList({ chat }: { chat: Chat }) {
@@ -118,6 +118,14 @@ export default function ConversationList({ chat }: { chat: Chat }) {
                                                 ]
                                             }
                                         </span>
+                                        {expiresSoon(entry) ? (
+                                            <span className="block text-xs font-medium">
+                                                Wird am{' '}
+                                                {formatDate(entry.pinned_until)}{' '}
+                                                gelöscht. Eine neue Frage
+                                                verlängert die Frist.
+                                            </span>
+                                        ) : null}
                                     </Link>
                                     <MoreMenu
                                         label={`Aktionen für «${entry.title}»`}
@@ -224,12 +232,21 @@ export default function ConversationList({ chat }: { chat: Chat }) {
     );
 }
 
+const DAY = 24 * 60 * 60 * 1000;
+
+/** Angeheftete Unterhaltung, die in den nächsten 30 Tagen gelöscht wird. */
+const expiresSoon = (
+    entry: ConversationSummary,
+): entry is ConversationSummary & { pinned_until: string } =>
+    entry.pinned_until !== null &&
+    new Date(entry.pinned_until).getTime() - Date.now() < 30 * DAY;
+
 function group(
     entries: ConversationSummary[],
 ): [string, ConversationSummary[]][] {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
-    const day = 24 * 60 * 60 * 1000;
+    const day = DAY;
     const groups = new Map<string, ConversationSummary[]>([
         ['Angeheftet', []],
         ['Heute', []],

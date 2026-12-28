@@ -5,6 +5,7 @@ import {
     Breadcrumbs,
     Button,
     cn,
+    ModuleSwitcher,
     SidebarLayout,
     SideNav,
     SideNavHeader,
@@ -31,8 +32,15 @@ import type { SharedProps } from '@/types/shared';
 /** Rahmen aller Seiten mit Seitenleiste; ohne Anmeldung nur mit den öffentlichen Seiten. */
 export default function AppLayout({ children }: { children: ReactNode }) {
     const page = usePage<SharedProps>();
-    const { auth, demo, flash, footer, organization, restrictionNotice } =
-        page.props;
+    const {
+        auth,
+        demo,
+        flash,
+        footer,
+        modules,
+        organization,
+        restrictionNotice,
+    } = page.props;
     const [view, setView] = useViewWidth();
     const [align] = useViewAlign();
     const groups = useMemo(() => navigation(auth?.can), [auth?.can]);
@@ -110,6 +118,8 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                                 view={view}
                                 onViewChange={setView}
                             />
+                            {/* zuletzt: Die Liste öffnet nach links und hat so auch auf dem Handy Platz */}
+                            <ModuleSwitcher modules={modules} current="ai" />
                         </div>
                     </header>
                 }

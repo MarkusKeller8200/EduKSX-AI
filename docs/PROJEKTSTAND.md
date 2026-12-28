@@ -15,7 +15,7 @@
 | Eigene Daten, Einschränkung | AI-F-27, 28, 30: ZIP «Meine Daten», Rollen «Datenschutz» und «Schulpräsidium» | Im Test | KONZEPT-AI |
 | Nutzungslimit | AI-F-29, pro Person oder Gruppe | Im Test | KONZEPT-AI |
 | Transkription | AI-F-23: Diktate und Sitzungen als Datei, nur mit simuliertem Modell geprüft | Im Test | KONZEPT-AI |
-| Anmeldung | Passkey, Passwort mit zweitem Faktor; EduKSX-Ident vorbereitet | Im Test | KONZEPT-ANMELDUNG (Architektur) |
+| Anmeldung | Passkey, Passwort mit zweitem Faktor; EduKSX-Ident mit dem Test-Anbieter geprüft, Modulwechsel | Im Test | KONZEPT-ANMELDUNG (Architektur) |
 | API v1 | 12 Pfade, `openapi/ai-v1.json` | Im Test | API-Standard (Architektur) |
 | Eigene Rollen und Rechte | `/konto/rechte` (RO29) | Im Test | KONZEPT-ROLLEN (Architektur) |
 | Sitemap | `/sitemap`, `sitemap.xml`, `robots.txt` (Regeln S1 bis S7) | Im Test | KONZEPT-MODULVORLAGE (Architektur) |

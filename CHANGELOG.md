@@ -15,7 +15,12 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 - **Assistenten** mit Anweisungen, Modell, Wissen, Gesprächsanfängen, Freigabe, Export und Import.
 - **Wissenssammlungen** mit Indexierung im Hintergrund und Quellenangaben in der Antwort. Der Suchindex entsteht auf dem
   eigenen Server oder bei einem Schweizer Anbieter, der für die Schutzstufe freigegeben ist (#35). Bevor gefundene Abschnitte
-  mit möglichen Personendaten an einen Anbieter gehen, fragt der Chat nach (#37).
+  mit möglichen Personendaten an einen Anbieter gehen, fragt der Chat nach (#37). Welche Datei an welchen Anbieter ging,
+  steht im Sicherheitsprotokoll.
+- **Verlauf prüfen:** Geht eine Unterhaltung zum ersten Mal an einen Anbieter, fragt der Chat bei möglichen Personendaten
+  im bisherigen Verlauf nach (#39).
+- **Angeheftete Unterhaltungen** werden ein Jahr nach der letzten Nachricht gelöscht. Die Liste zeigt das Datum 30 Tage
+  vorher.
 - **Modellwahl:** «Auto», nach Zweck (Text, Denken, Programmieren, Schnell) oder ein bestimmtes Modell. Eigene Favoriten
   mit Reihenfolge und ein eigenes Standardmodell unter «Meine Modelle» (#24, #25).
 - **Modelle pro Gruppe:** Die Verwaltung kann ein Modell auf ausgewählte Gruppen beschränken. Alle anderen sehen es
@@ -24,6 +29,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 - **Einschränkung der Bearbeitung:** Die neue Rolle «Datenschutz» schränkt ein Konto sofort ein. Lesen und Herunterladen
   bleiben möglich, alles andere wird abgewiesen. Das Aufheben bestätigt eine zweite Person mit dieser Rolle (#16).
   Fehlt sie, bestätigt das Schulpräsidium. Fällige Überprüfungen und offene Anträge stehen auf der Startseite (#29).
+  Widerruft jemand die Einwilligung zu einer Sitzung, löscht die Rolle «Datenschutz» die Aufnahme, ohne den Inhalt zu
+  sehen (#33).
 - **Nutzungslimit** pro Person oder Gruppe in einem gleitenden Zeitfenster, mit Grund und Zeitpunkt, ab dem es
   weitergeht. Die Verwaltung sieht keinen Verbrauch (#26).
 - **Transkription:** Eigene Diktate und Sitzungen in Text umwandeln, prüfen, herunterladen oder im Chat weiterbearbeiten.
@@ -33,7 +40,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 - **Werkzeuge** über das Model Context Protocol und Websuche (nur bei Stufe «öffentlich»).
 - **Verwaltung** für Modelle, Betriebsorte, Werkzeuge, Rollen, Benutzer und Gruppen, Organisation, Datenschutz und
   Systemzustand.
-- **Anmeldung** mit Passkey oder Passwort und zweitem Faktor, EduKSX-Ident vorbereitet.
+- **Anmeldung** mit Passkey oder Passwort und zweitem Faktor, EduKSX-Ident vorbereitet (#12).
+- **Modulwechsel** in der Kopfzeile mit der Liste aus EduKSX-Ident oder aus der Konfiguration (#15).
 - **Meine Rollen und Rechte:** eigene Rolle mit den Rechten, übrige Rollen und die Stelle, die sie vergibt (#15).
 - **Sitemap** mit allen Seiten, Suche und Filter wie in den anderen Modulen (#15); Suchmaschinen sehen nur in
   Produktion die öffentlichen Seiten.

@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Jobs\IndexKnowledgeFile;
+use App\Models\AiSetting;
 use App\Models\Conversation;
 use App\Models\InferenceEndpoint;
 use App\Models\KnowledgeChunk;
@@ -11,9 +12,11 @@ use App\Models\KnowledgeFile;
 use App\Models\LanguageModel;
 use App\Models\User;
 use App\Support\EncryptedFiles;
+use EduKSX\Core\Security\SecurityLog;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
@@ -94,6 +97,7 @@ class KnowledgeIndexTest extends TestCase
         $collection = $this->collection($this->signIn());
         $this->upload($collection, null)->assertSessionHasNoErrors();
         $this->assertSame([self::LOCAL.'/embeddings'], $this->embedded());
+        $this->assertSame(0, DB::table(SecurityLog::table())->where('action', 'knowledge.sent_to_provider')->count());
     }
 
     public function test_sensitive_collections_and_questions_never_reach_a_provider(): void
@@ -229,5 +233,68 @@ class KnowledgeIndexTest extends TestCase
         $before = count($this->embedded());
         $this->postJson("/api/v1/me/conversations/{$conversation->id}/messages", ['content' => 'Pause von Tim, geboren am 3.4.2015?'])->assertStatus(409)->assertJsonPath('code', 'personal_data_suspected');
         $this->assertCount($before, $this->embedded());
+    }
+
+    /** Unterhaltung mit einer Runde auf dem eigenen Server; danach antwortet der Anbieter. */
+    private function moved(InferenceEndpoint $provider): Conversation
+    {
+        $own = $this->model($this->endpoint(), 'Eigenes');
+        $conversation = $this->conversation($this->signIn());
+        $this->ask($conversation, 'Tim, geboren am 3.4.2015, fehlt oft.', ['personal_data_confirmed' => true]);
+        $own->forceFill(['is_enabled' => false])->save();
+        $this->model($provider);
+        $this->forget();
+
+        return $conversation;
+    }
+
+    private function sentToProvider(string $text): bool
+    {
+        return Http::recorded(fn (Request $r): bool => $r->url() === self::PROVIDER.'/chat/completions' && str_contains((string) json_encode($r->data(), JSON_UNESCAPED_UNICODE), $text))->isNotEmpty();
+    }
+
+    public function test_the_history_needs_a_decision_before_a_new_provider_gets_it(): void
+    {
+        $conversation = $this->moved($this->provider());
+        $url = "/api/v1/me/conversations/{$conversation->id}/messages";
+
+        $response = $this->postJson($url, ['content' => 'Und jetzt?'])->assertStatus(409)->assertJsonPath('code', 'personal_data_in_history')
+            ->assertJsonPath('errors.findings', ['Geburtsdatum'])->assertJsonPath('errors.texts', ['Tim, geboren am 3.4.2015, fehlt oft.']);
+        $this->assertStringStartsWith('Frage vom ', $response->json('errors.files.0'));
+        $this->assertStringContainsString('no-store', (string) $response->headers->get('Cache-Control'));
+        $this->assertSame(2, $conversation->messages()->count());
+        $this->postJson("/api/v1/me/conversations/{$conversation->id}/regenerate")->assertStatus(409)->assertJsonPath('code', 'personal_data_in_history');
+        $this->assertFalse($this->sentToProvider(''));
+
+        // eine Zustimmung für einen anderen Betriebsort zählt nicht
+        $own = InferenceEndpoint::query()->where('endpoint_kind', 'internal')->firstOrFail();
+        $this->postJson($url, ['content' => 'Und jetzt?', 'history_confirmed_for' => $own->id])->assertStatus(409);
+
+        // nach dem Entscheid kennt der Anbieter den Verlauf, die nächste Frage geht ohne Rückfrage
+        $this->ask($conversation, 'Und jetzt?', ['history_confirmed_for' => $response->json('errors.endpoint_id.0')]);
+        $this->assertTrue($this->sentToProvider('Tim'));
+        $this->ask($conversation, 'Und danach?');
+        $this->assertSame(6, $conversation->messages()->count());
+    }
+
+    public function test_the_history_is_not_checked_when_the_check_is_switched_off(): void
+    {
+        $conversation = $this->moved($this->provider());
+        AiSetting::current()->fill(['personal_data_check' => false])->save();
+        $this->ask($conversation, 'Und jetzt?');
+        $this->assertTrue($this->sentToProvider('Tim'));
+        $this->assertSame(4, $conversation->messages()->count());
+    }
+
+    public function test_the_security_log_shows_which_file_went_to_which_provider(): void
+    {
+        $provider = $this->provider();
+        $collection = $this->collection($this->signIn());
+        $this->upload($collection, $provider)->assertSessionHasNoErrors();
+        $row = DB::table(SecurityLog::table())->where('action', 'knowledge.sent_to_provider')->sole();
+        $this->assertSame($collection->files()->sole()->id, $row->target_id);
+        $details = (array) json_decode($row->details, true);
+        $this->assertSame($provider->id, $details['endpoint_id']);
+        $this->assertStringNotContainsString('.md', (string) json_encode($row));
     }
 }

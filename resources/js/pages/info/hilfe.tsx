@@ -133,7 +133,7 @@ export default function Help() {
                     <li>
                         <strong>Eine Unterhaltung fehlt:</strong> Sie wurde nach
                         Ablauf der Frist gelöscht. Angeheftete Unterhaltungen
-                        bleiben.
+                        bleiben bis ein Jahr nach der letzten Nachricht.
                     </li>
                 </ul>
             </Prose>

@@ -234,7 +234,7 @@ final class AiSchema
                 'consent_text_version' => [self::I, 'Version des Informationstextes', 'App\\Transcription\\MeetingNotice'],
                 'completed_at' => [self::I, 'Umgewandelt am'],
             ]],
-            'conversations' => ['kind' => TableKind::Personal, 'table' => ['Unterhaltung', 'persönlich', 'Seite «Chat»; nach der Aufbewahrungsfrist gelöscht, angeheftete ausgenommen'], 'columns' => [
+            'conversations' => ['kind' => TableKind::Personal, 'table' => ['Unterhaltung', 'persönlich', 'Seite «Chat»; nach der Aufbewahrungsfrist gelöscht, angeheftete nach einem Jahr'], 'columns' => [
                 'user_id' => [self::P, 'Person'],
                 'title' => [self::S, 'Titel', 'verschlüsselt'],
                 'model_id' => [self::I, 'Modell', 'leer = nach Zweck oder «Auto»'],
@@ -242,7 +242,7 @@ final class AiSchema
                 'assistant_id' => [self::I, 'Assistent'],
                 'protection_level' => $level,
                 'web_search' => [self::I, 'Websuche', 'nur bei «öffentlich»'],
-                'is_pinned' => [self::I, 'Angeheftet', 'von der Löschfrist ausgenommen'],
+                'is_pinned' => [self::I, 'Angeheftet', 'Frist ein Jahr nach der letzten Nachricht'],
                 'transcription_id' => [self::I, 'Transkription', 'Herkunft; wird mit ihr gelöscht und lässt sich nicht anheften'],
                 'last_activity_at' => [self::P, 'Letzte Änderung', 'Sortierung und Löschfrist'],
             ]],
@@ -340,7 +340,7 @@ final class AiSchema
                 'purpose' => 'Chat mit offenen Sprachmodellen für Aufgaben der Schule', 'basis' => $basis, 'scope' => 'personal',
                 'subjects' => 'Mitarbeitende; Personen, die in Eingaben und Anhängen vorkommen',
                 'recipients' => 'nur die Person selbst; Inhalte zur Berechnung an den freigegebenen Betriebsort',
-                'retention' => 'einstellbar 1 bis 365 Tage ohne Änderung (Vorgabe 90), angeheftete bis zum Löschen durch die Person',
+                'retention' => 'einstellbar 1 bis 365 Tage ohne Änderung (Vorgabe 90), angeheftete 365 Tage',
                 'tables' => ['conversations', 'conversation_collections', 'messages', 'message_attachments', 'message_sources', 'favorites', 'model_preferences'],
                 'operations' => ['listConversations', 'createConversation', 'getConversation', 'updateConversation', 'deleteConversation', 'listMessages', 'createMessage', 'regenerateMessage', 'rateMessage', 'createAttachment', 'deleteAttachment', 'downloadAttachment', 'addFavorite', 'removeFavorite', 'listModels'],
             ],
