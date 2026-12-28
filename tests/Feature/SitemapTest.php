@@ -25,7 +25,7 @@ final class SitemapTest extends TestCase
     ];
 
     /** Technik: API und Endpunkte von Laravel, Inertia und eduksx/core */
-    private const TECHNICAL = '#^/(api/v1/|_inertia/|storage/|\.well-known/|(up|health|metrics|robots\.txt|sitemap\.xml)$|anmelden/ident|abmelden/ident|ident/)#';
+    private const TECHNICAL = '#^/(api/v1/|_inertia/|storage/|\.well-known/|(up|health|metrics|robots\.txt|sitemap\.xml)$|anmelden/extern/)#';
 
     public function test_every_page_is_in_the_sitemap(): void
     {

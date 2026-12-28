@@ -47,7 +47,7 @@ export default function Privacy({ settings }: { settings: Settings }) {
                                 min={1}
                                 max={365}
                                 label="Tage ohne Änderung, bis eine Unterhaltung gelöscht wird"
-                                hint="1 bis 365. Angeheftete Unterhaltungen bleiben, bis die Person sie löscht."
+                                hint="1 bis 365. Angeheftete Unterhaltungen werden 365 Tage nach der letzten Nachricht gelöscht."
                                 value={data.retention_days}
                                 onChange={(v) => setData('retention_days', v)}
                                 error={errors.retention_days}

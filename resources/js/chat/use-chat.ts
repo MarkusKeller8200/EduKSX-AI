@@ -19,13 +19,20 @@ export type Settings = {
     webSearch: boolean;
 };
 
-/** Rückfrage vor dem Senden: zur eigenen Eingabe oder zu Abschnitten, die im Wissen gefunden wurden. */
+/** Rückfrage vor dem Senden: zur eigenen Eingabe, zum bisherigen Verlauf oder zu Abschnitten aus dem Wissen. */
 export type Suspicion = {
     findings: string[];
     level: Level;
     text: string;
     confirmed: boolean;
-    sources: { files: string[]; texts: string[]; endpoint: string } | null;
+    historyFor: string | null;
+    kind: 'input' | 'history' | 'sources';
+    passages: {
+        labels: string[];
+        texts: string[];
+        endpoint: string;
+        endpointId: string;
+    } | null;
     regenerate: boolean;
 };
 
@@ -33,29 +40,39 @@ type SendOptions = {
     confirmed?: boolean;
     level?: Level;
     flagged?: 'send' | 'omit';
+    /** Betriebsort, für den die Person den Verlauf freigegeben hat */
+    historyFor?: string | null;
 };
 
-const SUSPICIOUS = ['personal_data_suspected', 'personal_data_in_sources'];
+const SUSPICIOUS: Record<string, Suspicion['kind']> = {
+    personal_data_suspected: 'input',
+    personal_data_in_history: 'history',
+    personal_data_in_sources: 'sources',
+};
 
 const suspicionFrom = (
     error: ApiError,
     text: string,
-    confirmed: boolean,
+    options: SendOptions,
     regenerate: boolean,
 ): Suspicion => {
+    const kind = SUSPICIOUS[error.code];
     const list = (key: string) => (error.errors[key] as string[]) ?? [];
 
     return {
         findings: list('findings'),
         level: (list('recommended_level')[0] as Level) ?? 'confidential',
         text,
-        confirmed,
-        sources:
-            error.code === 'personal_data_in_sources'
+        confirmed: options.confirmed ?? false,
+        historyFor: options.historyFor ?? null,
+        kind,
+        passages:
+            kind !== 'input'
                 ? {
-                      files: list('files'),
+                      labels: list('files'),
                       texts: list('texts'),
                       endpoint: list('endpoint')[0] ?? '',
+                      endpointId: list('endpoint_id')[0] ?? '',
                   }
                 : null,
         regenerate,
@@ -306,6 +323,7 @@ export function useChat(props: ChatProps, mayChoose: boolean) {
                     attachment_ids: attached.map((file) => file.id),
                     personal_data_confirmed: options.confirmed ?? false,
                     flagged_sources: options.flagged ?? null,
+                    history_confirmed_for: options.historyFor ?? null,
                 },
                 () => {
                     started = true;
@@ -319,17 +337,10 @@ export function useChat(props: ChatProps, mayChoose: boolean) {
                 await reload(current.id).catch(() => undefined);
             } else if (
                 reason instanceof ApiError &&
-                SUSPICIOUS.includes(reason.code)
+                reason.code in SUSPICIOUS
             ) {
                 setMessages(before);
-                setSuspicion(
-                    suspicionFrom(
-                        reason,
-                        content,
-                        options.confirmed ?? false,
-                        false,
-                    ),
-                );
+                setSuspicion(suspicionFrom(reason, content, options, false));
             } else {
                 setError(message(reason));
                 if (started && current) {
@@ -369,16 +380,16 @@ export function useChat(props: ChatProps, mayChoose: boolean) {
             await listen(
                 conversation.id,
                 'regenerate',
-                { flagged_sources: options.flagged ?? null },
+                {
+                    flagged_sources: options.flagged ?? null,
+                    history_confirmed_for: options.historyFor ?? null,
+                },
                 () => undefined,
             );
             await reload(conversation.id);
         } catch (reason) {
-            if (
-                reason instanceof ApiError &&
-                SUSPICIOUS.includes(reason.code)
-            ) {
-                setSuspicion(suspicionFrom(reason, '', false, true));
+            if (reason instanceof ApiError && reason.code in SUSPICIOUS) {
+                setSuspicion(suspicionFrom(reason, '', options, true));
             } else if (!(reason instanceof DOMException)) {
                 setError(message(reason));
             }
@@ -389,10 +400,14 @@ export function useChat(props: ChatProps, mayChoose: boolean) {
     };
 
     /** Nach der Rückfrage weiter, mit dem Entscheid der Person. */
-    const resume = (from: Suspicion, options: SendOptions): void =>
-        void (from.regenerate
-            ? regenerate(options)
-            : ask(from.text, { confirmed: from.confirmed, ...options }));
+    const resume = (from: Suspicion, options: SendOptions): void => {
+        const all = {
+            confirmed: from.confirmed,
+            historyFor: from.historyFor,
+            ...options,
+        };
+        void (from.regenerate ? regenerate(all) : ask(from.text, all));
+    };
 
     const upload = async (list: File[]): Promise<void> => {
         setError(null);

@@ -3,6 +3,7 @@
 namespace App\Access;
 
 use App\Models\Role;
+use App\Models\Transcription;
 use App\Models\User;
 use App\Support\Organization;
 use Carbon\CarbonImmutable;
@@ -11,6 +12,7 @@ use EduKSX\Core\Data\Actor;
 use EduKSX\Core\Problem\ProblemException;
 use EduKSX\Core\Security\SecurityLog;
 use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Facades\DB;
@@ -44,6 +46,9 @@ final class AccountRestrictions
     /** Recht des Schulpräsidiums; wie {@see ABILITY} nie bei der Administration. */
     public const CONFIRM_ABILITY = 'accounts.confirm_lift';
 
+    /** Hochgeladen wird oft erst einige Tage nach der Sitzung. */
+    public const MEETING_DAYS = 14;
+
     private const WITHDRAWN = 'account.privacy_withdrawn';
 
     public static function applies(User $user): bool
@@ -55,6 +60,11 @@ final class AccountRestrictions
     public static function ids(): array
     {
         return array_values(array_map(strval(...), self::rows()->pluck('record_id')->all()));
+    }
+
+    public static function isRestricted(string $accountId): bool
+    {
+        return self::rows()->where('record_id', $accountId)->exists();
     }
 
     /** Schreibzugriff abweisen und protokollieren; Seiten erhalten eine Meldung, die API einen Fehler nach Standard. */
@@ -252,6 +262,42 @@ final class AccountRestrictions
         });
     }
 
+    /**
+     * Sitzungen eines eingeschränkten Kontos rund um ein Datum, für den Widerruf einer teilnehmenden Person (#33). Nur Zeit
+     * und Zustand, nie Titel oder Text; gesucht wird mit Datum und Geschäftsnummer.
+     * Beides steht im Protokoll, damit niemand unbemerkt eine Liste der Nutzung anlegt.
+     *
+     * @return EloquentCollection<int, Transcription>
+     */
+    public static function meetings(string $id, User $actor, CarbonImmutable $day, string $caseRef): EloquentCollection
+    {
+        $row = self::rows()->where('id', $id)->first();
+        abort_if($row === null, 404);
+        self::assertWaited((object) ['id' => $id, 'record_id' => (string) $row->record_id], $actor, 'meetings_viewed');
+        $found = Transcription::query()->withCount('conversations')->where('user_id', $row->record_id)->where('recording_kind', 'meeting')
+            ->where('created_at', '>=', $day->utc())->where('created_at', '<', $day->addDays(self::MEETING_DAYS)->utc())->orderBy('created_at')->get();
+        self::log('meetings_viewed', $id, 'ok', $row->record_id, $actor, ['withdrawal_ref' => $caseRef, 'meeting_date' => $day->toDateString(), 'count' => $found->count()]);
+
+        return $found;
+    }
+
+    /**
+     * Widerruf der Einwilligung zu einer Sitzung: löscht Aufnahme, Text und alle Unterhaltungen daraus. Die Einschränkung
+     * gilt der Person des Kontos und steht dem Recht der Teilnehmenden nicht entgegen; sie bleibt bestehen.
+     */
+    public static function withdrawConsent(string $id, User $actor, string $transcriptionId, string $caseRef): void
+    {
+        $row = self::rows()->where('id', $id)->first();
+        abort_if($row === null, 404);
+        $entry = Transcription::query()->where('user_id', $row->record_id)->where('recording_kind', 'meeting')->findOrFail($transcriptionId);
+        self::change($id, $actor, 'consent_withdrawn', ['transcription_id' => $entry->id, 'withdrawal_ref' => $caseRef, 'conversations' => $entry->conversations()->count()], function (object $row) use ($actor, $entry): array {
+            self::assertWaited($row, $actor, 'consent_withdrawn');
+            $entry->delete();
+
+            return [];
+        });
+    }
+
     /** Vor dem Löschen eines Kontos: Verweise auf das Konto in Einschränkungen und Protokoll entfernen. */
     public static function forget(User $account): void
     {
@@ -265,7 +311,7 @@ final class AccountRestrictions
     }
 
     /**
-     * @param  array<string, string|bool>  $details
+     * @param  array<string, string|bool|int>  $details
      * @param  \Closure(object{id: string, record_id: string, case_ref: string, lift_requested_by_id: string|null, lift_requested_at: string|null}): (array<string, mixed>|null)  $values  neue Werte; null hebt auf
      */
     private static function change(string $id, User $actor, string $action, array $details, \Closure $values): void
@@ -299,7 +345,7 @@ final class AccountRestrictions
         }
     }
 
-    /** @param array<string, string|bool> $details */
+    /** @param array<string, string|bool|int> $details */
     private static function refuse(string $action, string $accountId, User $actor, string $field, string $message, ?string $id = null, array $details = []): never
     {
         self::log($action, $id, 'denied', $accountId, $actor, $details);
@@ -310,7 +356,7 @@ final class AccountRestrictions
     /**
      * Gleiche Aktionen und Angaben wie eduksx/core (Fristen: E93 b); das Konto steht als leerbare Angabe im Protokoll.
      *
-     * @param  array<string, string|bool>  $details
+     * @param  array<string, string|bool|int>  $details
      */
     private static function log(string $action, ?string $id, string $result, string $accountId, User $actor, array $details): void
     {

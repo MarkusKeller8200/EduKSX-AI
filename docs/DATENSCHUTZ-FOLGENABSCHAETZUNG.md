@@ -18,7 +18,7 @@ Eingaben können Angaben über Lernende und Eltern enthalten. Zwecke, Daten und 
 | --- | --- | --- |
 | Ist jede Datenkategorie nötig? | Das Modul verlangt keine Personendaten von Lernenden. Es warnt, wenn eine Eingabe solche enthalten könnte. Die Nutzungsstatistik enthält keine Person. | In Arbeit |
 | Gibt es eine mildere Lösung? | Pseudonyme in der Eingabe; Regel und Schulung legt die Schule fest. | Offen |
-| Wie lange werden Daten aufbewahrt? | Einstellbar von 1 bis 365 Tagen. Ob angeheftete Unterhaltungen länger bleiben dürfen, ist zu klären. | Offen |
+| Wie lange werden Daten aufbewahrt? | Einstellbar von 1 bis 365 Tagen. Angeheftete Unterhaltungen höchstens 365 Tage nach der letzten Nachricht (Entscheid 28.12.2026). | Im Test |
 | Braucht es Aufnahmen von Sitzungen? | Freiwillig, das Protokoll von Hand bleibt möglich. Die Aufnahme ist nur Zwischenschritt und wird sofort gelöscht. Rechtsgrundlage durch die Schule zu bestätigen. | Offen |
 | Daten Minderjähriger? | In Texten und Sitzungen möglich. Lernende haben keinen Zugang. | In Arbeit |
 
@@ -30,6 +30,7 @@ Eingaben können Angaben über Lernende und Eltern enthalten. Zwecke, Daten und 
 | Anbieter speichert Eingaben oder trainiert damit | mittel | hoch | Aktivierung nur mit Vertrag und Freigabe | offen, je Anbieter | Offen |
 | Sitzung wird ohne Wissen oder Einwilligung aufgenommen (Art. 179ter StGB) | mittel | hoch | Bestätigung vor dem Hochladen, Textvorlage, Widerruf löscht alles. Das Modul kann die Angabe nicht prüfen. | mittel | Im Test |
 | Falsche Angabe (Diktat statt Sitzung, «keine einzelnen Personen») bringt heikle Gespräche zu einem Anbieter | mittel | hoch | klare Fragen mit Beispielen, Warnung vor der ersten Frage im Chat; Schulung nötig | mittel | Im Test |
+| Eine geprüfte Frage geht für die Suche an den Anbieter, bevor die Rückfrage zu gefundenen Abschnitten erscheint (Auflage 26) | mittel | mittel | Frage selbst ist vorher geprüft; nur ein Anbieter, der für die Stufe freigegeben ist | mittel | Im Test |
 | Fehler der Umwandlung verfälschen, was jemand gesagt hat | hoch | mittel | Hinweis beim Text und im Chat; der Text ist nur Arbeitskopie | mittel | Im Test |
 | Zugriff mit gestohlenem Konto | tief | hoch | Passkey, zweiter Faktor für die Administration, Sperre | tief | Im Test |
 | Dokument enthält versteckte Anweisungen | mittel | mittel | fremde Texte sind gekennzeichnet und schalten Werkzeuge ab, nur lesende Werkzeuge | mittel | Im Test |

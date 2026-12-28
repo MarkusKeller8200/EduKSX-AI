@@ -14,7 +14,7 @@ danach wird er geschlossen.
 - `main` enthält die erste Fassung (Pull Request #3, gemergt 2026-12-24).
 - Version 0.1.0 (Auftrag vom 28.12.2026). Tag und Release legt `release.yml` nach dem Merge des Release-PR an.
 - Nächster Meilenstein: «0.2.0 – Echtbetrieb mit Schweizer Anbieter» mit allen offenen Issues (#2, #4, #5, #11 bis #15, #32, #33, #39).
-- Prüfen: `composer ci:check` (158 Tests). Die Pflichtprüfung heisst `ci`; `abbild` baut und startet das Docker-Image.
+- Prüfen: `composer ci:check` (183 Tests). Die Pflichtprüfung heisst `ci`; `abbild` baut und startet das Docker-Image.
 
 **Offene Punkte**
 
@@ -35,13 +35,15 @@ danach wird er geschlossen.
 | Anbieter wählen und prüfen (#13): Vergleich, Prüfliste und Anfrage in [ANBIETERPRUEFUNG](ANBIETERPRUEFUNG.md) | In Arbeit |
 | Suchindex beim Schweizer Anbieter (#35): bestehende Sammlungen brauchen danach einmal «Neu indexieren» | Erledigt 🟢 |
 | Rückfrage, bevor gefundene Abschnitte mit Personendaten an einen Anbieter gehen (#37) | Erledigt 🟢 |
-| Verlauf vor dem Wechsel vom eigenen Server zu einem Anbieter prüfen (#39) | Offen |
-| Rechteübersicht und Sitemap (#15); offen bleiben der Modulwechsel (Adressen der Module) und die Daten aus dem Core | In Arbeit |
-| Echtes Modell testen (#11): Schritte in [ANBIETERPRUEFUNG](ANBIETERPRUEFUNG.md), Abschnitt 5; wartet auf Konto und Schlüssel | Offen |
+| Verlauf vor dem Wechsel vom eigenen Server zu einem Anbieter prüfen (#39) | Im Test |
+| Widerruf bei eingeschränktem Konto durch die Rolle «Datenschutz» (#33) | Im Test |
+| Angeheftete Unterhaltungen höchstens ein Jahr; Nachweis der Dateien beim Anbieter im Sicherheitsprotokoll | Im Test |
+| Anmeldung mit EduKSX-Ident (#12): Schritte in [BETRIEB](BETRIEB.md), Abschnitt 5; braucht Ident mit https | In Arbeit |
+| Rechteübersicht, Sitemap und Modulwechsel (#15) | Im Test |
+| Echtes Modell testen (#11): zuerst Ollama auf dem PC, Schritte in [BETRIEB](BETRIEB.md), Abschnitt 2; danach Infomaniak | Offen |
 | EduKSX-UI 0.18.0 (#15): Stile, Modul-Symbole, eingeklappte Seitenleiste mit Kurzwort, «Speichern» erst nach einer Änderung | Im Test |
-| Übrige Punkte (#12, #14): KONZEPT-AI, Abschnitt 8 | Offen |
+| Prüfpunkte vor dem Echtbetrieb (#14): KONZEPT-AI, Abschnitt 7 | Offen |
 | Konformität (#4) und Fremdkomponenten (#5) prüfen | Offen |
-| Widerruf einer Einwilligung bei eingeschränktem Konto (#33) | Offen |
 | Branches `paket/eduksx-ui-0.15.0` bis `-0.17.0` löschen, nur nach Rückfrage | Offen |
 
 **Abgelegte Dateien aus Chats:** keine
@@ -66,6 +68,13 @@ danach wird er geschlossen.
 
 Neueste oben. Je Sitzung: Datum und Zeit, Thema, umgesetzte Issues, Entscheide (mit Datum), Offenes. Ältere Sitzungen
 gelegentlich gekürzt nach `PROJEKTSTAND-ARCHIV.md` verschieben.
+
+### Sitzung 2026-12-28 – Entscheide per Kachel
+
+- Entschieden: #11 zuerst Ollama, #39 nachfragen, #33 Rolle «Datenschutz» ohne Einblick, Angeheftete höchstens ein Jahr,
+  Nachweis im Sicherheitsprotokoll, #13 Anfrage an zwei Anbieter, #12/#15 vorbereiten, Betriebsart «isoliert».
+- Umgesetzt: #33, #39, Frist, Nachweis, Modulwechsel. Beim Test mit dem Test-Anbieter gefunden und behoben: Der Knopf «Mit
+  EduKSX-Ident anmelden» führte auf eine Adresse, die es nicht gibt.
 
 ### Sitzung 2026-12-28 – Version 0.1.0
 

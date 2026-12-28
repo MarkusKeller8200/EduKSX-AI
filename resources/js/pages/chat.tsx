@@ -253,7 +253,7 @@ function Intro({ props }: { props: ChatProps }) {
                 Wählen Sie zuerst die Schutzstufe: Sie bestimmt, wo Ihre Eingabe
                 verarbeitet wird. Unterhaltungen sehen nur Sie. Nach{' '}
                 {props.retentionDays} Tagen ohne Änderung werden sie gelöscht,
-                ausser Sie heften sie an.
+                angeheftete ein Jahr nach der letzten Nachricht.
             </p>
         </div>
     );
@@ -432,10 +432,11 @@ function Files({ chat }: { chat: Chat }) {
     );
 }
 
-/** Vor dem Senden: mögliche Personendaten in der Eingabe oder in gefundenen Abschnitten. */
+/** Vor dem Senden: mögliche Personendaten in der Eingabe, im Verlauf oder in gefundenen Abschnitten. */
 function Suspicion({ chat, props }: { chat: Chat; props: ChatProps }) {
     const { suspicion } = chat;
-    const sources = suspicion?.sources;
+    const passages = suspicion?.passages;
+    const kind = suspicion?.kind ?? 'input';
     const available =
         suspicion !== null &&
         activeModel(
@@ -452,9 +453,11 @@ function Suspicion({ chat, props }: { chat: Chat; props: ChatProps }) {
             onOpenChange={(open) => !open && chat.setSuspicion(null)}
             title="Mögliche Personendaten"
             description={
-                sources
-                    ? `Zu Ihrer Frage wurden Abschnitte im Wissen gefunden, die möglicherweise Personendaten enthalten. Die Unterhaltung ist als «${current}» eingestuft. Die Antwort schreibt: ${sources.endpoint}.`
-                    : `Ihre Eingabe ist als «${current}» eingestuft, enthält aber möglicherweise Personendaten.`
+                {
+                    input: `Ihre Eingabe ist als «${current}» eingestuft, enthält aber möglicherweise Personendaten.`,
+                    history: `Mit Ihrer Frage geht auch der bisherige Verlauf an diesen Anbieter: ${passages?.endpoint}. Teile, die er noch nicht erhalten hat, enthalten möglicherweise Personendaten. Die Unterhaltung ist als «${current}» eingestuft.`,
+                    sources: `Zu Ihrer Frage wurden Abschnitte im Wissen gefunden, die möglicherweise Personendaten enthalten. Die Unterhaltung ist als «${current}» eingestuft. Die Antwort schreibt: ${passages?.endpoint}.`,
+                }[kind]
             }
             footer={
                 suspicion ? (
@@ -471,7 +474,7 @@ function Suspicion({ chat, props }: { chat: Chat; props: ChatProps }) {
                                 Stufe erhöhen und senden
                             </Button>
                         ) : null}
-                        {sources ? (
+                        {kind === 'sources' ? (
                             <Button
                                 variant={available ? 'outline' : 'default'}
                                 onClick={() =>
@@ -486,15 +489,25 @@ function Suspicion({ chat, props }: { chat: Chat; props: ChatProps }) {
                             onClick={() =>
                                 chat.resume(
                                     suspicion,
-                                    sources
-                                        ? { flagged: 'send' }
-                                        : { confirmed: true },
+                                    {
+                                        input: { confirmed: true },
+                                        history: {
+                                            historyFor: passages?.endpointId,
+                                        },
+                                        sources: { flagged: 'send' as const },
+                                    }[kind],
                                 )
                             }
                         >
-                            {sources
-                                ? 'Unbedenklich, mit den Abschnitten senden'
-                                : 'Es sind keine, senden'}
+                            {
+                                {
+                                    input: 'Es sind keine, senden',
+                                    history:
+                                        'Unbedenklich, mit dem Verlauf senden',
+                                    sources:
+                                        'Unbedenklich, mit den Abschnitten senden',
+                                }[kind]
+                            }
                         </Button>
                     </div>
                 ) : null
@@ -506,17 +519,17 @@ function Suspicion({ chat, props }: { chat: Chat; props: ChatProps }) {
                     <li key={finding}>{finding}</li>
                 ))}
             </ul>
-            {sources ? (
+            {passages ? (
                 <ul
-                    aria-label="Gefundene Abschnitte"
+                    aria-label="Gefundene Stellen"
                     tabIndex={0}
                     className="mt-3 flex max-h-56 flex-col gap-2 overflow-y-auto text-sm wrap-anywhere"
                 >
-                    {sources.files.map((file, index) => (
+                    {passages.labels.map((label, index) => (
                         <li key={index} className="rounded-md border p-2">
-                            <span className="block font-medium">{file}</span>
+                            <span className="block font-medium">{label}</span>
                             <span className="whitespace-pre-line">
-                                {sources.texts[index]}
+                                {passages.texts[index]}
                             </span>
                         </li>
                     ))}
@@ -524,8 +537,8 @@ function Suspicion({ chat, props }: { chat: Chat; props: ChatProps }) {
             ) : null}
             <p className="mt-3 text-sm text-muted-foreground">
                 {available
-                    ? `Passend ist «${LEVEL_LABEL[suspicion.level]}». Damit geht ${sources ? 'alles' : 'die Eingabe'} nur an Orte, die dafür freigegeben sind.`
-                    : `Für die passende Schutzstufe steht Ihnen kein Modell zur Verfügung. ${sources ? 'Lassen Sie die Abschnitte weg, wenn es Personendaten sind.' : 'Entfernen Sie die Angaben aus dem Text.'}`}
+                    ? `Passend ist «${LEVEL_LABEL[suspicion.level]}». Damit geht ${passages ? 'alles' : 'die Eingabe'} nur an Orte, die dafür freigegeben sind.`
+                    : `Für die passende Schutzstufe steht Ihnen kein Modell zur Verfügung. ${{ input: 'Entfernen Sie die Angaben aus dem Text.', history: 'Sind es Personendaten, beginnen Sie eine neue Unterhaltung ohne diese Angaben.', sources: 'Lassen Sie die Abschnitte weg, wenn es Personendaten sind.' }[kind]}`}
             </p>
         </Dialog>
     );

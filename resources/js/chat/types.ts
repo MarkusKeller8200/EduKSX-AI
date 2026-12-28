@@ -8,6 +8,7 @@ export type ConversationSummary = {
     protection_level: Level;
     is_pinned: boolean;
     is_pinnable: boolean;
+    pinned_until: string | null;
     last_activity_at: string;
 };
 

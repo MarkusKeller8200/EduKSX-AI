@@ -175,6 +175,18 @@ export default function Restrictions({
                                         >
                                             Überprüft
                                         </Button>
+                                        <Button
+                                            size="sm"
+                                            variant="outline"
+                                            aria-label={`Widerruf zu einer Sitzung von «${entry.name}» umsetzen`}
+                                            onClick={() =>
+                                                router.visit(
+                                                    `/einschraenkungen/${entry.id}/widerruf`,
+                                                )
+                                            }
+                                        >
+                                            Widerruf
+                                        </Button>
                                         {(entry.lift_requested
                                             ? ([
                                                   ...(entry.may_confirm

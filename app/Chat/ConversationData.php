@@ -2,6 +2,7 @@
 
 namespace App\Chat;
 
+use App\Access\AccountRestrictions;
 use App\Models\Conversation;
 
 /** Unterhaltung für die API und die Oberfläche. */
@@ -16,6 +17,7 @@ final class ConversationData
             'protection_level' => $conversation->protection_level->value,
             'is_pinned' => $conversation->is_pinned,
             'is_pinnable' => $conversation->transcription_id === null,
+            'pinned_until' => $conversation->is_pinned && ! AccountRestrictions::isRestricted($conversation->user_id) ? $conversation->last_activity_at->addDays(Conversation::PINNED_DAYS)->toIso8601ZuluString() : null,
             'last_activity_at' => $conversation->last_activity_at->toIso8601ZuluString(),
         ];
     }

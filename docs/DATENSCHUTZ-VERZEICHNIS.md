@@ -9,7 +9,7 @@ Stand: 2026-12-24 · Modulversion: 0.1.0 (in Entwicklung) · Geprüft durch Fach
 | Feld | Inhalt | Status |
 | --- | --- | --- |
 | Modul | `ai`, EduKSX-AI – Interne KI | In Arbeit |
-| Betriebsart | isoliert, eine Schule je Instanz (Vorschlag) | Offen |
+| Betriebsart | isoliert, eine Schule je Instanz (Entscheid 28.12.2026) | Erledigt 🟢 |
 | Verantwortliche | die Schule bzw. Gemeinde als öffentliches Organ | Offen |
 | Auftragsbearbeitungsvertrag | je externem Betriebsort nötig, liegt nicht vor | Offen |
 | Anwendbares Recht | IDG Kanton Zürich | Offen |
@@ -23,13 +23,13 @@ Die Rechtsgrundlage trägt die Schule ein.
 
 | Zweck | Betroffene | Daten | Tabellen | Operationen | Empfänger | Löschfrist | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Chat | Mitarbeitende; Personen, die in Texten vorkommen | Titel, Nachrichten, Anhänge, Quellen (bis besonders schützenswert, verschlüsselt) | `conversations`, `messages`, `message_attachments`, `message_sources` | `listConversations`, `createMessage`, `createAttachment` und weitere unter `/v1/me` | Betriebsort, der für die Stufe freigegeben ist | 1 bis 365 Tage ohne Aktivität; angeheftete ausgenommen | Im Test |
+| Chat | Mitarbeitende; Personen, die in Texten vorkommen | Titel, Nachrichten, Anhänge, Quellen (bis besonders schützenswert, verschlüsselt) | `conversations`, `messages`, `message_attachments`, `message_sources` | `listConversations`, `createMessage`, `createAttachment` und weitere unter `/v1/me` | Betriebsort, der für die Stufe freigegeben ist | 1 bis 365 Tage ohne Aktivität; angeheftete höchstens 365 Tage | Im Test |
 | Transkription | Mitarbeitende; Teilnehmende von Sitzungen; Personen, über die gesprochen wird | Aufnahme und Text (verschlüsselt), Art, Schutzstufe, Zeitpunkt der bestätigten Einwilligung ohne Namen | `transcriptions` | nur Oberfläche | Betriebsort, der für die Stufe freigegeben ist; Gespräche über einzelne Personen nur eigener Server | Aufnahme sobald der Text vorliegt, spätestens nach 24 Stunden; Text 30 Tage; Bearbeitungen im Chat wie Unterhaltungen, nicht anheftbar | Im Test |
 | Wissenssammlungen | Personen, die in Dokumenten vorkommen | Dateien, Textabschnitte, Vektoren (verschlüsselt) | `knowledge_collections`, `knowledge_files`, `knowledge_chunks` | `listKnowledgeCollections` | freigegebene Gruppen; Betriebsort | mit der Datei bzw. Sammlung | Im Test |
 | Assistenten | Mitarbeitende | Verantwortliche Person, Anweisungen, Favoriten | `assistants`, `favorites` | `listAssistants`, `addFavorite` | freigegebene Gruppen | mit dem Assistenten | Im Test |
 | Eigene Modellwahl | Mitarbeitende | Favoriten und eigenes Standardmodell, keine Nutzungsdaten | `model_preferences` | Oberfläche, `listModels` (nur die eigenen) | keine, auch nicht die Administration | mit dem Konto | Im Test |
 | Konten und Anmeldung | Mitarbeitende | Name, E-Mail, Rolle, Gruppen, zweiter Faktor, letzter aktiver Tag | `users`, `user_group_members`, `auth_passkeys`, `sessions` | nur Oberfläche | keine | mit dem Konto | Im Test |
-| Sicherheitsprotokoll | Mitarbeitende | Ereignis, Zeit, Konto-ID, nie Inhalte | `security_events` | nur Server | keine | nach EduKSX-Core | Im Test |
+| Sicherheitsprotokoll | Mitarbeitende | Ereignis, Zeit, Konto-ID, nie Inhalte; bei Dateien, die an einen Anbieter gehen, Kennung der Datei und des Betriebsorts (5 Jahre) | `security_events` | nur Server | keine | nach EduKSX-Core | Im Test |
 | Nutzungslimit | Mitarbeitende | Tokens je Person und Viertelstunde, nur solange ein Limit gilt | `usage_counters` | Seite «Meine Daten» (nur die eigenen), `createMessage` | keine, auch nicht die Administration | nach dem Zeitfenster von höchstens 24 Stunden, spätestens nach 26 Stunden | Im Test |
 | Einschränkung der Bearbeitung | Mitarbeitende | Konto, Geschäftsnummer, Termin der Überprüfung, wer eingeschränkt und das Aufheben beantragt hat | `processing_restrictions` | nur Oberfläche | Rolle «Datenschutz»; Rolle «Schulpräsidium» nur Geschäftsnummer und Datum | bis zum Aufheben; Protokoll nach EduKSX-Core | Im Test |
 | Nutzungsstatistik | keine Person | Zeit, Modell, Betriebsort, Stufe, Anzahl Tokens | `usage_events` | nur Oberfläche | keine | wie Unterhaltungen | Im Test |
@@ -64,12 +64,13 @@ Die Rechtsgrundlage trägt die Schule ein.
 | --- | --- | --- |
 | Auskunft, Datenherausgabe | Eigene Unterhaltungen sind sichtbar und über die API lesbar; «Meine Daten» lädt alles als ZIP herunter. Was fehlt, steht darin in `LIESMICH.txt` | Im Test |
 | Berichtigung | Konto durch die Administration | Im Test |
-| Widerruf der Einwilligung (Sitzungen) | bei der protokollführenden Person; sie löscht alles mit einem Knopf. Ist ihr Konto eingeschränkt, siehe Auflage 16 | In Arbeit |
+| Widerruf der Einwilligung (Sitzungen) | bei der protokollführenden Person; sie löscht alles mit einem Knopf. Ist ihr Konto eingeschränkt, löscht die Rolle «Datenschutz» ohne Einblick in den Inhalt (#33) | Im Test |
 | Löschung | Unterhaltungen durch die Person, Konto durch die Administration, dazu die Löschfrist | Im Test |
 | Einschränkung der Bearbeitung | Rolle «Datenschutz» unter «Eingeschränkte Konten»; fehlt die zweite Person, hebt das Schulpräsidium auf (#29) | Im Test |
 
 ## 6. Verlauf
 
+- 2026-12-28: Frist für angeheftete Unterhaltungen, Widerruf bei eingeschränktem Konto und Nachweis beim Anbieter ergänzt.
 - 2026-12-24: Transkription ergänzt.
 - 2026-12-24: Rolle «Schulpräsidium» ergänzt.
 - 2026-12-24: Datenexport, Einschränkung und Nutzungslimit ergänzt.

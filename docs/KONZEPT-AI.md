@@ -205,10 +205,10 @@ Der Auftrag vom 24.12.2026 im Chat gilt als Freigabe für die Umsetzung. Diese P
 
 | Punkt | Umsetzung | Verbindlichkeit | Status |
 | --- | --- | --- | --- |
-| Betriebsart | isoliert, eine Schule je Instanz; `organization_id` ist in allen Tabellen vorhanden | EMPFOHLEN | Im Test |
+| Betriebsart | isoliert, eine Schule je Instanz; `organization_id` ist in allen Tabellen vorhanden | BESCHLOSSEN 28.12.2026 | Erledigt 🟢 |
 | Konten | Tabelle heisst `users` statt `user_accounts`, damit die Anmeldung aus EduKSX-Core passt | EMPFOHLEN | Im Test |
 | Verschlüsselung | Unterhaltungen, Dateien und Suchindex sind mit dem Schlüssel der Anwendung verschlüsselt; die Suche liest sie im Speicher | EMPFOHLEN | Im Test |
-| Aufbewahrung | angeheftete Unterhaltungen sind von der Löschfrist ausgenommen; vor dem Echtbetrieb datenschutzrechtlich zu bestätigen | ZU PRÜFEN | Offen |
+| Aufbewahrung | angeheftete Unterhaltungen bleiben höchstens 365 Tage nach der letzten Nachricht; die Liste zeigt das Datum 30 Tage vorher | BESCHLOSSEN 28.12.2026 (Kachel) | Im Test |
 | Werkzeuge (MCP) | nur lesende Werkzeuge, eine Runde je Antwort und nie zusammen mit Dokumenten, Wissen oder Websuche | EMPFOHLEN | Im Test |
 | Einstufung | sobald eine Unterhaltung Nachrichten hat, lässt sich die Stufe nur noch erhöhen | EMPFOHLEN | Im Test |
 | Modelle pro Gruppe (#23) | eine Gruppe genügt; ohne Beschränkung für alle offen; wird die letzte Gruppe gelöscht, bleibt das Modell gesperrt; Assistenten mit einem gesperrten Modell sind sichtbar, aber gesperrt mit Grund | EMPFOHLEN | Im Test |
@@ -220,6 +220,10 @@ Der Auftrag vom 24.12.2026 im Chat gilt als Freigabe für die Umsetzung. Diese P
 | Nutzungslimit (#26) | gezählt werden nur Tokens je Person und Viertelstunde, solange ein Limit gilt. Verbrauch sieht nur die Person selbst. Ein Gruppenlimit wirkt erst ab 5 nicht gesperrten Mitgliedern, sonst verriete es einzelne Personen | EMPFOHLEN | Im Test |
 | Transkription (AI-F-23) | Diktate und Sitzungen, Sitzungen nur mit bestätigter Einwilligung aller. Gespräche über einzelne Personen gelten fest als «besonders schützenswert» (eigener Server), Team-Sitzungen gehen bis «vertraulich» auch an einen geprüften Schweizer Anbieter | BESCHLOSSEN 24.12.2026 | Im Test |
 | Transkription, Ablauf (#18) | Aufnahme gelöscht, sobald der Text vorliegt, spätestens nach 24 Stunden; Text nach 30 Tagen. Der Chat verwendet den Text, ohne ihn zu kopieren; solche Unterhaltungen lassen sich nicht anheften. Löschen nimmt Aufnahme, Text und Unterhaltungen mit. Wechselt der Betriebsort, braucht es eine neue Einwilligung. Keine Erkennung, wer spricht | EMPFOHLEN | Im Test |
+| Widerruf bei eingeschränktem Konto (#33) | die Rolle «Datenschutz» löscht die Sitzung mit frischem zweitem Faktor. Sie sucht mit Datum und Geschäftsnummer in den 14 Tagen ab der Sitzung und sieht nur Zeitpunkt und Zustand, nie Titel oder Text; jede Suche steht im Sicherheitsprotokoll. Wartefrist 7 Tage wie beim Aufheben | BESCHLOSSEN 28.12.2026 (Kachel), Ausgestaltung EMPFOHLEN | Im Test |
+| Verlauf bei einem neuen Anbieter (#39) | geprüft wird, was dieser Anbieter noch nicht erhalten hat, samt Anhängen und Text der Aufnahme. Die Zustimmung gilt nur für den angezeigten Anbieter. Bilder lassen sich nicht prüfen | BESCHLOSSEN 28.12.2026 (Kachel) | Im Test |
+| Nachweis der Dateien beim Anbieter | Eintrag `knowledge.sent_to_provider` im Sicherheitsprotokoll vor dem Senden: Kennung der Datei und des Betriebsorts, Schutzstufe, kein Dateiname; Frist 5 Jahre | BESCHLOSSEN 28.12.2026 (Kachel), Frist EMPFOHLEN | Im Test |
+| Modulwechsel (#15) | Liste aus EduKSX-Ident bei der Anmeldung, sonst `EDUKSX_MODULES`; ohne Module kein Knopf. Nur https-Adressen | BESCHLOSSEN 28.12.2026 (Kachel) | Im Test |
 | Aufnehmen im Browser | EduKSX-Core sperrt das Mikrofon auf allen Seiten; bis dahin Hochladen einer Datei ([EduKSX-Core #531](https://github.com/MarkusKeller8200/EduKSX-Core/issues/531)) | ZU PRÜFEN | Offen |
 | Rolle Lernende (AI8) | vorbereitet, nicht zuweisbar | BESCHLOSSEN 24.12.2026 | Erledigt 🟢 |
 
@@ -265,17 +269,18 @@ Gemeinsame Prüfpunkte aller Module:
 | Punkt | Issue | Verbindlichkeit | Status |
 | --- | --- | --- | --- |
 | Erste Fassung testen | [#10](https://github.com/MarkusKeller8200/EduKSX-AI/issues/10) | Auftrag 24.12.2026 | Erledigt 🟢 |
-| Echtes Sprachmodell anbinden und testen | [#11](https://github.com/MarkusKeller8200/EduKSX-AI/issues/11) | ZU PRÜFEN | Offen |
-| Anmeldung mit EduKSX-Ident testen | [#12](https://github.com/MarkusKeller8200/EduKSX-AI/issues/12) | ZU PRÜFEN | Offen |
+| Echtes Sprachmodell anbinden und testen, zuerst mit Ollama auf dem PC ([Betrieb](BETRIEB.md), Abschnitt 2) | [#11](https://github.com/MarkusKeller8200/EduKSX-AI/issues/11) | BESCHLOSSEN 28.12.2026 (Kachel) | Offen |
+| Anmeldung mit EduKSX-Ident testen; mit dem Test-Anbieter aus EduKSX-Core geprüft, Schritte mit echtem Ident in [Betrieb](BETRIEB.md), Abschnitt 5 | [#12](https://github.com/MarkusKeller8200/EduKSX-AI/issues/12) | BESCHLOSSEN 28.12.2026 (Kachel) | In Arbeit |
 | Betriebsmodell und Kosten (AI6), Anbieterprüfung: Vertrag, Standort, kein Training, CLOUD Act | [#13](https://github.com/MarkusKeller8200/EduKSX-AI/issues/13) | Betriebsmodell BESCHLOSSEN 25.12.2026, Anbieter OFFEN | In Arbeit |
 | Prüfpunkte vor dem Echtbetrieb (Abschnitt 7) | [#14](https://github.com/MarkusKeller8200/EduKSX-AI/issues/14) | OFFEN | Offen |
 | Folgenabschätzung bzw. Vorabkontrolle nach IDG vor dem Echtbetrieb (DZ8) | [#2](https://github.com/MarkusKeller8200/EduKSX-AI/issues/2) | BESCHLOSSEN (Architektur) | In Arbeit |
-| Rechteübersicht, Sitemap und Modulwechsel aus EduKSX-UI | [#15](https://github.com/MarkusKeller8200/EduKSX-AI/issues/15) | BESCHLOSSEN (Architektur); Rechteübersicht und Sitemap umgesetzt, Modulwechsel wartet auf die Adressen der Module | In Arbeit |
+| Rechteübersicht, Sitemap und Modulwechsel aus EduKSX-UI | [#15](https://github.com/MarkusKeller8200/EduKSX-AI/issues/15) | BESCHLOSSEN (Architektur) | Im Test |
 | Datenexport und Einschränkung der Bearbeitung | [#16](https://github.com/MarkusKeller8200/EduKSX-AI/issues/16) | BESCHLOSSEN (Architektur) | Erledigt 🟢 |
 | pgvector für grosse Bestände (AI7) | [#17](https://github.com/MarkusKeller8200/EduKSX-AI/issues/17) | BESCHLOSSEN 25.12.2026: nein, Vektoren bleiben verschlüsselt | Erledigt 🟢 |
 | Suchindex beim Schweizer Anbieter | [#35](https://github.com/MarkusKeller8200/EduKSX-AI/issues/35) | BESCHLOSSEN 25.12.2026 (Kachel) | Erledigt 🟢 |
 | Gefundene Abschnitte mit Personendaten bei einem Anbieter | [#37](https://github.com/MarkusKeller8200/EduKSX-AI/issues/37) | BESCHLOSSEN 25.12.2026 (Kachel): nachfragen | Erledigt 🟢 |
-| Verlauf vor dem Wechsel zu einem Anbieter prüfen | [#39](https://github.com/MarkusKeller8200/EduKSX-AI/issues/39) | ZU PRÜFEN | Offen |
+| Verlauf vor dem Wechsel zu einem Anbieter prüfen | [#39](https://github.com/MarkusKeller8200/EduKSX-AI/issues/39) | BESCHLOSSEN 28.12.2026 (Kachel): prüfen und nachfragen | Im Test |
+| Widerruf bei einem eingeschränkten Konto | [#33](https://github.com/MarkusKeller8200/EduKSX-AI/issues/33) | BESCHLOSSEN 28.12.2026 (Kachel): Rolle «Datenschutz», ohne Einblick | Im Test |
 | Transkription (AI-F-23) | [#18](https://github.com/MarkusKeller8200/EduKSX-AI/issues/18) | BESCHLOSSEN 24.12.2026, Ausgestaltung EMPFOHLEN | Erledigt 🟢 |
 | Zugang für Lernende (AI8) | [#19](https://github.com/MarkusKeller8200/EduKSX-AI/issues/19) | BESCHLOSSEN 24.12.2026: vorerst nein | Erledigt 🟢 |
 | Modelle pro Gruppe freigeben | [#23](https://github.com/MarkusKeller8200/EduKSX-AI/issues/23) | EMPFOHLEN | Erledigt 🟢 |
@@ -284,7 +289,7 @@ Gemeinsame Prüfpunkte aller Module:
 | Nutzungslimit pro Person oder Gruppe | [#26](https://github.com/MarkusKeller8200/EduKSX-AI/issues/26) | EMPFOHLEN | Erledigt 🟢 |
 | Skript merkt sich den Port | [#9](https://github.com/MarkusKeller8200/EduKSX-AI/issues/9) | EMPFOHLEN | Erledigt 🟢 |
 | Einschränkung ohne zweite Person aufheben, fällige Überprüfung melden | [#29](https://github.com/MarkusKeller8200/EduKSX-AI/issues/29) | BESCHLOSSEN (Architektur, E84) | Erledigt 🟢 |
-| Modulschlüssel `ai` ins Register, Betriebsart (Vorschlag: isoliert) und Gateway-Ausnahme (AI5) nachführen | in EduKSX-Architektur | OFFEN | Offen |
+| Modulschlüssel `ai` ins Register, Betriebsart «isoliert» (BESCHLOSSEN 28.12.2026) und Gateway-Ausnahme (AI5) nachführen | in EduKSX-Architektur | OFFEN | Offen |
 
 ## 9. Quellen
 

@@ -58,6 +58,13 @@ const PAGES: Record<string, Entry[]> = {
             via: 'Transkription',
         },
     ],
+    '/einschraenkungen': [
+        {
+            path: '/einschraenkungen/{restriction}/widerruf',
+            label: 'Widerruf zu einer Sitzung',
+            via: 'Widerruf',
+        },
+    ],
     '/admin/benutzer': [
         { path: '/admin/benutzer/neu', label: 'Neues Konto' },
         { path: '/admin/benutzer/{user}', label: 'Konto', via: 'Benutzer' },

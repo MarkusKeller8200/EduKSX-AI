@@ -6,6 +6,24 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 
 ## [Unveröffentlicht]
 
+### Neu
+
+- **Verlauf prüfen:** Geht eine Unterhaltung zum ersten Mal an einen Anbieter, fragt der Chat bei möglichen Personendaten
+  im bisherigen Verlauf nach (#39).
+- **Widerruf bei eingeschränktem Konto:** Widerruft jemand die Einwilligung zu einer Sitzung, löscht die Rolle
+  «Datenschutz» die Aufnahme, ohne den Inhalt zu sehen (#33).
+- **Modulwechsel** in der Kopfzeile mit der Liste aus EduKSX-Ident oder aus der Konfiguration (#15).
+- **Nachweis:** Das Sicherheitsprotokoll zeigt, welche Datei an welchen Anbieter ging.
+
+### Geändert
+
+- **Angeheftete Unterhaltungen** werden ein Jahr nach der letzten Nachricht gelöscht. Die Liste zeigt das Datum 30 Tage
+  vorher.
+
+### Behoben
+
+- «Mit EduKSX-Ident anmelden» führte auf eine Adresse, die es nicht gibt (#12).
+
 ## [0.1.0] – 2026-12-28
 
 ### In Kürze

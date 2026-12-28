@@ -7,12 +7,14 @@ use App\Access\AccountService;
 use App\Models\Assistant;
 use App\Models\Conversation;
 use App\Models\Role;
+use App\Models\Transcription;
 use App\Models\User;
 use App\Models\UserGroup;
 use App\Support\Links;
 use Closure;
 use EduKSX\Core\Access\ProcessingRestrictions;
 use EduKSX\Core\Auth\StepUp;
+use EduKSX\Core\Security\SecurityLog;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -380,5 +382,60 @@ class RestrictionTest extends TestCase
         $this->get('/aufhebungen')->assertInertia(fn ($page) => $page->has('overdue', 1)->where('overdue.0.case_ref', 'DS-2026-031'));
         $this->signIn();
         $this->get('/')->assertInertia(fn ($page) => $page->where('restrictionNotice', null));
+    }
+
+    /** @param array<string, mixed> $more */
+    private function recording(User $account, array $more = []): Transcription
+    {
+        $entry = Transcription::query()->create(array_diff_key($more, ['created_at' => 1]) + ['user_id' => $account->id, 'title' => 'Geheimer Titel', 'recording_kind' => 'meeting', 'protection_level' => 'internal', 'status' => 'done', 'mime_type' => 'audio/wav', 'size_bytes' => 5, 'content' => 'Geheimer Text', 'endpoint_label' => 'GPU-Server', 'consent_confirmed_at' => now(), 'consent_text_version' => '2', 'concerns_individuals' => false]);
+        $entry->forceFill(['created_at' => $more['created_at'] ?? now()])->saveQuietly();
+
+        return $entry;
+    }
+
+    public function test_a_withdrawn_consent_deletes_the_meeting_without_showing_it(): void
+    {
+        $account = User::factory()->create();
+        $day = now('Europe/Zurich')->subDays(20)->startOfDay();
+        $meeting = $this->recording($account, ['created_at' => $day->copy()->addDays(3)->utc()]);
+        $this->conversation($account, ['transcription_id' => $meeting->id]);
+        $this->recording($account, ['created_at' => $day->copy()->addDays(15)->utc()]);
+        $dictation = $this->recording($account, ['recording_kind' => 'dictation', 'created_at' => $day->copy()->addDay()->utc()]);
+        $foreign = $this->recording(User::factory()->create(), ['created_at' => $day->copy()->addDay()->utc()]);
+        $id = $this->restrict($account);
+        $url = "/einschraenkungen/{$id}/widerruf";
+
+        $this->get($url)->assertOk()->assertInertia(fn ($page) => $page->component('widerruf')->where('meetings', null));
+        $this->get($url.'?datum='.$day->toDateString())->assertRedirect($url)->assertSessionHasErrors('geschaeft');
+        $this->get($url.'?geschaeft=DS-2026-032&datum='.$day->toDateString())->assertOk()->assertDontSee('Geheimer')
+            ->assertInertia(fn ($page) => $page->has('meetings', 1)->where('meetings.0.id', $meeting->id)->where('meetings.0.conversations', 1));
+        $this->delete("{$url}/{$meeting->id}", ['case_ref' => 'wegen Frau Muster'])->assertSessionHasErrors('case_ref');
+        foreach ([$dictation, $foreign] as $other) {
+            $this->delete("{$url}/{$other->id}", ['case_ref' => 'DS-2026-032'])->assertNotFound();
+        }
+        $this->delete("{$url}/{$meeting->id}", ['case_ref' => 'DS-2026-032'])->assertRedirect('/einschraenkungen')->assertSessionHasNoErrors();
+
+        $this->assertModelMissing($meeting);
+        $this->assertSame(0, Conversation::query()->count());
+        $this->assertSame(3, Transcription::query()->count());
+        $this->assertDatabaseHas('processing_restrictions', ['id' => $id]);
+        $details = (array) json_decode((string) DB::table(SecurityLog::table())->where('action', 'access.processing.consent_withdrawn')->sole()->details, true);
+        $this->assertSame(['DS-2026-032', $meeting->id], [$details['withdrawal_ref'], $details['transcription_id']]);
+    }
+
+    public function test_the_withdrawal_needs_the_role_and_a_fresh_second_factor(): void
+    {
+        $account = User::factory()->create();
+        $meeting = $this->recording($account);
+        $id = $this->restrict($account);
+        $url = "/einschraenkungen/{$id}/widerruf";
+        $this->signInAdmin();
+        $this->get($url)->assertForbidden();
+        $this->delete("{$url}/{$meeting->id}", ['case_ref' => 'DS-1'])->assertForbidden();
+        AccountService::log('account.created', $this->signInPrivacy());
+        $this->get($url.'?geschaeft=DS-1&datum='.now()->toDateString())->assertRedirect($url)->assertSessionHasErrors('lift');
+        $this->signInPrivacy(false);
+        $this->delete("{$url}/{$meeting->id}", ['case_ref' => 'DS-1'])->assertSessionHasErrors('session');
+        $this->assertModelExists($meeting);
     }
 }

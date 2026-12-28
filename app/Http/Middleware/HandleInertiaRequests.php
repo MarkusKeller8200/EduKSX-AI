@@ -7,8 +7,11 @@ use App\Models\AiSetting;
 use App\Models\User;
 use App\Support\AppVersion;
 use App\Support\Demo;
+use App\Support\Organization;
 use Closure;
 use EduKSX\Core\Access\Abilities;
+use EduKSX\Core\Platform\IdentModules;
+use EduKSX\Core\Platform\ModuleList;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 use Symfony\Component\HttpFoundation\Response;
@@ -43,6 +46,7 @@ class HandleInertiaRequests extends Middleware
             ] : null,
             'restrictionNotice' => fn (): ?array => $user instanceof User ? AccountRestrictions::notice($user) : null,
             'organization' => fn (): ?string => $user instanceof User ? AiSetting::current()->display_name : null,
+            'modules' => fn (): array => $user instanceof User ? self::modules($request) : [],
             'demo' => Demo::enabled(),
             'flash' => [
                 'status' => $request->hasSession() ? $request->session()->get('status') : null,
@@ -50,6 +54,22 @@ class HandleInertiaRequests extends Middleware
             ],
             'footer' => fn (): array => self::footer(),
         ];
+    }
+
+    /**
+     * Module für den Wechsel in der Kopfzeile (#15): nach der Anmeldung mit EduKSX-Ident dessen Liste, sonst jene des Betriebs.
+     *
+     * @return list<array{key: string, name: string, url: string, icon?: string}>
+     */
+    private static function modules(Request $request): array
+    {
+        $list = IdentModules::fromSession($request->hasSession() ? $request->session() : null, Organization::id());
+
+        return $list === null ? ModuleList::forSwitcher() : array_map(function (array $m): array {
+            $link = ['key' => $m['module'], 'name' => $m['name'], 'url' => $m['url']];
+
+            return isset($m['icon']) ? $link + ['icon' => $m['icon']] : $link;
+        }, $list);
     }
 
     /** @return array<string, mixed> Angaben für `AppFooter` aus `@eduksx/ui`; Quellcode der laufenden Version nach AGPL-3.0 §13 */

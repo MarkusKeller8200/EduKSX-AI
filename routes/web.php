@@ -102,6 +102,8 @@ Route::middleware(['auth', 'can:accounts.restrict_processing', 'second-factor'])
     Route::post('/', [RestrictionController::class, 'store']);
     Route::put('/{restriction}', [RestrictionController::class, 'review']);
     Route::put('/{restriction}/aufhebung', [RestrictionController::class, 'lift']);
+    Route::get('/{restriction}/widerruf', [RestrictionController::class, 'meetings'])->middleware('throttle:30,1');
+    Route::delete('/{restriction}/widerruf/{transcription}', [RestrictionController::class, 'withdraw']);
 });
 
 Route::middleware(['auth', 'can:accounts.confirm_lift', 'second-factor'])->prefix('aufhebungen')->group(function (): void {
