@@ -5,7 +5,7 @@ Interne KI. Teil der EduKSX-Plattform.
 Ein KI-Assistent für die Schule mit offenen Modellen, auf eigenem Server oder bei geprüften Schweizer Anbietern. Die
 Schutzstufe der Daten bestimmt, wo eine Anfrage bearbeitet werden darf.
 
-**Stand:** Erste Fassung 0.1.0 in Entwicklung, noch kein Release. **Nicht für echte Personendaten freigegeben:** Die
+**Stand:** Version 0.1.0, erste Fassung (28.12.2026). **Nicht für echte Personendaten freigegeben:** Die
 Prüfpunkte vor dem Echtbetrieb stehen im [Konzept](docs/KONZEPT-AI.md), Abschnitt 7.
 
 ## Auf dem eigenen Rechner ausprobieren

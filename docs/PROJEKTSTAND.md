@@ -1,25 +1,25 @@
 # EduKSX-AI – Projektstand
 
-> Stand 2026-12-24: Die erste Fassung ist umgesetzt und wartet auf den Test durch Projektverantwortliche:r. Noch kein
-> Release. Alle Muss-Anforderungen haben eine Umsetzung; nur mit simulierten Modellen geprüft, noch mit keinem echten.
+> Stand 2026-12-28: Version 0.1.0, erste Fassung, von Projektverantwortliche:r abgenommen. Alle Muss-Anforderungen haben eine
+> Umsetzung; nur mit simulierten Modellen geprüft, noch mit keinem echten (#11). Nicht für echte Personendaten freigegeben.
 
 ## Umgesetzt
 
 | Bereich | Stand | Status | Konzept |
 | --- | --- | --- | --- |
-| Chat, Schutzstufen, Gateway | AI-F-01 bis 07, 12, 13; AI-NF-01, 02 | Im Test | [KONZEPT-AI](KONZEPT-AI.md) |
-| Modellwahl | AI-F-24 bis 26: Modelle pro Gruppe, «Auto» und Zwecke, eigene Favoriten | Im Test | KONZEPT-AI |
-| Wissen und Assistenten | AI-F-08 bis 11 | Im Test | KONZEPT-AI |
-| Werkzeuge (MCP) | AI-F-14, nur lesend | Im Test | KONZEPT-AI |
-| Verwaltung | AI-F-15 bis 22 | Im Test | KONZEPT-AI |
-| Eigene Daten, Einschränkung | AI-F-27, 28, 30: ZIP «Meine Daten», Rollen «Datenschutz» und «Schulpräsidium» | Im Test | KONZEPT-AI |
-| Nutzungslimit | AI-F-29, pro Person oder Gruppe | Im Test | KONZEPT-AI |
-| Transkription | AI-F-23: Diktate und Sitzungen als Datei, nur mit simuliertem Modell geprüft | Im Test | KONZEPT-AI |
+| Chat, Schutzstufen, Gateway | AI-F-01 bis 07, 12, 13; AI-NF-01, 02 | Erledigt 🟢 | [KONZEPT-AI](KONZEPT-AI.md) |
+| Modellwahl | AI-F-24 bis 26: Modelle pro Gruppe, «Auto» und Zwecke, eigene Favoriten | Erledigt 🟢 | KONZEPT-AI |
+| Wissen und Assistenten | AI-F-08 bis 11 | Erledigt 🟢 | KONZEPT-AI |
+| Werkzeuge (MCP) | AI-F-14, nur lesend | Erledigt 🟢 | KONZEPT-AI |
+| Verwaltung | AI-F-15 bis 22 | Erledigt 🟢 | KONZEPT-AI |
+| Eigene Daten, Einschränkung | AI-F-27, 28, 30: ZIP «Meine Daten», Rollen «Datenschutz» und «Schulpräsidium» | Erledigt 🟢 | KONZEPT-AI |
+| Nutzungslimit | AI-F-29, pro Person oder Gruppe | Erledigt 🟢 | KONZEPT-AI |
+| Transkription | AI-F-23: Diktate und Sitzungen als Datei, nur mit simuliertem Modell geprüft | Erledigt 🟢 | KONZEPT-AI |
 | Anmeldung | Passkey, Passwort mit zweitem Faktor; EduKSX-Ident mit dem Test-Anbieter geprüft, Modulwechsel | Im Test | KONZEPT-ANMELDUNG (Architektur) |
 | API v1 | 12 Pfade, `openapi/ai-v1.json` | Im Test | API-Standard (Architektur) |
-| Eigene Rollen und Rechte | `/konto/rechte` (RO29) | Im Test | KONZEPT-ROLLEN (Architektur) |
-| Sitemap | `/sitemap`, `sitemap.xml`, `robots.txt` (Regeln S1 bis S7) | Im Test | KONZEPT-MODULVORLAGE (Architektur) |
-| Docker | Image, `docker-lokal.ps1` | Im Test | [BETRIEB](BETRIEB.md) |
+| Eigene Rollen und Rechte | `/konto/rechte` (RO29) | Erledigt 🟢 | KONZEPT-ROLLEN (Architektur) |
+| Sitemap | `/sitemap`, `sitemap.xml`, `robots.txt` (Regeln S1 bis S7) | Erledigt 🟢 | KONZEPT-MODULVORLAGE (Architektur) |
+| Docker | Image, `docker-lokal.ps1` | Erledigt 🟢 | [BETRIEB](BETRIEB.md) |
 
 ## Offen bzw. geplant
 
