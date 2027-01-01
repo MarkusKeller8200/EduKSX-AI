@@ -15,6 +15,8 @@ danach wird er geschlossen.
 - Version 0.1.0 (Auftrag vom 28.12.2026). Tag und Release legt `release.yml` nach dem Merge des Release-PR an.
 - Nächster Meilenstein: «0.2.0 – Echtbetrieb mit Schweizer Anbieter» mit allen offenen Issues (#2, #4, #5, #11 bis #15, #32, #33, #39).
 - Prüfen: `composer ci:check` (183 Tests). Die Pflichtprüfung heisst `ci`; `abbild` baut und startet das Docker-Image.
+- Dependabot prüft seit #52 auch Composer, npm und Docker (vorher nur Actions). `eduksx/core` kommt als eigener Pull Request ohne
+  Wartezeit; vor dem Merge Brüche und Migrationen in den Versionshinweisen prüfen. Status: Im Test.
 
 **Offene Punkte**
 
