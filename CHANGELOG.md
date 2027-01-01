@@ -17,6 +17,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 
 ### Geändert
 
+- **`eduksx/core` auf 0.19.0** (bisher 0.12.0-beta.12), mit vier Migrationen für Sicherheitsprotokoll, Anmeldung und
+  eingeschränkte Bearbeitung. Sie laufen beim Start.
 - **Angeheftete Unterhaltungen** werden ein Jahr nach der letzten Nachricht gelöscht. Die Liste zeigt das Datum 30 Tage
   vorher.
 
