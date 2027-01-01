@@ -17,6 +17,7 @@ danach wird er geschlossen.
 - Prüfen: `composer ci:check` (183 Tests). Die Pflichtprüfung heisst `ci`; `abbild` baut und startet das Docker-Image.
 - Dependabot prüft seit #52 auch Composer, npm und Docker (vorher nur Actions). `eduksx/core` kommt als eigener Pull Request ohne
   Wartezeit; vor dem Merge Brüche und Migrationen in den Versionshinweisen prüfen. Status: Im Test.
+- `eduksx/core` 0.19.0 ist übernommen, samt den Migrationen des Core. Status: Im Test.
 
 **Offene Punkte**
 
