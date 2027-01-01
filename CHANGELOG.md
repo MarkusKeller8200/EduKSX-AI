@@ -24,6 +24,10 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 
 - «Mit EduKSX-Ident anmelden» führte auf eine Adresse, die es nicht gibt (#12).
 
+### Sicherheit
+
+- `egulias/email-validator` 4.0.7 behebt zwei Sicherheitsmeldungen: eingeschleuste SMTP-Befehle und hohe Rechenlast durch präparierte Adressen.
+
 ## [0.1.0] – 2026-12-28
 
 ### In Kürze
